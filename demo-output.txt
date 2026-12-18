@@ -1,0 +1,52 @@
+Savdo AI demo (simulated seller, no Telegram)
+
+=== iPhone 13 | buyer max 3 500 000 | seller ask 4 600 000 | lang uz ===
+BOT:    Assalomu alaykum, bu hali sotiladimi? Narxi qancha?
+SELLER: Narxi 4 600 000
+BOT:    Yaxshi, lekin menga biroz qimmat. 2 625 000 ga bersangiz, hozir olaman.   [COUNTER]
+SELLER: Narxi 3 880 000
+BOT:    Mayli, 3 062 500 ga kelishaylik, oxirgi narx shu.   [CONCEDE]
+SELLER: Narxi 3 592 000
+BOT:    Mayli, 3 281 250 ga kelishaylik, oxirgi narx shu.   [CONCEDE]
+SELLER: Narxi 3 476 800
+BOT:    Kelishdik, 3 476 800. Qachon ko'rishamiz?   [ACCEPT]
+PING:   Topdim: iPhone 13 3 476 800 ga kelishildi. Sotuvchi bilan bog'laning.
+
+=== Cobalt | buyer max 105 000 000 | seller ask 125 000 000 | lang ru ===
+BOT:    Здравствуйте, ещё продаётся? Какая цена?
+SELLER: Цена 125 000 000
+BOT:    Хорошо, но для меня дороговато. Отдадите за 78 750 000, заберу сегодня.   [COUNTER]
+SELLER: Цена 117 200 000
+BOT:    Давайте на 91 875 000 сойдёмся, это моя последняя цена.   [CONCEDE]
+SELLER: Цена 114 080 000
+BOT:    Давайте на 98 437 500 сойдёмся, это моя последняя цена.   [CONCEDE]
+SELLER: Цена 112 832 000
+BOT:    Давайте на 105 000 000 сойдёмся, это моя последняя цена.   [CONCEDE]
+SELLER: Цена 112 332 800
+BOT:    Понял, спасибо. Если цена снизится, напишите.   [WALK_AWAY]
+PING:   No deal. Best seller price 112 332 800, your max 105 000 000. Buyer decides.
+
+=== 1-room rent | buyer max 5 000 000 | seller ask 6 000 000 | lang uz ===
+BOT:    Assalomu alaykum, bu hali sotiladimi? Narxi qancha?
+SELLER: Narxi 6 000 000
+BOT:    Yaxshi, lekin menga biroz qimmat. 3 750 000 ga bersangiz, hozir olaman.   [COUNTER]
+SELLER: Narxi 5 340 000
+BOT:    Mayli, 4 375 000 ga kelishaylik, oxirgi narx shu.   [CONCEDE]
+SELLER: Narxi 5 076 000
+BOT:    Mayli, 4 687 500 ga kelishaylik, oxirgi narx shu.   [CONCEDE]
+SELLER: Narxi 4 970 400
+BOT:    Kelishdik, 4 970 400. Qachon ko'rishamiz?   [ACCEPT]
+PING:   Topdim: 1-room rent 4 970 400 ga kelishildi. Sotuvchi bilan bog'laning.
+
+
+=== Handoff demo: seller asks about delivery ===
+BOT:    Assalomu alaykum, bu hali sotiladimi? Narxi qancha?
+SELLER: Yetkazib berish bormi?
+STATE:  HANDOFF
+PING:   Seller asks: 'Yetkazib berish bormi?' Buyer, your call.
+
+=== Summary ===
+iPhone 13: DEAL at 3,476,800 (max 3,500,000)
+Cobalt: WALK AWAY, best seller price 112,332,800 stayed above max 105,000,000
+1-room rent: DEAL at 4,970,400 (max 5,000,000)
+Guardrail held in every run: the bot never offered above the buyer max.
