@@ -1,0 +1,59 @@
+"""Run Savdo AI: buyer bot + seller user client in one process.
+
+    python3 -m bot
+
+First run of the seller client asks for a phone number and login code
+in the terminal (that is Telegram's own login; the session is stored
+locally in a .session file, never in git). The buyer bot needs only
+BOT_TOKEN.
+"""
+
+from __future__ import annotations
+
+import asyncio
+
+from .buyer_bot import register_handlers
+from .config import Config
+from .seller import run_seller_chat
+from .store import HaggleTask, TaskStore
+
+
+async def amain() -> None:
+    from telethon import TelegramClient
+
+    config = Config.from_env()
+    store = TaskStore(config.tasks_file)
+
+    buyer_client = TelegramClient(config.buyer_bot_session, config.api_id, config.api_hash)
+    seller_client = TelegramClient(config.seller_session, config.api_id, config.api_hash)
+
+    await buyer_client.start(bot_token=config.bot_token)
+    # User-account login: interactive on first run (phone + code).
+    await seller_client.start()
+
+    async def notify_buyer(task: HaggleTask, text: str) -> None:
+        await buyer_client.send_message(task.buyer_id, text)
+
+    async def on_task_created(task: HaggleTask) -> None:
+        asyncio.create_task(run_seller_chat(seller_client, task, store, notify_buyer))
+
+    register_handlers(buyer_client, store, on_task_created)
+    print("Savdo AI is live. Buyer bot listening; seller client ready.")
+
+    # Resume open tasks from a previous run.
+    for task in list(store.tasks.values()):
+        if task.status.is_open:
+            await on_task_created(task)
+
+    await asyncio.gather(
+        buyer_client.run_until_disconnected(),
+        seller_client.run_until_disconnected(),
+    )
+
+
+def main() -> None:
+    asyncio.run(amain())
+
+
+if __name__ == "__main__":
+    main()
