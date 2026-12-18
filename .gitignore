@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Secrets and local state, never commit
+.env
+*.session
+*.session-journal
+tasks.json
+seller_tasks.json
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
