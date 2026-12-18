@@ -1,5 +1,6 @@
 """Savdo AI haggle engine package."""
 
+from .gemini_writer import GeminiWriter, detect_language, extract_prices, validate_wording
 from .haggle import (
     HaggleEngine,
     SimulatedSeller,
@@ -20,4 +21,8 @@ __all__ = [
     "fmt",
     "parse_price",
     "run_haggle",
+    "GeminiWriter",
+    "detect_language",
+    "extract_prices",
+    "validate_wording",
 ]

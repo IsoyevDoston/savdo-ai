@@ -14,6 +14,12 @@ class Config:
     seller_session: str = "savdo_seller"
     buyer_bot_session: str = "savdo_buyer_bot"
     tasks_file: str = "tasks.json"
+    # Optional: Gemini wording layer (templates used when unset).
+    gemini_api_key: str = ""
+    gemini_model: str = ""
+    # Optional: Telethon StringSession for the seller user account.
+    # Required on hosts with an ephemeral filesystem (Railway).
+    session_string: str = ""
 
     @classmethod
     def from_env(cls, require_bot_token: bool = True) -> "Config":
@@ -53,4 +59,7 @@ class Config:
             seller_session=os.environ.get("SELLER_SESSION", "savdo_seller"),
             buyer_bot_session=os.environ.get("BUYER_BOT_SESSION", "savdo_buyer_bot"),
             tasks_file=os.environ.get("TASKS_FILE", "tasks.json"),
+            gemini_api_key=os.environ.get("GEMINI_API_KEY", "").strip(),
+            gemini_model=os.environ.get("GEMINI_MODEL", "").strip(),
+            session_string=os.environ.get("TELEGRAM_SESSION_STRING", "").strip(),
         )

@@ -11,7 +11,9 @@ negotiates with a seller on the buyer's behalf:
 - Questions it cannot answer (delivery, documents, meeting place,
   payment terms) trigger HANDOFF: the bot stops and pings the buyer
   instead of guessing.
-- Replies mirror the seller's language, Uzbek or Russian.
+- Replies mirror the seller's language: Uzbek, Russian, or English.
+- Message wording can be rewritten by the Gemini layer
+  (engine/gemini_writer.py); prices and states stay engine-decided.
 
 The engine knows nothing about Telegram. `bot/seller.py` wires it to a
 real seller chat; `demo.py` wires it to a simulated seller.
@@ -52,7 +54,28 @@ LINES = {
         "walk": "Понял, спасибо. Если цена снизится, напишите.",
         "ping": "Нашёл: {item} договорились за {x}. Свяжитесь с продавцом.",
     },
+    "en": {
+        "open": "Hi, is this still for sale? How much is it?",
+        "counter": "That's a bit high for me. Would you take {x}? I can buy today.",
+        "concede": "Let's meet at {x}, that's my last price.",
+        "accept": "Deal, {x}. When can we meet?",
+        "walk": "Understood, thanks. Let me know if the price drops.",
+        "ping": "Found it: {item} agreed at {x}. Message the seller.",
+    },
 }
+
+# Latin-script markers for language mirroring. Cyrillic is Russian.
+_UZ_MARKERS = (
+    "assalomu", "alaykum", "narx", "qancha", "sotiladimi", "sotiladi",
+    "kelish", "rahmat", "yaxshi", "so'm", "ming", "aka", "kerak",
+    "beraman", "yozing", "hali", "bormi", "oxirgi", "o'", "g'",
+    "tushundim", "mayli", "qimmat", "arzon",
+)
+_EN_MARKERS = (
+    "hello", "hi ", "hey", "price", "how much", "still available",
+    "for sale", "thanks", "thank you", "please", "would you",
+    "can you", "today", "sell",
+)
 
 # Seller questions the bot must not answer on its own: delivery,
 # documents, meeting place, payment terms. Any hit -> HANDOFF.
@@ -106,11 +129,21 @@ def parse_price(text: str) -> int | None:
 
 
 def detect_lang(text: str, default: str = "uz") -> str:
-    """Cyrillic -> Russian, otherwise Uzbek. Good enough for mirroring."""
+    """Cyrillic -> Russian, Uzbek markers -> Uzbek, English markers ->
+    English, otherwise the default. Mirrors the seller's language."""
     if not text:
         return default
     cyr = sum(1 for ch in text if "\u0400" <= ch <= "\u04ff")
-    return "ru" if cyr >= 2 else "uz"
+    if cyr >= 2:
+        return "ru"
+    low = " " + text.lower() + " "
+    uz_hits = sum(1 for m in _UZ_MARKERS if m in low)
+    en_hits = sum(1 for m in _EN_MARKERS if m in low)
+    if uz_hits and uz_hits >= en_hits:
+        return "uz"
+    if en_hits:
+        return "en"
+    return default
 
 
 @dataclass
@@ -240,13 +273,18 @@ class SimulatedSeller:
     def respond(self, bot_text: str | None):
         if bot_text is None:
             return "", None
-        if any(k in bot_text for k in ("kelishaylik", "сойдёмся", "bersangiz", "Отдадите")):
+        if any(k in bot_text for k in ("kelishaylik", "сойдёмся", "bersangiz", "Отдадите",
+                                        "Would you take", "would you take", "meet at")):
             offer = parse_price(bot_text) or 0
             if offer >= self.floor:
                 self.price = offer  # seller takes an offer at or above floor
             else:
                 self.price = max(self.floor, self.price - int((self.price - self.floor) * 0.6))
-        words = {"uz": f"Narxi {fmt(self.price)}", "ru": f"Цена {fmt(self.price)}"}
+        words = {
+            "uz": f"Narxi {fmt(self.price)}",
+            "ru": f"Цена {fmt(self.price)}",
+            "en": f"Price is {fmt(self.price)}",
+        }
         return words[self.lang], self.price
 
 

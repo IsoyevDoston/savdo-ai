@@ -113,9 +113,9 @@ def register_handlers(client, store: TaskStore, on_task_created) -> None:
             )
             seller = (await conv.get_response()).raw_text.strip()
 
-            await conv.send_message("Chat language: uz, ru, or auto (mirror the seller)?")
+            await conv.send_message("Chat language: uz, ru, en, or auto (mirror the seller)?")
             lang = (await conv.get_response()).raw_text.strip().lower()
-            if lang not in ("uz", "ru", "auto"):
+            if lang not in ("uz", "ru", "en", "auto"):
                 lang = "auto"
 
             task = store.create(

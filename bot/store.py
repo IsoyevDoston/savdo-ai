@@ -1,7 +1,8 @@
 """Haggle tasks: one buyer request = one task = one seller chat.
 
 Persisted to a local JSON file (gitignored). For the hackathon this is
-enough; a real deployment would move this to a database.
+enough. Roadmap: move to Postgres/Supabase via DATABASE_URL; the hook
+below reads the variable so the swap is a one-class change later.
 """
 
 from __future__ import annotations
@@ -59,6 +60,15 @@ class TaskStore:
         self.path = path
         self.tasks: dict[str, HaggleTask] = {}
         self._load()
+
+    @classmethod
+    def from_env(cls) -> "TaskStore":
+        """JSON store for now; DATABASE_URL (Supabase/Postgres) is a
+        documented roadmap hook, not yet wired."""
+        if os.environ.get("DATABASE_URL"):
+            print("DATABASE_URL is set but the Postgres store is not "
+                  "implemented yet; using the JSON task store.")
+        return cls(os.environ.get("TASKS_FILE", "tasks.json"))
 
     def _load(self):
         if os.path.exists(self.path):

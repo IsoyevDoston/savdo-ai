@@ -1,39 +1,55 @@
-"""Savdo AI live Telegram wrapper, night 1 wiring, Dec 18 2026.
+"""Savdo AI live Telegram wrapper (single seller chat).
 
-Wraps savdo_engine.HaggleEngine in a real Telegram chat via Telethon.
-The engine still decides every offer, so the bot never offers above the
-buyer's max price. This file only moves messages and parses prices.
+Wraps the haggle engine in a real Telegram chat via Telethon, from
+David's own user account, so the negotiation reads like a person
+chatting, not a bot. The engine decides every offer (never above the
+buyer max); the Gemini writer (engine/gemini_writer.py) only words
+the messages, in Uzbek, Russian, or English, mirroring the seller.
+Without GEMINI_API_KEY the engine templates are used.
 
 Dry run first (no Telegram, no credentials needed):
 
-    python3 savdo_telethon.py --dry-run
+    python3 -m bot.savdo_telethon --dry-run
 
 Live run (one seller chat, stops on ACCEPT / WALK_AWAY / HANDOFF):
 
-    pip install telethon
-    # put TELEGRAM_API_ID and TELEGRAM_API_HASH in a local .env file
-    # (from my.telegram.org). Never put them in code or chat.
-    python3 savdo_telethon.py --item "iPhone 13" --max 3500000 \
+    pip install -r requirements.txt
+    # .env: TELEGRAM_API_ID, TELEGRAM_API_HASH (my.telegram.org),
+    # optional GEMINI_API_KEY (Google AI Studio),
+    # optional TELEGRAM_SESSION_STRING (scripts/make_session.py)
+    python3 -m bot.savdo_telethon --item "iPhone 13" --max 3500000 \
         --seller @seller_username --buyer me --lang uz
 
-Every live run writes a transcript file (transcript-<item>.txt) in this
-folder. That file is your replay backup for the Sunday demo.
+Every live run writes a transcript file (transcript-<item>.txt) next
+to this file: the replay backup for the demo.
 
-Safety rules built in: one seller chat per run, the bot stops the moment
-the engine reaches a terminal state, and a HANDOFF (delivery, documents,
-meeting questions) pings the buyer instead of guessing.
+Safety rules built in: one seller chat per run, human typing pace,
+the run stops the moment the engine reaches a terminal state, and a
+HANDOFF (delivery, documents, meeting questions) pings the buyer
+instead of guessing.
 """
 
 import argparse
 import asyncio
 import os
+import random
 import re
 import sys
 from pathlib import Path
 
-from savdo_engine import HaggleEngine, SimulatedSeller, State, fmt
-
 HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from engine import GeminiWriter, HaggleEngine, SimulatedSeller, State, detect_lang, fmt
+
+_INTENT_BY_STATE = {
+    State.COUNTER: "counter",
+    State.CONCEDE: "concede",
+    State.ACCEPT: "accept",
+    State.WALK_AWAY: "walk",
+}
 
 # ---------------------------------------------------------------- price parsing
 
@@ -50,10 +66,8 @@ def _parse_number_token(token):
     t = token.strip().replace("\u00a0", " ")
     if not t:
         return None
-    # Grouped thousands with spaces or dots: 3 500 000 / 3.500.000
     if re.fullmatch(r"\d{1,3}([ .]\d{3})+", t):
         return float(re.sub(r"[ .]", "", t))
-    # Decimal comma or dot: 3,5 / 3.5
     if re.fullmatch(r"\d+[.,]\d{1,2}", t):
         return float(t.replace(",", "."))
     digits = re.sub(r"\D", "", t)
@@ -81,8 +95,6 @@ def parse_price(text):
                 mult = factor
                 break
         value *= mult
-        # Ignore small numbers (counts, years, quantities) unless a
-        # multiplier made them a real price.
         if value < 10_000:
             continue
         if best is None or value > best:
@@ -108,10 +120,29 @@ class Transcript:
         return self.path
 
 
+def reword(writer, engine, intent, template, offer, seller_text=""):
+    """Gemini wording for an engine decision, template fallback."""
+    text, source = writer.write(
+        intent,
+        item=engine.item,
+        offer=offer,
+        max_price=engine.max_price,
+        lang=engine.lang,
+        template=template,
+        seller_text=seller_text,
+        history=list(engine.log),
+    )
+    return text, source
+
+
 # ---------------------------------------------------------------- dry run
 
 def dry_run():
-    """Run the wrapper logic against the simulated seller. No Telegram."""
+    """Parser checks + simulated haggle through the writer path.
+
+    No keys needed: with no GEMINI_API_KEY the writer falls back to
+    templates, which is exactly the live fallback behavior.
+    """
     cases = [
         ("Narxi 4 600 000", 4_600_000),
         ("3500000", 3_500_000),
@@ -136,11 +167,14 @@ def dry_run():
         sys.exit(1)
 
     print("\nSimulated haggle through the wrapper path (iPhone 13, uz):")
+    writer = GeminiWriter()
+    print(f"Writer path: {'gemini' if writer.enabled else 'template (no GEMINI_API_KEY)'}")
     engine = HaggleEngine(item="iPhone 13", max_price=3_500_000, lang="uz")
     seller = SimulatedSeller(ask=4_600_000, floor=3_400_000, lang="uz")
     tr = Transcript("iphone-13-dry-run")
-    text = engine.start()
+    text, _ = reword(writer, engine, "open", engine.start(), offer=None)
     tr.add("BOT", text)
+    state = engine.state
     for _ in range(10):
         s_text, _ = seller.respond(text)
         if not s_text:
@@ -148,6 +182,8 @@ def dry_run():
         tr.add("SELLER", s_text)
         text, state, ping = engine.reply(s_text, parse_price(s_text))
         if text:
+            offer = engine.best_seller_price if state is State.ACCEPT else engine.my_offer or None
+            text, _ = reword(writer, engine, _INTENT_BY_STATE[state], text, offer, s_text)
             tr.add("BOT", f"{text}   [{state.value}]")
         if ping:
             tr.add("PING", ping)
@@ -161,41 +197,62 @@ def dry_run():
 # ---------------------------------------------------------------- live run
 
 def load_env():
-    env_path = HERE / ".env"
-    if env_path.exists():
-        for line in env_path.read_text(encoding="utf-8").splitlines():
-            line = line.strip()
-            if line and not line.startswith("#") and "=" in line:
-                key, value = line.split("=", 1)
-                os.environ.setdefault(key.strip(), value.strip())
+    for env_path in (ROOT / ".env", HERE / ".env"):
+        if env_path.exists():
+            for line in env_path.read_text(encoding="utf-8").splitlines():
+                line = line.strip()
+                if line and not line.startswith("#") and "=" in line:
+                    key, value = line.split("=", 1)
+                    os.environ.setdefault(key.strip(), value.strip())
 
 
 async def live(item, max_price, seller_id, buyer_id, lang):
     try:
         from telethon import TelegramClient, events
+        from telethon.sessions import StringSession
     except ImportError:
-        sys.exit("Telethon is not installed. Run: pip install telethon")
+        sys.exit("Telethon is not installed. Run: pip install -r requirements.txt")
 
     load_env()
     api_id = os.environ.get("TELEGRAM_API_ID")
     api_hash = os.environ.get("TELEGRAM_API_HASH")
     if not api_id or not api_hash:
-        sys.exit("Set TELEGRAM_API_ID and TELEGRAM_API_HASH in a local .env file (my.telegram.org).")
+        sys.exit("Set TELEGRAM_API_ID and TELEGRAM_API_HASH in .env (my.telegram.org).")
 
+    writer = GeminiWriter()
     engine = HaggleEngine(item=item, max_price=max_price, lang=lang)
+    lang_locked = lang in ("uz", "ru", "en")
     tr = Transcript(item)
     done = asyncio.Event()
 
-    client = TelegramClient(str(HERE / "savdo_session"), int(api_id), api_hash)
+    session_string = os.environ.get("TELEGRAM_SESSION_STRING", "").strip()
+    session = StringSession(session_string) if session_string else str(HERE / "savdo_session")
+    client = TelegramClient(session, int(api_id), api_hash)
+
+    async def send_human(entity, text):
+        try:
+            async with client.action(entity, "typing"):
+                await asyncio.sleep(random.uniform(2, 6))
+        except Exception:
+            await asyncio.sleep(random.uniform(2, 4))
+        await client.send_message(entity, text)
 
     @client.on(events.NewMessage(from_users=seller_id))
     async def on_seller(event):
+        nonlocal lang_locked
         s_text = event.raw_text or ""
         tr.add("SELLER", s_text)
+        if not lang_locked:
+            engine.lang = detect_lang(s_text, default=engine.lang)
+            lang_locked = True
         text, state, ping = engine.reply(s_text, parse_price(s_text))
         if text:
-            await asyncio.sleep(2)  # human pace, not instant-fire
-            await event.respond(text)
+            offer = engine.best_seller_price if state is State.ACCEPT else engine.my_offer or None
+            text, _ = await asyncio.to_thread(
+                reword, writer, engine, _INTENT_BY_STATE[state], text, offer, s_text
+            )
+            entity = await event.get_chat()
+            await send_human(entity, text)
             tr.add("BOT", f"{text}   [{state.value}]")
         if ping:
             await client.send_message(buyer_id, f"Savdo AI ping, {item}: {ping}")
@@ -204,9 +261,19 @@ async def live(item, max_price, seller_id, buyer_id, lang):
             tr.save()
             done.set()
 
-    async with client:
-        opener = engine.start()
-        await client.send_message(seller_id, opener)
+    await client.connect()
+    if not await client.is_user_authorized():
+        if session_string:
+            await client.disconnect()
+            sys.exit("TELEGRAM_SESSION_STRING is invalid or expired. "
+                     "Regenerate it with: python3 scripts/make_session.py")
+        await client.start()  # local first run: phone + code login
+    try:
+        opener, _ = await asyncio.to_thread(
+            reword, writer, engine, "open", engine.start(), None
+        )
+        entity = await client.get_entity(seller_id)
+        await send_human(entity, opener)
         tr.add("BOT", opener)
         print(f"Haggling with {seller_id} for {item}, max {fmt(max_price)}. Ctrl+C to stop.")
         try:
@@ -215,6 +282,8 @@ async def live(item, max_price, seller_id, buyer_id, lang):
             pass
         tr.save()
         print(f"Done. Final state {engine.state.value}. Transcript: {tr.path}")
+    finally:
+        await client.disconnect()
 
 
 def main():
@@ -224,7 +293,8 @@ def main():
     ap.add_argument("--max", type=int, default=3_500_000, dest="max_price")
     ap.add_argument("--seller", help="seller username or id, e.g. @seller")
     ap.add_argument("--buyer", default="me", help="who gets the ping, default: me (Saved Messages)")
-    ap.add_argument("--lang", default="uz", choices=["uz", "ru"])
+    ap.add_argument("--lang", default="uz", choices=["uz", "ru", "en", "auto"],
+                    help="chat language; auto mirrors the seller")
     args = ap.parse_args()
 
     if args.dry_run:
@@ -232,7 +302,8 @@ def main():
         return
     if not args.seller:
         sys.exit("Live run needs --seller @username. Or test first with --dry-run.")
-    asyncio.run(live(args.item, args.max_price, args.seller, args.buyer, args.lang))
+    lang = "uz" if args.lang == "auto" else args.lang
+    asyncio.run(live(args.item, args.max_price, args.seller, args.buyer, lang))
 
 
 if __name__ == "__main__":

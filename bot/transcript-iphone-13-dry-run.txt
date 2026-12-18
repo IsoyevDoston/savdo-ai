@@ -1,0 +1,10 @@
+BOT: Assalomu alaykum, bu hali sotiladimi? Narxi qancha?
+SELLER: Narxi 4 600 000
+BOT: Yaxshi, lekin menga biroz qimmat. 2 625 000 ga bersangiz, hozir olaman.   [COUNTER]
+SELLER: Narxi 3 880 000
+BOT: Mayli, 3 062 500 ga kelishaylik, oxirgi narx shu.   [CONCEDE]
+SELLER: Narxi 3 592 000
+BOT: Mayli, 3 281 250 ga kelishaylik, oxirgi narx shu.   [CONCEDE]
+SELLER: Narxi 3 476 800
+BOT: Kelishdik, 3 476 800. Qachon ko'rishamiz?   [ACCEPT]
+PING: Topdim: iPhone 13 3 476 800 ga kelishildi. Sotuvchi bilan bog'laning.

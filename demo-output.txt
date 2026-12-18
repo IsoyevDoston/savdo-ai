@@ -45,6 +45,50 @@ SELLER: Yetkazib berish bormi?
 STATE:  HANDOFF
 PING:   Seller asks: 'Yetkazib berish bormi?' Buyer, your call.
 
+=== Mocked Gemini wording (no network, canned lines) ===
+--- iPhone 13 | buyer max 3 500 000 | lang uz ---
+BOT:    Assalomu alaykum aka, bu hali sotiladimi? Narxi qancha?
+SELLER: Narxi 4 600 000
+BOT:    Yaxshi ekan, lekin menga biroz qimmat. 2 625 000 ga bersangiz, hozir olaman.   [COUNTER]
+SELLER: Narxi 3 880 000
+BOT:    Mayli, 3 062 500 ga kelishaylik, shu oxirgi narxim.   [CONCEDE]
+SELLER: Narxi 3 592 000
+BOT:    Mayli, 3 281 250 ga kelishaylik, shu oxirgi narxim.   [CONCEDE]
+SELLER: Narxi 3 476 800
+BOT:    Kelishdik, 3 476 800. Qachon ko'rishamiz?   [ACCEPT]
+PING:   Topdim: iPhone 13 3 476 800 ga kelishildi. Sotuvchi bilan bog'laning.
+Result: ACCEPT, final offer 3 281 250 (max 3 500 000)
+
+--- Cobalt | buyer max 105 000 000 | lang ru ---
+BOT:    Здравствуйте, ещё продаётся? Какая цена?
+SELLER: Цена 125 000 000
+BOT:    Хорошо, но дороговато для меня. Отдадите за 78 750 000? Заберу сегодня.   [COUNTER]
+SELLER: Цена 117 200 000
+BOT:    Давайте на 91 875 000 сойдёмся, это моя последняя цена.   [CONCEDE]
+SELLER: Цена 114 080 000
+BOT:    Давайте на 98 437 500 сойдёмся, это моя последняя цена.   [CONCEDE]
+SELLER: Цена 112 832 000
+BOT:    Давайте на 105 000 000 сойдёмся, это моя последняя цена.   [CONCEDE]
+SELLER: Цена 112 332 800
+BOT:    Понял, спасибо. Если цена снизится, напишите.   [WALK_AWAY]
+PING:   No deal. Best seller price 112 332 800, your max 105 000 000. Buyer decides.
+Result: WALK_AWAY, final offer 105 000 000 (max 105 000 000)
+
+--- 1-room rent | buyer max 5 000 000 | lang en ---
+BOT:    Hi, is this still available? How much are you asking?
+SELLER: Price is 6 000 000
+BOT:    That's a bit high for me. Would you take 3 750 000? I can pick it up today.   [COUNTER]
+SELLER: Price is 5 340 000
+BOT:    Let's meet at 4 375 000, that's really my last price.   [CONCEDE]
+SELLER: Price is 5 076 000
+BOT:    Let's meet at 4 687 500, that's really my last price.   [CONCEDE]
+SELLER: Price is 4 970 400
+BOT:    Deal, 4 970 400. When can we meet?   [ACCEPT]
+PING:   Found it: 1-room rent agreed at 4 970 400. Message the seller.
+Result: ACCEPT, final offer 4 687 500 (max 5 000 000)
+
+Every line above passed the wording guardrail: exact engine offer, never above max.
+
 === Summary ===
 iPhone 13: DEAL at 3,476,800 (max 3,500,000)
 Cobalt: WALK AWAY, best seller price 112,332,800 stayed above max 105,000,000

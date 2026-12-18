@@ -20,16 +20,33 @@ from .store import HaggleTask, TaskStore
 
 async def amain() -> None:
     from telethon import TelegramClient
+    from telethon.sessions import StringSession
 
     config = Config.from_env()
-    store = TaskStore(config.tasks_file)
+    store = TaskStore.from_env()
 
     buyer_client = TelegramClient(config.buyer_bot_session, config.api_id, config.api_hash)
-    seller_client = TelegramClient(config.seller_session, config.api_id, config.api_hash)
+    # Seller user account: StringSession env var on Railway (ephemeral
+    # filesystem), local .session file otherwise. Generate the string
+    # once with scripts/make_session.py.
+    seller_session = (
+        StringSession(config.session_string)
+        if config.session_string
+        else config.seller_session
+    )
+    seller_client = TelegramClient(seller_session, config.api_id, config.api_hash)
 
     await buyer_client.start(bot_token=config.bot_token)
-    # User-account login: interactive on first run (phone + code).
-    await seller_client.start()
+    if config.session_string:
+        await seller_client.connect()
+        if not await seller_client.is_user_authorized():
+            raise SystemExit(
+                "TELEGRAM_SESSION_STRING is invalid or expired. "
+                "Regenerate it locally with: python3 scripts/make_session.py"
+            )
+    else:
+        # User-account login: interactive on first run (phone + code).
+        await seller_client.start()
 
     async def notify_buyer(task: HaggleTask, text: str) -> None:
         await buyer_client.send_message(task.buyer_id, text)

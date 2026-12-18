@@ -17,9 +17,19 @@ import asyncio
 import re
 from dataclasses import dataclass
 
-from engine import HaggleEngine, State, TERMINAL_STATES, detect_lang, fmt
+from engine import GeminiWriter, HaggleEngine, State, TERMINAL_STATES, detect_lang, fmt
 
 from .store import HaggleTask, TaskStatus, TaskStore
+
+SUPPORTED_LANGS = ("uz", "ru", "en")
+
+# Engine state -> wording intent for the Gemini layer.
+_INTENT_BY_STATE = {
+    State.COUNTER: "counter",
+    State.CONCEDE: "concede",
+    State.ACCEPT: "accept",
+    State.WALK_AWAY: "walk",
+}
 
 
 @dataclass
@@ -41,16 +51,38 @@ def normalize_seller_target(raw: str) -> str:
 
 
 class SellerConversation:
-    """One task, one seller, one engine. Feed seller texts, get actions."""
+    """One task, one seller, one engine. Feed seller texts, get actions.
 
-    def __init__(self, task: HaggleTask):
+    The engine decides prices and states; the Gemini writer (when a
+    key is configured) only rewords the engine's message, under the
+    guardrails in engine/gemini_writer.py. Without a key, engine
+    templates are sent as-is.
+    """
+
+    def __init__(self, task: HaggleTask, writer: GeminiWriter | None = None):
         self.task = task
-        lang = task.lang if task.lang in ("uz", "ru") else "uz"
+        self.writer = writer if writer is not None else GeminiWriter()
+        lang = task.lang if task.lang in SUPPORTED_LANGS else "uz"
         self.engine = HaggleEngine(item=task.item, max_price=task.max_price, lang=lang)
-        self._lang_locked = task.lang in ("uz", "ru")
+        self._lang_locked = task.lang in SUPPORTED_LANGS
+
+    def _reword(self, intent: str, template: str, offer: int | None,
+                seller_text: str = "") -> str:
+        text, _source = self.writer.write(
+            intent,
+            item=self.task.item,
+            offer=offer,
+            max_price=self.task.max_price,
+            lang=self.engine.lang,
+            template=template,
+            seller_text=seller_text,
+            history=list(self.task.transcript),
+        )
+        return text
 
     def opening_message(self) -> str:
-        text = self.engine.start()
+        template = self.engine.start()
+        text = self._reword("open", template, offer=None)
         self.task.transcript.append(("bot", text))
         self.task.status = TaskStatus.NEGOTIATING
         return text
@@ -64,6 +96,14 @@ class SellerConversation:
         reply, state, ping = self.engine.reply(text)
         self.task.transcript.append(("seller", text))
         if reply:
+            intent = _INTENT_BY_STATE.get(state)
+            if intent:
+                offer = (
+                    self.engine.best_seller_price
+                    if state is State.ACCEPT
+                    else self.engine.my_offer or None
+                )
+                reply = self._reword(intent, reply, offer=offer, seller_text=text)
             self.task.transcript.append(("bot", reply))
         if ping:
             self.task.transcript.append(("ping", ping))
@@ -115,13 +155,26 @@ async def run_seller_chat(client, task: HaggleTask, store: TaskStore, notify_buy
     buyer-side user account. `notify_buyer(task, text)` is an async
     callable that messages the buyer (through the buyer bot).
     """
+    import random
+
     from telethon import events
 
     conversation = SellerConversation(task)
     target = normalize_seller_target(task.seller)
     entity = await client.get_entity(target)
 
-    await client.send_message(entity, conversation.opening_message())
+    async def send_human(text: str) -> None:
+        # Human pace: show typing, wait a few seconds, then send.
+        try:
+            async with client.action(entity, "typing"):
+                await asyncio.sleep(random.uniform(2, 6))
+        except Exception:
+            await asyncio.sleep(random.uniform(2, 4))
+        await client.send_message(entity, text)
+
+    # Writer calls are blocking HTTP; keep them off the event loop.
+    opening = await asyncio.to_thread(conversation.opening_message)
+    await send_human(opening)
     store.save()
 
     done = asyncio.Event()
@@ -130,10 +183,12 @@ async def run_seller_chat(client, task: HaggleTask, store: TaskStore, notify_buy
         if task.status is TaskStatus.CANCELLED:
             done.set()
             return
-        action = conversation.on_seller_message(event.raw_text or "")
+        action = await asyncio.to_thread(
+            conversation.on_seller_message, event.raw_text or ""
+        )
         store.save()
         if action.reply_to_seller:
-            await client.send_message(entity, action.reply_to_seller)
+            await send_human(action.reply_to_seller)
         if conversation.done:
             await notify_buyer(task, buyer_ping_text(task, action))
             done.set()
