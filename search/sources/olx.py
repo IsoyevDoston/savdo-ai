@@ -74,6 +74,21 @@ def parse_olx_offer(offer: dict) -> Listing | None:
         location = ", ".join(
             x for x in [city.get("name", ""), district.get("name", "")] if x
         )
+    # OLX structured params (year, mileage, gearbox...) carry the
+    # characteristics the deck filter needs; append them as text lines
+    # so the characteristic parser can read them.
+    param_lines = []
+    for p in offer.get("params") or []:
+        if not isinstance(p, dict) or p.get("key") == "price":
+            continue
+        name = (p.get("name") or p.get("key") or "").strip()
+        value = p.get("value") or {}
+        label = value.get("label") if isinstance(value, dict) else None
+        if name and label:
+            param_lines.append(f"{name}: {label}")
+    description = _clean_html(offer.get("description") or "")
+    if param_lines:
+        description = (description + "\n" + "; ".join(param_lines)).strip()
     listing = Listing(
         source="olx",
         title=title,
@@ -81,7 +96,7 @@ def parse_olx_offer(offer: dict) -> Listing | None:
         price_usd=usd,
         price_uzs=uzs,
         location=location,
-        description=_clean_html(offer.get("description") or ""),
+        description=description,
         posted_at=offer.get("created_time") or offer.get("last_refresh_time") or "",
     )
     return listing.fill_prices()

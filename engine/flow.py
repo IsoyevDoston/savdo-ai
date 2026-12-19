@@ -45,6 +45,7 @@ class FlowResult:
     chars: Characteristics | None = None
     transcript: list = field(default_factory=list)  # [(who, text)]
     clarified: bool = False                # seller confirmed characteristics
+    missing_fields: list = field(default_factory=list)
 
     @property
     def agreed(self) -> bool:
@@ -128,6 +129,7 @@ def run_flow(request: BuyerRequest, listing: Listing,
             agreed_price_uzs=agreed, seller_price_uzs=seller_price,
             best_seller_price_uzs=best, chars=chars,
             transcript=transcript, clarified=clarified,
+            missing_fields=list(verdict.missing_fields),
         )
 
     if verdict.status == "fails":

@@ -296,6 +296,15 @@ def render_card_html(card: dict) -> str:
         "from your account. Inspection and documents stay with you.</p>"
         if card.get("simulated_haggle") else ""
     )
+    clarify_html = ""
+    if card.get("status") == "unconfirmed":
+        question = next((t for who, t in (card.get("transcript") or []) if who == "bot"), "")
+        clarify_html = (
+            "<p class='line'><strong>Savdo asks the seller first</strong> (characteristics missing in the listing):</p>"
+            f"<div class='chat'><div class='bubble buyer'><span class='who'>Savdo (for you)</span>{html.escape(question)}</div></div>"
+            "<p class='line'>In Telegram the seller answers, Savdo checks the answer against your "
+            "request, and only then haggles. A mismatch exits politely before any haggle.</p>"
+        )
     return (
         "<div class='card rcard'>"
         f"<p class='status {html.escape(card['status'])}'>{html.escape(_STATUS_LABEL.get(card['status'], card['status']))}</p>"
@@ -307,6 +316,7 @@ def render_card_html(card: dict) -> str:
         f"<div class='kv'><span>Commission (10%)</span><b>{html.escape(card['commission'] or '0')}</b></div>"
         f"<p class='line'>{html.escape(card['commission_note'])}</p>"
         + contact_html
+        + clarify_html
         + sim_note
         + f"<div class='actions'><a class='buy' href='{html.escape(card['url'], quote=True)}' target='_blank' rel='noopener'>Open listing</a></div>"
         + "</div>"

@@ -200,10 +200,10 @@ _PHONE_MODEL_RE = re.compile(
     r"(?:iphone|айфон|samsung|galaxy|redmi|poco|pixel|honor|realme|oppo|vivo)\s*\w*\s*\d+", re.I)
 _SUFFIX_RES = [
     ("pro max", re.compile(r"pro\s*max", re.I)),
-    ("pro", re.compile(r"\bpro\b", re.I)),
-    ("ultra", re.compile(r"\bultra\b", re.I)),
-    ("mini", re.compile(r"\bmini\b", re.I)),
-    ("plus", re.compile(r"\bplus\b", re.I)),
+    ("pro", re.compile(r"(?:\b|\d)pro\b", re.I)),
+    ("ultra", re.compile(r"(?:\b|\d)ultra\b", re.I)),
+    ("mini", re.compile(r"(?:\b|\d)mini\b", re.I)),
+    ("plus", re.compile(r"(?:\b|\d)plus\b", re.I)),
     ("fe", re.compile(r"\bfe\b", re.I)),
 ]
 

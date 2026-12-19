@@ -61,6 +61,7 @@ class ResultCard:
     paid: bool = False             # demo payment state (in-memory)
     simulated_haggle: bool = True
     transcript: list = field(default_factory=list)
+    missing_fields: list = field(default_factory=list)
 
     @property
     def visible_contact(self) -> str:
@@ -95,6 +96,8 @@ class ResultCard:
             "source": self.source,
             "location": self.location,
             "simulated_haggle": self.simulated_haggle,
+            "missing_fields": self.missing_fields,
+            "transcript": self.transcript,
         }
 
 
@@ -122,6 +125,7 @@ def make_card(request: BuyerRequest, flow: "FlowResult", status: str = "backup")
         source=listing.source,
         location=listing.location,
         transcript=flow.transcript,
+        missing_fields=list(flow.missing_fields),
     )
 
 
@@ -146,6 +150,26 @@ class FunnelResult:
             "sources": self.sources,
             "cards": [c.to_dict() for c in self.cards],
         }
+
+
+_PARTS_TITLE_MARKERS = (
+    "запчаст", "ehtiyot qism", "амортизатор", "amortizator", "fara", "фара",
+    "bamper", "бампер", "bumper", "shina", "шин", "radiator", "радиатор",
+    "generator", "генератор", "starter", "стартер", "chexol", "чехол",
+    "polik", "коврик", "spoiler", "спойлер", "kapot", "капот", "разбор",
+    "razbor", "disklar", "диски", "balon", "ballon",
+)
+
+
+def _is_parts_title(listing: Listing) -> bool:
+    """Parts/accessory detection on the TITLE only.
+
+    Car ads legitimately mention disks/chexol as extras in the
+    description; a parts listing announces itself in the title
+    ("Амортизаторы Chevrolet Cobalt").
+    """
+    title = (listing.title or "").lower()
+    return any(m in title for m in _PARTS_TITLE_MARKERS)
 
 
 def _default_seller_factory(request: BuyerRequest, listing: Listing):
@@ -201,6 +225,17 @@ def run_request_funnel(request: BuyerRequest, sources: dict | None = None,
     text_match = confirmed = agreed = 0
     for listing in listings:
         chars = characteristics_of(listing)
+        if request.category == "car":
+            from .rank import is_moto_listing
+
+            if _is_parts_title(listing) or is_moto_listing(listing) or \
+                    (listing.price_usd is not None and listing.price_usd < 300):
+                flows.append(FlowResult(
+                    listing=listing, verdict_status="fails", outcome="filter_fail",
+                    seller_price_uzs=listing.price_uzs, chars=chars,
+                    transcript=[("system", "Filter: parts/accessory or motorcycle, not a car. No haggle.")],
+                ))
+                continue
         verdict = classify(chars, request)
         if verdict.status == "fails":
             flows.append(FlowResult(
