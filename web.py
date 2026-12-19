@@ -193,6 +193,8 @@ def haggle_demo_payload(title: str, price_raw: str, budget_raw: str, lang: str =
 
     seller_usd = parse_budget(price_raw) or 0
     budget_usd = parse_budget(budget_raw) or seller_usd
+    if seller_usd <= 0 or budget_usd <= 0:
+        raise ValueError("haggle needs a positive seller price and budget")
     if lang not in ("uz", "ru", "en"):
         lang = "uz"
     rate = uzs_per_usd()
@@ -252,11 +254,21 @@ class Handler(BaseHTTPRequestHandler):
 
     def _send(self, body: str, content_type: str, status: int = 200):
         data = body.encode("utf-8")
-        self.send_response(status)
-        self.send_header("Content-Type", content_type)
-        self.send_header("Content-Length", str(len(data)))
-        self.end_headers()
-        self.wfile.write(data)
+        try:
+            self.send_response(status)
+            self.send_header("Content-Type", content_type)
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+        except (BrokenPipeError, ConnectionResetError):
+            pass  # client went away; never let it kill the handler thread
+
+    def _send_error(self, status: int, message: str, as_json: bool):
+        if as_json:
+            self._send_json({"error": message}, status)
+        else:
+            body = _header() + f"<h2>Something went wrong</h2><p>{html.escape(message)}</p><p><a href='/'>Back to search</a></p>"
+            self._send(_page("Savdo AI error", body), "text/html; charset=utf-8", status)
 
     def _send_json(self, payload: dict, status: int = 200):
         self._send(json.dumps(payload, ensure_ascii=False), "application/json", status)
@@ -264,6 +276,16 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         parsed = urlparse(self.path)
         params = parse_qs(parsed.query)
+        as_json = parsed.path.startswith("/api/") or (params.get("format") or [""])[0] == "json"
+        try:
+            self._do_GET(parsed, params)
+        except ValueError as exc:
+            self._send_error(400, str(exc), as_json)
+        except Exception as exc:  # never drop the connection (Railway 502)
+            print(f"[web] GET {parsed.path} failed: {type(exc).__name__}: {exc}")
+            self._send_error(500, "internal error, please retry", as_json)
+
+    def _do_GET(self, parsed, params):
         if parsed.path == "/health":
             self._send_json({"ok": True, "service": "savdo-ai", "mcp": "/mcp"})
             return
@@ -282,10 +304,12 @@ class Handler(BaseHTTPRequestHandler):
             return
         if parsed.path == "/haggle":
             title = (params.get("title") or ["Item"])[0]
+            price_raw = next((params[k][0] for k in ("price", "seller_price", "ask") if params.get(k)), "")
+            budget_raw = next((params[k][0] for k in ("budget", "max", "max_price") if params.get(k)), "")
             payload = haggle_demo_payload(
                 title,
-                (params.get("price") or [""])[0],
-                (params.get("budget") or [""])[0],
+                price_raw,
+                budget_raw,
                 (params.get("lang") or ["uz"])[0],
             )
             if (params.get("format") or [""])[0] == "json":
@@ -296,6 +320,13 @@ class Handler(BaseHTTPRequestHandler):
         self._send(render_home_html(), "text/html; charset=utf-8")
 
     def do_POST(self):
+        try:
+            self._do_POST()
+        except Exception as exc:  # never drop the connection (Railway 502)
+            print(f"[web] POST failed: {type(exc).__name__}: {exc}")
+            self._send_json({"error": "internal error, please retry"}, 500)
+
+    def _do_POST(self):
         parsed = urlparse(self.path)
         if parsed.path == "/mcp":
             from mcp_server import handle_request

@@ -16,6 +16,57 @@ from .normalize import Listing
 _DAMAGE_PENALTY = {"display": 45, "camera": 40, "faceid": 25, "case": 8, "bypass": 60}
 _TASHKENT_WORDS = ("ташкент", "tashkent", "toshkent")
 
+# Car queries: parts/accessories must not outrank actual cars.
+_CAR_BRANDS = (
+    "bmw", "mercedes", "benz", "audi", "toyota", "chevrolet", "chevy", "kia",
+    "hyundai", "daewoo", "nexia", "cobalt", "spark", "matiz", "lacetti",
+    "gentra", "malibu", "captiva", "tracker", "onix", "damas", "tico",
+    "lada", "vaz", "nissan", "honda", "lexus", "volkswagen", "vw", "ford",
+    "byd", "chery", "haval", "geely", "skoda", "renault", "opel", "mazda",
+    "mitsubishi", "subaru", "porsche", "tesla", "uzavto", "ravon",
+)
+_CAR_WORDS = ("mashina", "avtomobil", "автомобил", "машин", "sedan", "седан",
+              "hatchback", "хэтчбек", "crossover", "кроссовер")
+_PARTS_MARKERS = (
+    "запчаст", "ehtiyot qism", "ehtiyot qismlar", "fara", "фара", "disk",
+    "диск", "shina", "шин", "balon", "ballon", "bamper", "бампер", "bumper",
+    "komplekt", "комплект", "stop-fara", "stoyka", "амортизатор", "amortizator",
+    "radiator", "радиатор", "generator", "генератор", "starter", "стартер",
+    "kamera orqa", "chexol", "чехол", "polik", "коврик", "tuning", "тюнинг",
+    "spoiler", "спойлер", "reshetka", "решетк", "krilo", "крыло", "kapot",
+    "капот", "eshik", "двер", "salon qism", "разбор", "razbor",
+)
+_CAR_SIGNALS = (
+    "probeg", "пробег", "yurgan", "mexanika", "механика", "avtomat",
+    "автомат", "benzin", "бензин", "dizel", "дизель", "gaz ", "газ ",
+    "metan", "метан", "propan", "пропан", "kpp", "кпп", "akpp", "акпп",
+    "mexanik", "yili", "год выпуск", "km", "км",
+)
+_YEAR_RE = __import__("re").compile(r"\b(19[89]\d|20[0-2]\d)\b")
+
+
+def is_car_query(query: str) -> bool:
+    q = f" {(query or '').lower()} "
+    return any(f" {b} " in q or f" {b}" in q for b in _CAR_BRANDS) or any(w in q for w in _CAR_WORDS)
+
+
+def is_parts_listing(listing: Listing) -> bool:
+    text = f"{listing.title} {listing.description}".lower()
+    return any(m in text for m in _PARTS_MARKERS)
+
+
+_MOTO_MARKERS = ("motosikl", "mototsikl", "мотоцикл", "мотоцыкл", "skuter", "скутер", "moped", "мопед")
+
+
+def is_moto_listing(listing: Listing) -> bool:
+    text = f"{listing.title} {listing.description}".lower()
+    return any(m in text for m in _MOTO_MARKERS)
+
+
+def has_car_signal(listing: Listing) -> bool:
+    text = f"{listing.title} {listing.description}".lower()
+    return bool(_YEAR_RE.search(text)) or any(s in text for s in _CAR_SIGNALS)
+
 
 @dataclass
 class RankedListing:
@@ -45,11 +96,20 @@ def _freshness_bonus(posted_at: str) -> float:
 
 
 def score_listing(
-    listing: Listing, budget_usd: float | None, buyer_location: str = ""
+    listing: Listing, budget_usd: float | None, buyer_location: str = "",
+    query: str = "",
 ) -> tuple[float, bool]:
     price = listing.price_usd
     within = bool(budget_usd and price is not None and price <= budget_usd)
     score = 100.0
+
+    if is_car_query(query):
+        if is_parts_listing(listing) or (price is not None and price < 300):
+            score -= 90  # parts/accessory (or implausibly cheap for a car)
+        elif is_moto_listing(listing):
+            score -= 60  # a motorcycle is not the car the buyer asked for
+        elif has_car_signal(listing):
+            score += 15  # looks like an actual car: year, mileage, gearbox
 
     if price is None:
         score -= 30  # no price: cannot judge value
@@ -90,9 +150,14 @@ def score_listing(
     return score, within
 
 
-def _reason(listing: Listing, within: bool, budget_usd: float | None, is_top: bool) -> str:
+def _reason(listing: Listing, within: bool, budget_usd: float | None, is_top: bool,
+            query: str = "") -> str:
     price = listing.price_usd
     damage = listing.damage_flags
+    if is_car_query(query) and (is_parts_listing(listing) or (price is not None and price < 300)):
+        return "Parts/accessory, not a car"
+    if is_car_query(query) and is_moto_listing(listing):
+        return "Motorcycle, not a car"
     if price is not None and budget_usd and price > budget_usd:
         return "Above budget, haggle target"
     if "bypass" in damage:
@@ -119,19 +184,23 @@ def rank_listings(
     budget_usd: float | None = None,
     buyer_location: str = "",
     top_n: int = 5,
+    query: str = "",
 ) -> list[RankedListing]:
+    car_query = is_car_query(query)
     scored = []
     for listing in listings:
-        score, within = score_listing(listing, budget_usd, buyer_location)
-        scored.append((score, within, listing))
-    # Within budget first, then score, then cheaper first.
-    scored.sort(key=lambda x: (not x[1], -x[0], x[2].price_usd or 9e9))
+        score, within = score_listing(listing, budget_usd, buyer_location, query=query)
+        parts = car_query and (is_parts_listing(listing) or is_moto_listing(listing)
+                               or (listing.price_usd is not None and listing.price_usd < 300))
+        scored.append((score, within, listing, parts))
+    # Cars before parts (car queries), then within budget, score, cheaper.
+    scored.sort(key=lambda x: (x[3], not x[1], -x[0], x[2].price_usd or 9e9))
     ranked = []
-    for i, (score, within, listing) in enumerate(scored[:top_n]):
+    for i, (score, within, listing, parts) in enumerate(scored[:top_n]):
         ranked.append(RankedListing(
             listing=listing,
             score=round(score, 1),
             within_budget=within,
-            reason=_reason(listing, within, budget_usd, is_top=(i == 0)),
+            reason=_reason(listing, within, budget_usd, is_top=(i == 0), query=query),
         ))
     return ranked

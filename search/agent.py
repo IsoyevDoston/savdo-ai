@@ -74,7 +74,7 @@ def search_market(
         listings = relevant
     for listing in listings:
         extract_condition(listing)
-    ranked = rank_listings(listings, budget_usd, buyer_location, top_n=top_n)
+    ranked = rank_listings(listings, budget_usd, buyer_location, top_n=top_n, query=query)
     return ranked, counts
 
 

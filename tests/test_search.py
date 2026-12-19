@@ -229,6 +229,50 @@ def test_search_market_with_fixture_sources():
     assert ranked[0].within_budget
 
 
+def test_car_query_parts_do_not_outrank_cars():
+    raw = [
+        Listing("olx", "Malibu 2 fara komplekt, orqasi BMW style, 2018", "https://olx/p1",
+                price_usd=23, location="Ташкент"),
+        Listing("olx", "BMW 330i 2019 Запчасти", "https://olx/p2",
+                price_usd=2000, location="Ташкент"),
+        Listing("olx", "Диски Bmw X6 оригинальные", "https://olx/p3",
+                price_usd=800, location="Ташкент"),
+        Listing("olx", "BMW 320i 2018, probeg 120000 km, avtomat, benzin", "https://olx/car1",
+                price_usd=18500, location="Ташкент"),
+        Listing("olx", "BMW X5 2016, mexanika, yurgan 200000 km", "https://olx/car2",
+                price_usd=24000, location="Самарканд"),
+    ]
+    listings = [extract_condition(l.fill_prices()) for l in raw]
+    ranked = rank_listings(listings, budget_usd=20000, top_n=5, query="BMW")
+    urls = [r.listing.url for r in ranked]
+    # The real in-budget car leads; parts sink below both cars.
+    assert urls[0] == "https://olx/car1", urls
+    assert urls.index("https://olx/car2") < urls.index("https://olx/p1")
+    by_url = {r.listing.url: r for r in ranked}
+    for parts_url in ("https://olx/p1", "https://olx/p2", "https://olx/p3"):
+        assert by_url[parts_url].reason == "Parts/accessory, not a car", by_url[parts_url].reason
+    # Phone searches are unaffected by the car filter.
+    phones = rank_listings(_fixture_listings(), budget_usd=500, top_n=5,
+                           query="iPhone 15 Pro Max")
+    assert phones[0].within_budget is True
+    assert all("Parts" not in r.reason for r in phones)
+
+
+def test_haggle_alias_params_and_bad_input():
+    from web import haggle_demo_payload
+
+    payload = haggle_demo_payload("iPhone 15 Pro Max", "520", "500", "uz")
+    assert payload["outcome"] in ("ACCEPT", "WALK_AWAY", "HANDOFF")
+    assert payload["transcript"]
+    if payload["agreed_price_usd"] is not None:
+        assert payload["agreed_price_usd"] <= 500
+    try:
+        haggle_demo_payload("iPhone", "", "", "uz")
+        raise AssertionError("empty prices must raise ValueError")
+    except ValueError:
+        pass
+
+
 def test_web_payload_and_html():
     payload = search_payload(
         "iPhone 15 Pro Max", "500",
