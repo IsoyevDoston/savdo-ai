@@ -20,9 +20,13 @@ import html
 import json
 import os
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, quote_plus, urlparse
 
+import pages
+import stats
+from i18n import get_strings
 from search import parse_budget, ranked_to_dicts, search_market
 from search.normalize import fmt_usd, fmt_uzs, uzs_per_usd
 
@@ -80,6 +84,20 @@ form.search button[disabled]{background:#d6d3d1;color:#57534e;cursor:wait}
 footer{color:#78716c;font-size:13px;margin-top:30px;border-top:1px solid #e7e5e4;padding-top:14px;line-height:1.6}
 code{background:#f5f5f4;padding:1px 5px;border-radius:6px}
 @media (max-width:560px){h1{font-size:30px}.promise{font-size:16px}form.search{flex-direction:column;align-items:stretch}form.search button{width:100%}.bubble{max-width:92%}.price{font-size:21px}}
+nav.top{display:flex;gap:14px;flex-wrap:wrap;align-items:center;padding:14px 0 0;font-size:14px}
+nav.top a{color:#b45309;font-weight:600;text-decoration:none}
+nav.top .langs{margin-left:auto;display:flex;gap:8px}
+nav.top .langs a{color:#57534e}
+nav.top .langs a.on{color:#b45309;text-decoration:underline}
+.counters{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 4px}
+.counter{background:#fff;border:1px solid #e7e5e4;border-radius:14px;padding:12px 16px;min-width:130px}
+.counter b{display:block;font-size:24px}
+.counter span{color:#57534e;font-size:13px}
+.tg{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.tg .qr{width:150px;height:150px;flex:0 0 auto}
+.tg .qr svg{width:100%;height:100%}
+.share{background:#fff;color:#44403c;border:1px solid #d6d3d1;cursor:pointer}
+h2{margin:26px 0 6px;font-size:24px}
 """
 
 _JS = """
@@ -94,8 +112,16 @@ document.querySelectorAll('.chip').forEach(function(c){
 var sf=document.getElementById('search-form');
 if(sf){sf.addEventListener('submit',function(){
   var btn=document.getElementById('search-btn');
-  if(btn){btn.disabled=true;btn.textContent='Searching markets\\u2026';}
+  if(btn){btn.disabled=true;btn.textContent=btn.dataset.busy||'Searching markets\\u2026';}
 });}
+document.querySelectorAll('.copy-link').forEach(function(b){
+  b.addEventListener('click',function(){
+    var url=b.dataset.url||location.href;
+    function done(){b.textContent='Copied!';setTimeout(function(){b.textContent='Copy link';},1600);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(done,function(){window.prompt('Copy this link:',url);});}
+    else{window.prompt('Copy this link:',url);}
+  });
+});
 </script>
 """
 
@@ -122,45 +148,74 @@ def _page(title: str, body: str) -> str:
     )
 
 
-def _search_form(query: str = "iPhone 15 Pro Max", budget: str = "500", location: str = "") -> str:
+def _search_form(query: str = "iPhone 15 Pro Max", budget: str = "500", location: str = "", lang: str = "en") -> str:
+    s = get_strings(lang)
     chips = (
-        "<div class='chips'><span class='lbl'>Try:</span>"
+        f"<div class='chips'><span class='lbl'>{html.escape(s['try'])}</span>"
         "<button type='button' class='chip' data-q='iPhone 15 Pro Max' data-budget='500'>iPhone 15 Pro Max · $500</button>"
         "<button type='button' class='chip' data-q='BMW' data-budget='20000'>BMW · $20,000</button>"
         "<button type='button' class='chip' data-q='Cobalt' data-budget='8000'>Cobalt · $8,000</button></div>"
     )
     return (
         "<form class='search' id='search-form' action='/search' method='get'>"
-        f"<label class='grow'>What do you want?<input id='f-q' name='q' value='{html.escape(query, quote=True)}'></label>"
-        f"<label>Budget (USD)<input id='f-budget' name='budget' value='{html.escape(budget, quote=True)}' inputmode='numeric'></label>"
-        f"<label>Your city (optional)<input id='f-location' name='location' value='{html.escape(location, quote=True)}' placeholder='Tashkent'></label>"
-        "<button type='submit' id='search-btn'>Find it</button></form>"
+        f"<input type='hidden' name='lang' value='{html.escape(lang, quote=True)}'>"
+        f"<label class='grow'>{html.escape(s['what'])}<input id='f-q' name='q' value='{html.escape(query, quote=True)}'></label>"
+        f"<label>{html.escape(s['budget'])}<input id='f-budget' name='budget' value='{html.escape(budget, quote=True)}' inputmode='numeric'></label>"
+        f"<label>{html.escape(s['city'])}<input id='f-location' name='location' value='{html.escape(location, quote=True)}' placeholder='Tashkent'></label>"
+        f"<button type='submit' id='search-btn' data-busy='{html.escape(s['searching'], quote=True)}'>{html.escape(s['find'])}</button></form>"
         + chips
     )
 
 
-def _header() -> str:
-    return (
-        "<header class='hero'><h1>Savdo <span class='amber'>AI</span></h1>"
-        "<p class='promise'>Tell us what you want and your budget. We search OLX, "
-        "Birbir and Telegram markets, check the condition, and haggle for you.</p></header>"
+def _header(lang: str = "en") -> str:
+    s = get_strings(lang)
+    langs = "".join(
+        f"<a href='/?lang={code}' class='{'on' if code == lang else ''}'>{code.upper()}</a>"
+        for code in ("en", "uz", "ru")
     )
+    return (
+        f"<nav class='top'><a href='/mentors'>{html.escape(s['mentors'])}</a>"
+        f"<a href='/demo'>{html.escape(s['demo'])}</a>"
+        f"<a href='/pitch'>{html.escape(s['pitch'])}</a>"
+        f"<a href='/feedback'>{html.escape(s['feedback'])}</a>"
+        f"<span class='langs'>{langs}</span></nav>"
+        "<header class='hero'><h1>Savdo <span class='amber'>AI</span></h1>"
+        f"<p class='promise'>{html.escape(s['promise'])}</p></header>"
+    )
+
+
+_CACHE: dict = {}
+_CACHE_TTL = 600  # 10 minutes; mentor clicks stay instant
 
 
 def search_payload(query: str, budget_raw: str, location: str = "", search_fn=None) -> dict:
     budget = parse_budget(budget_raw) if budget_raw else None
+    key = (query.strip().lower(), budget, location.strip().lower())
+    now = time.time()
+    if search_fn is None:
+        hit = _CACHE.get(key)
+        if hit and now - hit[0] < _CACHE_TTL:
+            payload = dict(hit[1])
+            payload["cached"] = True
+            payload["cached_age_s"] = int(now - hit[0])
+            return payload
     fn = search_fn or search_market
     try:
         ranked, counts = fn(query, budget, buyer_location=location)
     except TypeError:  # injected test fns may take (query, budget) only
         ranked, counts = fn(query, budget)
-    return {
+    payload = {
         "query": query,
         "budget_usd": budget,
         "location": location,
         "sources": counts,
         "results": ranked_to_dicts(ranked),
+        "cached": False,
+        "cached_age_s": 0,
     }
+    if search_fn is None:
+        _CACHE[key] = (now, payload)
+    return payload
 
 
 def _note_class(note: str) -> str:
@@ -173,9 +228,10 @@ def _note_class(note: str) -> str:
     return "note"
 
 
-def render_results_html(payload: dict) -> str:
+def render_results_html(payload: dict, lang: str = "en") -> str:
     cards = []
     budget = payload["budget_usd"]
+    share_text = quote_plus(f"Savdo AI found this for me: {payload['query']} within ${int(budget) if budget else ''}")
     for i, r in enumerate(payload["results"], 1):
         storage = f" · {r['storage_gb']} GB" if r["storage_gb"] else ""
         price = fmt_usd(r["price_usd"])
@@ -200,28 +256,66 @@ def render_results_html(payload: dict) -> str:
             "<div class='actions'>"
             f"<a class='buy' href='{html.escape(r['url'], quote=True)}' target='_blank' rel='noopener'>Open listing</a>"
             f"<a class='haggle' href='{html.escape(haggle_url, quote=True)}'>Haggle demo</a>"
+            f"<button type='button' class='share copy-link' data-url='{html.escape(r['url'], quote=True)}'>Copy link</button>"
+            f"<a class='share' href='https://t.me/share/url?url={quote_plus(r['url'])}&amp;text={share_text}' target='_blank' rel='noopener'>Share to Telegram</a>"
             "</div></div>"
         )
     if not cards:
         cards = ["<div class='empty'><p><strong>No listings found.</strong> Try a shorter name "
                  "(for example: iPhone 15 Pro), a higher budget, or one of the examples above.</p></div>"]
     sources = " · ".join(f"{k}: {v}" for k, v in payload["sources"].items())
+    if payload.get("cached"):
+        mins = max(1, round(payload.get("cached_age_s", 0) / 60))
+        freshness = f"Cached results, refreshed {mins} min ago (cache keeps mentor clicks instant; re-search after 10 min for fresh listings)."
+    else:
+        freshness = "Live results, fetched just now."
     body = (
-        _header()
-        + _search_form(payload["query"], str(int(budget)) if budget else "", payload.get("location", ""))
-        + f"<p class='meta'>{len(payload['results'])} option(s) · Budget {html.escape(fmt_usd(budget))} · Sources checked: {html.escape(sources)}</p>"
+        _header(lang)
+        + _search_form(payload["query"], str(int(budget)) if budget else "", payload.get("location", ""), lang)
+        + f"<p class='meta'>{len(payload['results'])} option(s) · Budget {html.escape(fmt_usd(budget))} · Sources checked: {html.escape(sources)} · {html.escape(freshness)}</p>"
         + "".join(cards)
     )
     return _page(f"Savdo AI: {payload['query']}", body)
 
 
-def render_home_html() -> str:
+def render_home_html(lang: str = "en", joined: bool | None = None) -> str:
+    s = get_strings(lang)
+    c = stats.counters()
+    counters_html = (
+        "<div class='counters'>"
+        f"<div class='counter'><b>{c.get('searches', 0)}</b><span>{html.escape(s['searches_run'])}</span></div>"
+        f"<div class='counter'><b>{c.get('haggles', 0)}</b><span>{html.escape(s['haggles_run'])}</span></div>"
+        f"<div class='counter'><b>{c.get('waitlist', 0)}</b><span>{html.escape(s['waitlist_count'])}</span></div>"
+        "</div>"
+    )
+    qr = pages.qr_svg(pages.bot_url())
+    qr_html = f"<div class='qr'>{qr}</div>" if qr else ""
+    tg_html = (
+        f"<h2>{html.escape(s['tg_title'])}</h2><div class='card tg'>{qr_html}"
+        f"<div><p class='line'>{html.escape(s['tg_text'])}</p>"
+        f"<p><a class='buy' style='display:inline-block;padding:10px 16px;border-radius:10px;text-decoration:none;font-weight:600' "
+        f"href='{html.escape(pages.bot_url(), quote=True)}' target='_blank' rel='noopener'>{html.escape(s['tg_btn'])}: @{html.escape(pages.bot_username())}</a></p></div></div>"
+    )
+    joined_html = ""
+    if joined is True:
+        joined_html = f"<p class='demo-note'>{html.escape(s['joined'])}</p>"
+    elif joined is False:
+        joined_html = f"<p class='demo-note'>{html.escape(s['already'])}</p>"
+    waitlist_html = (
+        f"<h2>{html.escape(s['join_title'])}</h2>"
+        f"<p class='meta'>{html.escape(s['join_text'])}</p>{joined_html}"
+        "<form class='search' action='/waitlist' method='post'>"
+        f"<label>{html.escape(s['name_opt'])}<input name='name'></label>"
+        f"<label class='grow'>{html.escape(s['contact'])}<input name='contact' required placeholder='@username or you@email.com'></label>"
+        f"<button type='submit'>{html.escape(s['join_btn'])}</button></form>"
+    )
     body = (
-        _header()
-        + _search_form()
-        + "<p class='meta'>Damage flags are shown in red, warnings in amber, clean condition in green. "
-          "Every result links to the real listing, and the Haggle demo shows how Savdo negotiates "
-          "without ever offering above your budget.</p>"
+        _header(lang)
+        + _search_form(lang=lang)
+        + counters_html
+        + f"<p class='meta'>{html.escape(s['flags_note'])}</p>"
+        + tg_html
+        + waitlist_html
     )
     return _page("Savdo AI: find it, haggle it", body)
 
@@ -349,8 +443,37 @@ class Handler(BaseHTTPRequestHandler):
             self._send_error(500, "internal error, please retry", as_json)
 
     def _do_GET(self, parsed, params):
+        lang = (params.get("lang") or ["en"])[0]
+        if lang not in ("en", "uz", "ru"):
+            lang = "en"
         if parsed.path == "/health":
             self._send_json({"ok": True, "service": "savdo-ai", "mcp": "/mcp"})
+            return
+        if parsed.path == "/mentors":
+            probe = search_payload("iPhone 15 Pro Max", "500", search_fn=self.search_fn)
+            self._send(
+                pages.render_mentors(_page, _header, stats.counters(), probe.get("sources") or {}),
+                "text/html; charset=utf-8",
+            )
+            return
+        if parsed.path == "/pitch":
+            self._send(pages.render_pitch(_page, _header), "text/html; charset=utf-8")
+            return
+        if parsed.path == "/feedback":
+            self._send(pages.render_feedback(_page, _header), "text/html; charset=utf-8")
+            return
+        if parsed.path in ("/demo", "/demo/transcript.txt"):
+            stats.bump("demo_runs")
+            payload = search_payload("iPhone 15 Pro Max", "500", search_fn=self.search_fn)
+            pick = pages._pick_clean(payload.get("results") or []) or pages.FIXTURE
+            haggle = haggle_demo_payload(pick["title"], str(pick["price_usd"]), "500", "uz")
+            if parsed.path.endswith("transcript.txt"):
+                self._send(pages.demo_transcript(haggle), "text/plain; charset=utf-8")
+            else:
+                self._send(
+                    pages.render_demo(_page, _header, payload, haggle, replay=not payload.get("results")),
+                    "text/html; charset=utf-8",
+                )
             return
         if parsed.path in ("/search", "/api/search"):
             query = (params.get("q") or [""])[0].strip()
@@ -359,16 +482,18 @@ class Handler(BaseHTTPRequestHandler):
             if not query:
                 self._send_json({"error": "missing q"}, 400)
                 return
+            stats.bump("searches")
             payload = search_payload(query, budget_raw, location, search_fn=self.search_fn)
             if parsed.path == "/api/search" or (params.get("format") or [""])[0] == "json":
                 self._send_json(payload)
             else:
-                self._send(render_results_html(payload), "text/html; charset=utf-8")
+                self._send(render_results_html(payload, lang), "text/html; charset=utf-8")
             return
         if parsed.path == "/haggle":
             title = (params.get("title") or ["Item"])[0]
             price_raw = next((params[k][0] for k in ("price", "seller_price", "ask") if params.get(k)), "")
             budget_raw = next((params[k][0] for k in ("budget", "max", "max_price") if params.get(k)), "")
+            stats.bump("haggles")
             payload = haggle_demo_payload(
                 title,
                 price_raw,
@@ -380,7 +505,9 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 self._send(render_haggle_html(payload), "text/html; charset=utf-8")
             return
-        self._send(render_home_html(), "text/html; charset=utf-8")
+        joined_param = (params.get("joined") or [""])[0]
+        joined = True if joined_param == "1" else (False if joined_param == "0" else None)
+        self._send(render_home_html(lang, joined), "text/html; charset=utf-8")
 
     def do_POST(self):
         try:
@@ -389,8 +516,41 @@ class Handler(BaseHTTPRequestHandler):
             print(f"[web] POST failed: {type(exc).__name__}: {exc}")
             self._send_json({"error": "internal error, please retry"}, 500)
 
+    def _read_form(self) -> dict:
+        length = int(self.headers.get("Content-Length") or 0)
+        raw = self.rfile.read(length) if length > 0 else b""
+        parsed = parse_qs(raw.decode("utf-8", "replace"))
+        return {k: v[0] for k, v in parsed.items()}
+
     def _do_POST(self):
         parsed = urlparse(self.path)
+        if parsed.path == "/waitlist":
+            form = self._read_form()
+            try:
+                total, added = stats.add_waitlist(form.get("contact", ""), form.get("name", ""))
+            except ValueError as exc:
+                self._send_json({"error": str(exc)}, 400)
+                return
+            if (parse_qs(parsed.query).get("format") or [""])[0] == "json":
+                self._send_json({"ok": True, "added": added, "waitlist_total": total})
+                return
+            self.send_response(303)
+            self.send_header("Location", f"/?joined={'1' if added else '0'}")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        if parsed.path == "/feedback":
+            form = self._read_form()
+            try:
+                total = stats.add_feedback(form.get("rating", ""), form.get("worked", ""), form.get("confused", ""))
+            except ValueError as exc:
+                self._send_json({"error": str(exc)}, 400)
+                return
+            if (parse_qs(parsed.query).get("format") or [""])[0] == "json":
+                self._send_json({"ok": True, "feedback_total": total})
+                return
+            self._send(pages.render_feedback(_page, _header, done=True), "text/html; charset=utf-8")
+            return
         if parsed.path == "/mcp":
             from mcp_server import handle_request
 
