@@ -61,13 +61,13 @@ def architecture_svg() -> str:
     for i, (title, sub) in enumerate(boxes):
         x = i * (w + gap)
         parts.append(
-            f"<rect x='{x}' y='8' width='{w}' height='{h}' rx='10' fill='#fff' stroke='#b45309' stroke-width='1.5'/>"
-            f"<text x='{x + w/2}' y='32' text-anchor='middle' font-size='12.5' font-weight='700' fill='#1c1917'>{html.escape(title)}</text>"
-            f"<text x='{x + w/2}' y='48' text-anchor='middle' font-size='9.5' fill='#57534e'>{html.escape(sub)}</text>"
+            f"<rect x='{x}' y='8' width='{w}' height='{h}' rx='10' fill='#2b2b2b' stroke='#e03124' stroke-width='1.5'/>"
+            f"<text x='{x + w/2}' y='32' text-anchor='middle' font-size='12.5' font-weight='700' fill='#f5f5f4'>{html.escape(title)}</text>"
+            f"<text x='{x + w/2}' y='48' text-anchor='middle' font-size='9.5' fill='#a8a29e'>{html.escape(sub)}</text>"
         )
         if i < len(boxes) - 1:
             parts.append(
-                f"<text x='{x + w + gap/2}' y='40' text-anchor='middle' font-size='14' fill='#b45309'>→</text>"
+                f"<text x='{x + w + gap/2}' y='40' text-anchor='middle' font-size='14' fill='#e03124'>→</text>"
             )
     parts.append("</svg>")
     return "".join(parts)
@@ -193,53 +193,53 @@ def render_demo(page, header, search_payload: dict, haggle_payload: dict, replay
         header()
         + "<h2>Guided demo: iPhone 15 Pro Max, budget $500</h2>"
         + f"<p class='demo-note'>{html.escape(mode)}</p>"
-        + "<div class='card'><h3>Step 1 · The buyer asks once</h3>"
+        + "<div class='progress'><i id='demo-progress'></i></div>"
+        + "<div class='card dstep'><h3><span class='dnum'>1</span>Step 1 · The buyer asks once</h3>"
           "<p class='line'>\"iPhone 15 Pro Max, max $500.\" That is the whole input. The buyer leaves.</p></div>"
-        + "<div class='card'><h3>Step 2 · Savdo searches the markets</h3>"
+        + "<div class='card dstep'><h3><span class='dnum'>2</span>Step 2 · Savdo searches the markets</h3>"
           f"<p class='line'>Sources checked: {html.escape(sources or 'replay fixture')}. "
           f"Top clean pick: <strong>{html.escape(pick['title'])}</strong> at ${pick['price_usd']:,.2f} "
           f"({html.escape(pick.get('location') or '')}, {html.escape(pick.get('source') or '')}). "
           f"Condition: {html.escape(notes)}. Reason: {html.escape(pick.get('reason') or '')}.</p>"
           f"<p class='line'><a href='{html.escape(pick.get('url') or '#', quote=True)}' target='_blank' rel='noopener'>Open the real listing</a></p></div>"
-        + "<div class='card'><h3>Step 3 · Savdo haggles, buyer absent</h3>"
+        + "<div class='card dstep'><h3><span class='dnum'>3</span>Step 3 · Savdo haggles, buyer absent</h3>"
           "<p class='line'>The engine sets every offer and clamps it to $500 in code. "
           "Gemini only words the message in the seller's language. "
           f"<a href='/haggle?title={html.escape(pick['title'], quote=True)}&price={pick['price_usd']}&budget=500'>Open the full chat</a>.</p></div>"
-        + "<div class='card'><h3>Step 4 · The ping</h3>"
+        + "<div class='card dstep'><h3><span class='dnum'>4</span>Step 4 · The ping</h3>"
           f"<p class='line'><strong>{html.escape(outcome_line)}</strong> "
           "This ping is the first time the buyer is needed.</p>"
           "<p class='line'><a href='/demo/transcript.txt' download>Download the replay transcript</a> · "
           "<a href='/search?q=iPhone+15+Pro+Max&budget=500'>Run the search yourself</a></p></div>"
+        + "<p><button type='button' class='ghostbtn' id='demo-replay'>Replay demo</button></p>"
         + "<p><a class='back' href='/mentors'>Mentor page</a> · <a class='back' href='/pitch'>Pitch script</a></p>"
     )
     return page("Savdo AI guided demo", body)
 
 
 def _funnel_html(funnel: dict) -> str:
-    steps = [
-        ("seen", "New listings seen"),
-        ("text_match", "Match by text"),
-        ("confirmed", "Confirmed with seller"),
-        ("agreed", "Agreed within budget"),
-    ]
-    out = "<div class='funnel'>"
-    for i, (key, label) in enumerate(steps):
-        if i:
-            out += "<span class='farrow'>→</span>"
-        out += f"<div class='fstep'><b>{funnel.get(key, 0)}</b><span>{label}</span></div>"
-    return out + "</div>"
+    import ui as _ui
+
+    return _ui.funnel_viz(funnel)
 
 
 def _transcript_bubbles(transcript: list) -> str:
     rows = []
     for who, text in transcript or []:
         if who == "bot":
-            rows.append(f"<div class='bubble buyer'><span class='who'>Savdo (for you)</span>{html.escape(text)}</div>")
+            rows.append(
+                "<div class='msgrow buyer'><div class='bubble buyer'>"
+                f"<span class='who'>Savdo (for you)</span>{html.escape(text)}</div>"
+                "<div class='avatar' aria-hidden='true'>S</div></div>"
+            )
         elif who == "seller":
-            rows.append(f"<div class='bubble seller'><span class='who'>Seller</span>{html.escape(text)}</div>")
+            rows.append(
+                "<div class='msgrow seller-row'><div class='avatar seller' aria-hidden='true'>?</div>"
+                f"<div class='bubble seller'><span class='who'>Seller</span>{html.escape(text)}</div></div>"
+            )
         else:
             rows.append(f"<div class='bubble system'>{html.escape(text)}</div>")
-    return "<div class='chat'>" + "".join(rows) + "</div>"
+    return "<div class='chatwrap'><div class='chat'>" + "".join(rows) + "</div></div>"
 
 
 def render_demo_deck(page, header, render_card, live_payload: dict) -> str:
@@ -282,17 +282,18 @@ def render_demo_deck(page, header, render_card, live_payload: dict) -> str:
         + "<p class='demo-note'>Deck flow in 3 steps. Cobalt and iPhone 13 below are labeled "
           "simulations with scripted sellers, run through the real filter, clarification and "
           "haggle code. Funnel counts are computed from the run.</p>"
-        + "<div class='card'><h3>Step 1 · The request</h3>"
+        + "<div class='progress'><i id='demo-progress'></i></div>"
+        + "<div class='card dstep'><h3><span class='dnum'>1</span>Step 1 · The request</h3>"
           f"<p class='line'><strong>{html.escape(cobalt_req.summary('ru'))}</strong></p>"
           "<p class='line'>The buyer describes the car once: make, model, year, mileage, "
           "gearbox, fuel, paint, city, budget. Then the buyer leaves.</p></div>"
-        + "<div class='card'><h3>Step 2 · A new post appears</h3>"
+        + "<div class='card dstep'><h3><span class='dnum'>2</span>Step 2 · A new post appears</h3>"
           "<p class='line'>A teammate posts a Cobalt in the test channel. The watcher sees it in "
           "seconds, checks characteristics, and writes to the seller first. Mileage and paint are "
           "missing in the post, so Savdo asks before haggling:</p>"
           + (_transcript_bubbles(best_flow.transcript) if best_flow else "")
           + "</div>"
-        + "<div class='card'><h3>Step 3 · The buyer gets cards, not chats</h3>"
+        + "<div class='card dstep'><h3><span class='dnum'>3</span>Step 3 · The buyer gets cards, not chats</h3>"
           + _funnel_html(cobalt["funnel"])
           + f"<p class='meta'>{html.escape(cobalt['funnel']['note'])}</p></div>"
         + "".join(render_card(c) for c in cobalt["cards"])
@@ -302,6 +303,7 @@ def render_demo_deck(page, header, render_card, live_payload: dict) -> str:
           f"<p class='line'>{live_line}</p>"
           "<p class='line'><a href='/watch'>Watch a new post arrive</a> · "
           "<a href='/demo/transcript.txt' download>Download a replay transcript</a></p></div>"
+        + "<p><button type='button' class='ghostbtn' id='demo-replay'>Replay demo</button></p>"
         + "<p><a class='back' href='/mentors'>Mentor page</a> · <a class='back' href='/pitch'>Pitch script</a></p>"
     )
     return page("Savdo AI live demo", body)
@@ -470,7 +472,7 @@ def render_feedback(page, header, done: bool = False) -> str:
         inner = "<div class='card'><h3>Thank you</h3><p class='line'>Your feedback is saved. It goes straight into tonight's fix list.</p></div>"
     else:
         inner = (
-            "<form class='search' action='/feedback' method='post' style='flex-direction:column;align-items:stretch'>"
+            "<form class='search' action='/feedback' method='post' style='flex-direction:column;align-items:stretch'><style>form.search label{flex:none}</style>"
             "<label>How was it? (1 to 5)<input name='rating' type='number' min='1' max='5' value='5' required></label>"
             "<label>What worked?<input name='worked' placeholder='The damage flags saved me from a bad phone'></label>"
             "<label>What confused you?<input name='confused' placeholder='I did not know where to tap next'></label>"

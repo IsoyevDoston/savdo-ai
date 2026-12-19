@@ -1,5 +1,5 @@
 {
- "tests_total": 108,
+ "tests_total": 118,
  "tests_per_file": {
   "test_bot_logic.py": 7,
   "test_deck_alignment.py": 28,
@@ -8,6 +8,7 @@
   "test_mcp.py": 10,
   "test_mcp_live.py": 6,
   "test_search.py": 18,
+  "test_ui.py": 10,
   "test_winpush.py": 12
  },
  "generated": "2026-12-19"
