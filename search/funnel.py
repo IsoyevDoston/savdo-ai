@@ -116,7 +116,9 @@ def make_card(request: BuyerRequest, flow: "FlowResult", status: str = "backup")
         characteristics_line=chars.line(request.lang),
         seller_price_uzs=flow.seller_price_uzs,
         agreed_price_uzs=flow.agreed_price_uzs,
-        seller_contact=listing.seller_contact or "",
+        # Telegram listings carry @username; OLX listings reveal their
+        # listing link as the contact route after payment.
+        seller_contact=listing.seller_contact or listing.url,
         savings_uzs=savings,
         commission_uzs=commission,
         status=status,
