@@ -159,6 +159,7 @@ def ranked_to_dicts(ranked: list[RankedListing]) -> list[dict]:
             "source": source_label(l.source),
             "location": l.location,
             "condition_notes": l.condition_notes,
+            "damage_flags": sorted(l.damage_flags),
             "battery_pct": l.battery_pct,
             "storage_gb": l.storage_gb,
             "seller_contact": l.seller_contact,
