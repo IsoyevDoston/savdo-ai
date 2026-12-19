@@ -366,7 +366,7 @@ def render_demo_deck(page, header, render_card, live_payload: dict) -> str:
 
     video_slot = (
         "<div class='video-slot'>"
-        "<video id='demo-video' controls preload='none' playsinline src='/demo-video.mp4' style='display:none'></video>"
+        "<video id='demo-video' controls preload='metadata' playsinline src='/demo-video.mp4' style='display:none'></video>"
         "<div class='video-fallback' id='video-fallback'>"
         "<div class='play'><svg width='30' height='30' viewBox='0 0 24 24' aria-hidden='true'>"
         "<path d='M8 5v14l11-7z' fill='#fff'/></svg></div>"
