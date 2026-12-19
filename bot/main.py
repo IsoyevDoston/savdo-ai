@@ -19,10 +19,10 @@ from .store import HaggleTask, TaskStore
 
 
 async def amain() -> None:
+    config = Config.from_env()  # raises SystemExit naming missing variables
     from telethon import TelegramClient
     from telethon.sessions import StringSession
 
-    config = Config.from_env()
     store = TaskStore.from_env()
 
     buyer_client = TelegramClient(config.buyer_bot_session, config.api_id, config.api_hash)
@@ -69,7 +69,25 @@ async def amain() -> None:
 
 
 def main() -> None:
-    asyncio.run(amain())
+    # Mentor test mode: when PORT is set (Railway), serve search over
+    # HTTP alongside the bot. If Telegram credentials are not set yet,
+    # the web mode still runs so mentors can test search in a browser.
+    import threading
+
+    from web import start_web_thread
+
+    server = start_web_thread()
+    try:
+        asyncio.run(amain())
+    except (SystemExit, ImportError) as exc:
+        if server is None:
+            raise
+        print(f"[main] Telegram bot not started: {exc}")
+        print("[main] Web test mode stays up. Set the Telegram variables to enable the bot.")
+        try:
+            threading.Event().wait()
+        except KeyboardInterrupt:
+            server.shutdown()
 
 
 if __name__ == "__main__":
