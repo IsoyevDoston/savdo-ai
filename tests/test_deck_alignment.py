@@ -384,24 +384,27 @@ def test_homepage_has_structured_request_form():
     try:
         status, body = _get(base, "/")
         assert status == 200
-        assert "Structured request" in body
+        assert "Find, check and haggle" in body
         assert "fields-car" in body and "fields-phone" in body and "fields-rent" in body
         assert "10% of savings" in body
     finally:
         server.shutdown()
 
 
-def test_pitch_and_mentors_carry_deck_numbers():
+def test_proof_page_and_retired_routes():
     server, base = _serve()
     try:
-        _, pitch = _get(base, "/pitch")
-        assert "5.4M" in pitch and "2.2M" in pitch and "$1,000+" in pitch
-        assert "10% of savings" in pitch
-        assert "Rustam Imamov" in pitch and "Shohjahon Zikirov" in pitch
+        status, proof = _get(base, "/proof")
+        assert status == 200
+        assert "real listings, real negotiations" in proof
+        assert "simulated by the Savdo engine" in proof
+        assert "Open the real listing" in proof
+        # retired hackathon pages redirect to the product home
         _, mentors = _get(base, "/mentors")
-        assert "10% of savings" in mentors
-        assert "Click / Payme" in mentors
-        assert "U.S. Trade.gov" in mentors
+        assert "We find it. We haggle." in mentors
+        assert "Test Savdo in 2 minutes" not in mentors
+        _, pitch = _get(base, "/pitch")
+        assert "3-minute pitch" not in pitch
     finally:
         server.shutdown()
 

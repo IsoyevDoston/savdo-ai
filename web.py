@@ -1,18 +1,20 @@
-"""Savdo AI website: mentor test mode + MCP over HTTP.
+"""Savdo AI website: product site + MCP over HTTP.
 
 Endpoints:
-  GET  /                              search page (form + results)
+  GET  /                              home (search console + results entry)
   GET  /search?q=...&budget=500       HTML results (add &format=json for JSON)
   GET  /api/search?q=...&budget=500   JSON results
+  GET  /request                       structured request -> funnel + cards
   GET  /haggle?title=...&price=530&budget=500&lang=uz
                                       simulated haggle demo for one listing
+  GET  /demo                          guided 3-step demo
+  GET  /proof                         real listings, engine negotiations
   GET  /health                        {"ok": true}
   POST /mcp                           MCP JSON-RPC (tools for other AIs)
 
 Runs on 0.0.0.0:$PORT (Railway sets PORT). Stdlib only, inline CSS/JS
-from ui.py (dark design system matching the pitch deck), no external
-assets. Search needs no Telegram tokens, so mentors can test in a
-browser before the bot is configured.
+from ui.py, no external assets. Search needs no Telegram tokens, so
+anyone can test in a browser before the bot is configured.
 """
 
 from __future__ import annotations
@@ -52,8 +54,8 @@ def _nav(lang: str = "en", active: str = "") -> str:
         ("search", "/", s.get("nav_search", "Search")),
         ("how", "/#how", s.get("nav_how", "How it works")),
         ("demo", "/demo", s.get("nav_demo", "Demo")),
-        ("mentors", "/mentors", s.get("nav_mentors", "Mentors")),
-        ("pitch", "/pitch", s.get("nav_pitch", "Pitch")),
+        ("proof", "/proof", s.get("nav_proof", "Proof")),
+        ("early", "/#waitlist", s.get("nav_early", "Early access")),
     ]
     links_html = "".join(
         f"<a href='{href}' class='{'on' if key == active else ''}'>{html.escape(label)}</a>"
@@ -81,12 +83,13 @@ _CHECK = "<svg width='16' height='16' viewBox='0 0 24 24' aria-hidden='true'><pa
 
 _FOOTER = (
     "<footer><div class='frow'>"
-    "<div><strong style='color:var(--muted)'>Savdo AI</strong> · Zero to One 48h AI Hackathon · Founders Hub, Tashkent<br>"
-    "Team: David (Doston Isoev), Rustam Imamov, Shohjahon Zikirov</div>"
-    "<div><a href='https://github.com/IsoyevDoston/savdo-ai' target='_blank' rel='noopener'>GitHub repo</a> · "
-    "<a href='/mentors'>Mentors</a> · <a href='/demo'>Demo</a> · <a href='/feedback'>Feedback</a></div></div>"
-    "<div style='margin-top:10px'>JSON for developers: <code>/api/search?q=...&amp;budget=500</code> · "
-    "Structured requests: <code>/api/request</code> · MCP for Claude, ChatGPT, Grok: <code>POST /mcp</code></div>"
+    "<div><strong style='color:var(--text)'>Savdo AI</strong> · Tashkent, Uzbekistan</div>"
+    "<div class='flinks'><a href='/'>Search</a><a href='/demo'>Demo</a>"
+    "<a href='/proof'>Proof</a><a href='/#waitlist'>Early access</a>"
+    "<a href='/feedback'>Feedback</a></div></div>"
+    "<div class='fsmall'>We find it. We haggle. You save. "
+    "You pay 10% of savings, only on success.</div>"
+    "<div class='wordmark' aria-hidden='true'>SAVDO <span class='ai'>AI</span></div>"
     "</footer>"
 )
 
@@ -117,7 +120,7 @@ def _header(lang: str = "en") -> str:
     s = get_strings(lang)
     return (
         "<header class='pagehead'>"
-        f"<span class='eyebrow'><span class='dot'></span>{html.escape(s.get('hero_eyebrow', 'Zero to One 48h AI Hackathon · Tashkent'))}</span>"
+        f"<span class='eyebrow'><span class='dot'></span>{html.escape(s.get('hero_eyebrow', 'Cars and phones · Uzbekistan'))}</span>"
         "<h1>Savdo <span class='accent'>AI</span></h1>"
         f"<p class='promise'>{html.escape(s['promise'])}</p></header>"
     )
@@ -128,7 +131,7 @@ def _search_form(query: str = "iPhone 15 Pro Max", budget: str = "500", location
     chips = (
         f"<div class='chips'><span class='lbl'>{html.escape(s['try'])}</span>"
         "<button type='button' class='chip' data-q='iPhone 15 Pro Max' data-budget='500'>iPhone 15 Pro Max · $500</button>"
-        "<button type='button' class='chip' data-q='BMW' data-budget='20000'>BMW · $20,000</button>"
+        "<button type='button' class='chip' data-q='iPhone 17 Pro Max' data-budget='500'>iPhone 17 Pro Max · $500</button>"
         "<button type='button' class='chip' data-q='Cobalt' data-budget='8000'>Cobalt · $8,000</button></div>"
         "<div class='chips' id='history-chips'></div>"
     )
@@ -381,6 +384,82 @@ def _mileage_of(r: dict) -> int:
     return num or 10**9
 
 
+_SERVICE_WORDS = (
+    "unlock", "разблокировка", "чехол", "chexol", "case for", "cover for",
+    "защитное стекло", "зарядка", "zaryadka", "услуга", "xizmat", "запчаст",
+    "zapchast", "аксессуар", "aksessuar", "sidenya", "сиден",
+)
+
+_CREDIBLE_NOTES = {"Like new / ideal condition", "Warranty", "Box and documents", "Battery replaced"}
+
+
+def _is_credible(r: dict) -> bool:
+    """A listing with real condition details (battery, warranty, box).
+
+    Storage alone is not enough: bait posts copy spec text too.
+    """
+    if r.get("battery_pct"):
+        return True
+    notes = set(r.get("condition_notes") or [])
+    return bool(notes & _CREDIBLE_NOTES) or any(n.startswith("Battery ") for n in notes)
+
+
+def _market_floor(results: list) -> float | None:
+    """Cheapest realistic price.
+
+    Excludes damage traps (iCloud bypass, cracked glass), parts and
+    services (unlock services, cases), and installment bait: when a
+    big price gap (>=2x) separates detail-free cheap listings from
+    credible ones above, the floor is the first credible price.
+    """
+    priced = []
+    for r in results:
+        if not r.get("price_usd"):
+            continue
+        title = (r.get("title") or "").lower()
+        if any(w in title for w in _SERVICE_WORDS):
+            continue
+        if r.get("damage_flags") or _DAMAGE_NOTES & set(r.get("condition_notes") or []):
+            continue
+        if r.get("reason") in ("Price looks too low, verify with seller", "Parts/accessory, not a car"):
+            continue
+        priced.append(r)
+    if not priced:
+        return None
+    priced.sort(key=lambda r: r["price_usd"])
+    for i in range(len(priced) - 1):
+        lo, hi = priced[i]["price_usd"], priced[i + 1]["price_usd"]
+        if lo > 0 and hi / lo >= 2.0:
+            below, above = priced[: i + 1], priced[i + 1:]
+            if not any(_is_credible(r) for r in below) and any(_is_credible(r) for r in above):
+                return float(hi)
+    return float(priced[0]["price_usd"])
+
+
+def _budget_gap_panel(payload: dict, lang: str) -> str:
+    budget = payload.get("budget_usd")
+    if not budget:
+        return ""
+    floor = _market_floor(payload.get("results") or [])
+    if floor is None or floor <= budget:
+        return ""
+    s = get_strings(lang)
+    priced = sorted(
+        (r for r in payload["results"]
+         if r.get("price_usd")
+         and not any(w in (r.get("title") or "").lower() for w in _SERVICE_WORDS)
+         and r.get("reason") not in ("Price looks too low, verify with seller", "Parts/accessory, not a car")),
+        key=lambda r: r["price_usd"],
+    )
+    clean = [r for r in priced if not (r.get("damage_flags") or _DAMAGE_NOTES & set(r.get("condition_notes") or []))]
+    alternatives = []
+    for r in (clean or priced)[:3]:
+        alt = dict(r)
+        alt["caution"] = r["price_usd"] < 0.6 * floor
+        alternatives.append(alt)
+    return ui.budget_gap_html(s, payload["query"], float(budget), float(floor), alternatives, None)
+
+
 def render_results_html(payload: dict, lang: str = "en") -> str:
     s = get_strings(lang)
     cards = []
@@ -449,7 +528,7 @@ def render_results_html(payload: dict, lang: str = "en") -> str:
     sources = " · ".join(f"{k}: {v}" for k, v in payload["sources"].items())
     if payload.get("cached"):
         mins = max(1, round(payload.get("cached_age_s", 0) / 60))
-        freshness = f"Cached results, refreshed {mins} min ago (cache keeps mentor clicks instant; re-search after 10 min for fresh listings)."
+        freshness = f"Cached results, refreshed {mins} min ago (cache keeps repeat searches stay instant; re-search after 10 min for fresh listings)."
     else:
         freshness = "Live results, fetched just now."
     toolbar = (
@@ -471,6 +550,7 @@ def render_results_html(payload: dict, lang: str = "en") -> str:
         _header(lang)
         + _search_form(payload["query"], str(int(budget)) if budget else "", payload.get("location", ""), lang, compact=True)
         + f"<p class='meta'>{len(payload['results'])} option(s) · Budget {html.escape(fmt_usd(budget))} · Sources checked: {html.escape(sources)} · {html.escape(freshness)}</p>"
+        + _budget_gap_panel(payload, lang)
         + toolbar
         + "<div class='skel' id='skeleton' aria-hidden='true'><div class='s'></div><div class='s'></div></div>"
         + "<div class='results' id='results-grid'>" + "".join(cards) + "</div>"
@@ -489,14 +569,15 @@ def render_home_html(lang: str = "en", joined: bool | None = None) -> str:
     c = stats.counters()
     hero = (
         "<header class='hero'>"
-        f"<span class='eyebrow'><span class='dot'></span>{html.escape(s.get('hero_eyebrow', 'Zero to One 48h AI Hackathon · Tashkent'))}</span>"
+        f"<span class='eyebrow'><span class='dot'></span>{html.escape(s.get('hero_eyebrow', 'Cars and phones · Uzbekistan'))}</span>"
         f"<h1>{html.escape(s.get('hero_h1a', 'An agent that'))} <span class='accent'>{html.escape(s.get('hero_h1b', 'buys for you'))}</span></h1>"
         f"<p class='promise'>{html.escape(s['promise'])}</p>"
         f"<p class='hero-sub'>{html.escape(s.get('hero_sub', 'Cars and phones in Uzbekistan: Savdo finds the listing first, checks it, haggles, and brings you the best option.'))}</p>"
         f"<div class='trust-strip'><span>{_CHECK}{html.escape(s.get('trust1', 'Never above your budget'))}</span>"
         f"<span>{_CHECK}{html.escape(s.get('trust2', 'Pay only if we save you money'))}</span>"
         f"<span>{_CHECK}{pages.load_proof().get('tests_total', 118)} {html.escape(s.get('trust3', 'tests passing'))}</span></div>"
-        "</header>"
+        + ui.hero_art()
+        + "</header>"
     )
     console = (
         "<div class='console' id='start'>"
@@ -512,11 +593,6 @@ def render_home_html(lang: str = "en", joined: bool | None = None) -> str:
         f"<div class='stat'><b data-countup='{c.get('searches', 0)}'>{c.get('searches', 0)}</b><span>{html.escape(s['searches_run'])}</span></div>"
         f"<div class='stat'><b data-countup='{c.get('haggles', 0)}'>{c.get('haggles', 0)}</b><span>{html.escape(s['haggles_run'])}</span></div>"
         f"<div class='stat'><b data-countup='{c.get('waitlist', 0)}'>{c.get('waitlist', 0)}</b><span>{html.escape(s['waitlist_count'])}</span></div>"
-        "</div>"
-        "<div class='sources'>"
-        "<span class='src'><span class='sdot live'></span>OLX live</span>"
-        "<span class='src'><span class='sdot live'></span>Telegram markets live</span>"
-        "<span class='src'><span class='sdot warn'></span>Birbir limited (site blocks bots)</span>"
         "</div>"
         f"<p class='meta' style='text-align:center'>{html.escape(s['flags_note'])}</p>"
     )
@@ -539,7 +615,7 @@ def render_home_html(lang: str = "en", joined: bool | None = None) -> str:
         f"<p class='meta'>{html.escape(s['join_text'])}</p>{joined_html}"
         "<form class='search' action='/waitlist' method='post'>"
         f"<label>{html.escape(s['name_opt'])}<input name='name'></label>"
-        f"<label>{html.escape(s['contact'])}<input name='contact' required placeholder='@username or you@email.com'></label>"
+        f"<label>{html.escape(s['contact'])}<input name='contact' required placeholder='@username'></label>"
         f"<button type='submit'>{html.escape(s['join_btn'])}</button></form></div>"
     )
     body = (
@@ -547,7 +623,7 @@ def render_home_html(lang: str = "en", joined: bool | None = None) -> str:
         + console
         + stats_html
         + ui.how_it_works(s)
-        + ui.guardrails(s)
+        + ui.coins_section(s, int(c.get("coins_issued", 0)))
         + "<section class='block' id='recent-box'></section>"
         + f"<section class='block'><div class='split'>{tg_html}{waitlist_html}</div></section>"
     )
@@ -712,15 +788,15 @@ class Handler(BaseHTTPRequestHandler):
         if parsed.path == "/health":
             self._send_json({"ok": True, "service": "savdo-ai", "mcp": "/mcp"})
             return
-        if parsed.path == "/mentors":
-            probe = search_payload("iPhone 15 Pro Max", "500", search_fn=self.search_fn)
-            self._send(
-                pages.render_mentors(_page, _header, stats.counters(), probe.get("sources") or {}),
-                "text/html; charset=utf-8",
-            )
+        if parsed.path in ("/mentors", "/pitch"):
+            # Retired hackathon pages: the site is a product site now.
+            self.send_response(302)
+            self.send_header("Location", "/")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
             return
-        if parsed.path == "/pitch":
-            self._send(pages.render_pitch(_page, _header), "text/html; charset=utf-8")
+        if parsed.path == "/proof":
+            self._send(pages.render_proof(_page, _header, lang), "text/html; charset=utf-8")
             return
         if parsed.path == "/feedback":
             self._send(pages.render_feedback(_page, _header), "text/html; charset=utf-8")
@@ -840,6 +916,8 @@ class Handler(BaseHTTPRequestHandler):
             except ValueError as exc:
                 self._send_json({"error": str(exc)}, 400)
                 return
+            if added:
+                stats.bump("coins_issued", 50)
             if (parse_qs(parsed.query).get("format") or [""])[0] == "json":
                 self._send_json({"ok": True, "added": added, "waitlist_total": total})
                 return
@@ -855,6 +933,7 @@ class Handler(BaseHTTPRequestHandler):
             except ValueError as exc:
                 self._send_json({"error": str(exc)}, 400)
                 return
+            stats.bump("coins_issued", 20)
             if (parse_qs(parsed.query).get("format") or [""])[0] == "json":
                 self._send_json({"ok": True, "feedback_total": total})
                 return

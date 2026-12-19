@@ -6,8 +6,7 @@ a search actually run, a haggle actually simulated, a waitlist entry
 actually submitted. Nothing is seeded with invented numbers.
 
 On Railway the filesystem is ephemeral, so counters reset on
-redeploy. That is acceptable for the hackathon and stated on the
-mentors page.
+redeploy. That is acceptable and stated on the site.
 """
 
 from __future__ import annotations
@@ -45,10 +44,10 @@ def _save(data: dict) -> None:
     os.replace(tmp, _path())
 
 
-def bump(name: str) -> int:
+def bump(name: str, amount: int = 1) -> int:
     with _LOCK:
         data = _load()
-        data["counters"][name] = int(data["counters"].get(name, 0)) + 1
+        data["counters"][name] = int(data["counters"].get(name, 0)) + int(amount)
         _save(data)
         return data["counters"][name]
 

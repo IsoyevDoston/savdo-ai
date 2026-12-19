@@ -44,9 +44,34 @@ def main() -> int:
 
     status, home = fetch("/")
     step("home loads", status == 200, f"HTTP {status}")
-    step("hero promise", "haggle for you" in home)
-    step("example chips", "data-q='iPhone 15 Pro Max'" in home and "data-q='BMW'" in home)
-    step("footer team line", "Zero to One 48h AI Hackathon" in home and "Rustam" in home)
+    step("hero promise", "We find it. We haggle." in home)
+    step("example chips", "data-q='iPhone 15 Pro Max'" in home and "data-q='iPhone 17 Pro Max'" in home)
+    step("giant wordmark", "wordmark" in home and "SAVDO" in home)
+    step("no hackathon branding", "Zero to One" not in home and "Hackathon" not in home)
+    step("no mentors/pitch links", "/mentors" not in home and "/pitch" not in home)
+    step("coins section", "Savdo Coins" in home and "data-coins-balance" in home)
+
+    status, proof = fetch("/proof")
+    step("proof loads", status == 200, f"HTTP {status}")
+    step("proof real listings", "proof-card" in proof and "Open the real listing" in proof)
+    step("proof honest label", "simulated by the Savdo engine" in proof)
+
+    status, mentors = fetch("/mentors")
+    step("mentors redirects home", "We find it. We haggle." in mentors and "Test Savdo in 2 minutes" not in mentors)
+
+    status, demo = fetch("/demo")
+    step("demo loads", status == 200, f"HTTP {status}")
+    step("demo steps + controls", "dstep" in demo and "demo-next" in demo and "demo-replay" in demo)
+
+    status, gap = fetch("/search?q=iPhone+17+Pro+Max&budget=500")
+    step("budget-gap search loads", status == 200, f"HTTP {status}")
+    step(
+        "budget gap helper",
+        "below the market floor" in gap or "No listings found" in gap,
+        "gap panel" if "below the market floor" in gap else "no listings fallback",
+    )
+    if "below the market floor" in gap:
+        step("financing + goal", "data-fin-out" in gap and "data-goal-bar" in gap)
 
     status, results = fetch("/search?q=iPhone+15+Pro+Max&budget=500")
     step("iphone search loads", status == 200, f"HTTP {status}")

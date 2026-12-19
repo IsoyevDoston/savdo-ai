@@ -84,13 +84,31 @@ def test_cache_second_call_is_cached():
     assert p2["results"], "cached payload keeps results"
 
 
-def test_mentors_page_content():
+def test_mentors_pitch_routes_redirect_home():
+    import threading
+    import urllib.request
+
+    server = web.make_server(0)
+    port = server.server_address[1]
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        for path in ("/mentors", "/pitch"):
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}{path}", timeout=20) as resp:
+                body = resp.read().decode("utf-8", "replace")
+            assert "We find it. We haggle." in body, path
+            assert "Test Savdo in 2 minutes" not in body, path
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/proof", timeout=20) as resp:
+            assert resp.status == 200
+            assert "proof-card" in resp.read().decode("utf-8", "replace")
+    finally:
+        server.shutdown()
+
+
+def test_pitch_page_content():
     import pages
 
-    probe = web.search_payload("iPhone 15 Pro Max", "500", search_fn=_fake_search)
-    html_out = pages.render_mentors(web._page, web._header, stats.counters(), probe["sources"])
-    for needle in ("Test Savdo in 2 minutes", "Live proof", "Guardrails", "Roadmap",
-                   "Birbir blocks automated access", "<svg", "Haggle engine"):
+    html_out = pages.render_pitch(web._page, web._header)
+    for needle in ("3-minute pitch", "Judge Q", "never overspending", "David", "Rustam", "Shohjahon"):
         assert needle in html_out, needle
 
 
@@ -147,8 +165,10 @@ def test_lang_toggle_strings():
 def test_home_has_counters_waitlist_telegram():
     home = web.render_home_html("en")
     for needle in ("searches run", "Join early access", "Use Savdo in Telegram",
-                   "t.me/savdo_ai_bot", "/mentors", "/demo", "/pitch"):
+                   "t.me/savdo_ai_bot", "/proof", "/demo", "Savdo Coins", "wordmark"):
         assert needle in home, needle
+    assert "/mentors" not in home and "/pitch" not in home
+    assert "Zero to One" not in home and "Hackathon" not in home
 
 
 def test_results_have_share_buttons():

@@ -1,4 +1,4 @@
-"""Mentor, demo, pitch and feedback pages for the Savdo website.
+"""Demo, proof, watch and feedback pages for the Savdo website.
 
 Render functions take the web module's page wrapper so styling stays
 in one place. All numbers shown here are real: test counts come from
@@ -151,6 +151,92 @@ def render_mentors(page, header, counters: dict, sources: dict) -> str:
     return page("Savdo AI for mentors", body)
 
 
+def load_proof_listings() -> dict:
+    try:
+        with open(os.path.join(os.path.dirname(__file__), "proof_listings.json"), encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {"generated": None, "items": []}
+
+
+def render_proof(page, header, lang: str = "en") -> str:
+    """Real listings + engine negotiations (proof_listings.json)."""
+    from i18n import get_strings
+
+    s = get_strings(lang)
+    data = load_proof_listings()
+    items = data.get("items") or []
+    cards = []
+    for it in items:
+        agreed = it.get("agreed_price_usd")
+        after = f"${agreed:,.0f}" if agreed else "no deal"
+        saved = it.get("savings_usd") or 0
+        saved_txt = f"${saved:,.0f}" if saved else "$0"
+        outcome = {
+            "ACCEPT": "Deal agreed",
+            "WALK_AWAY": "Walked away (above budget)",
+            "HANDOFF": "Handed to buyer",
+        }.get(it.get("outcome", ""), it.get("outcome", ""))
+        chars = ", ".join(it.get("characteristics") or []) or "not stated in listing"
+        transcript = it.get("transcript") or []
+        rows = []
+        for line in transcript:
+            if line.startswith("BOT:"):
+                rows.append(
+                    "<div class='msgrow buyer'><div class='bubble buyer'>"
+                    f"<span class='who'>Savdo (for you)</span>{html.escape(_clean(line[4:]))}</div>"
+                    "<div class='avatar' aria-hidden='true'>S</div></div>"
+                )
+            elif line.startswith("SELLER:"):
+                rows.append(
+                    "<div class='msgrow seller-row'><div class='avatar seller' aria-hidden='true'>?</div>"
+                    f"<div class='bubble seller'><span class='who'>Seller</span>{html.escape(_clean(line[7:]))}</div></div>"
+                )
+            elif line.startswith("PING:"):
+                rows.append(f"<div class='bubble system'>{html.escape(_clean(line[5:]))}</div>")
+        chat = (
+            f"<details><summary>{html.escape(s.get('proof_chat', 'See the negotiation'))}</summary>"
+            f"<div class='chatwrap'><div class='chat'>{''.join(rows)}</div></div></details>"
+            if rows else ""
+        )
+        cards.append(
+            "<article class='proof-card'>"
+            f"<span class='proof-kind'>{html.escape(it.get('kind', 'listing'))}</span>"
+            f"<h3>{html.escape(it.get('title', ''))}</h3>"
+            f"<p class='meta' style='margin:0'>{html.escape(it.get('location') or '')} · {html.escape(it.get('source') or '')}</p>"
+            f"<p class='line'>{html.escape(chars)}</p>"
+            "<div class='proof-nums'>"
+            f"<div class='cell'><b>${(it.get('seller_price_usd') or 0):,.0f}</b><span>{html.escape(s.get('proof_seller_price', 'Seller price'))}</span></div>"
+            f"<div class='cell'><b>{after}</b><span>{html.escape(s.get('proof_after', 'After haggle'))}</span></div>"
+            f"<div class='cell saved'><b>{saved_txt}</b><span>{html.escape(s.get('proof_saved', 'Saved'))}</span></div>"
+            "</div>"
+            f"<p class='line'><strong>{html.escape(outcome)}</strong> · budget ${ (it.get('budget_usd') or 0):,.0f}</p>"
+            + chat
+            + f"<div class='actions'><a class='buy' href='{html.escape(it.get('url') or '#', quote=True)}' target='_blank' rel='noopener'>{html.escape(s.get('proof_open', 'Open the real listing'))}</a></div>"
+            + "</article>"
+        )
+    if not cards:
+        cards = ["<div class='empty'><p><strong>Proof run is being refreshed.</strong> "
+                 "Real listings will appear here shortly.</p></div>"]
+    body = (
+        header()
+        + f"<h2>{html.escape(s.get('proof_title', 'Proof: real listings, real negotiations'))}</h2>"
+        + f"<p class='sec-sub'>{html.escape(s.get('proof_sub', ''))}</p>"
+        + f"<p class='meta'>{html.escape(s.get('proof_generated', 'Generated from live listings on'))} "
+          f"{html.escape(str(data.get('generated') or 'n/a'))} · {len(items)} listings</p>"
+        + "<div class='proof-grid'>" + "".join(cards) + "</div>"
+        + "<p><a class='back' href='/'>Try your own search</a> · <a class='back' href='/demo'>Watch the demo</a></p>"
+    )
+    return page("Savdo AI proof", body)
+
+
+def _clean(text: str) -> str:
+    text = text.strip()
+    if text.endswith("]") and " [" in text:
+        text = text[: text.rfind(" [")].strip()
+    return text
+
+
 def _pick_clean(results: list[dict]) -> dict | None:
     for r in results:
         if r.get("within_budget") and not (_DAMAGE & set(r.get("condition_notes") or [])):
@@ -211,8 +297,10 @@ def render_demo(page, header, search_payload: dict, haggle_payload: dict, replay
           "This ping is the first time the buyer is needed.</p>"
           "<p class='line'><a href='/demo/transcript.txt' download>Download the replay transcript</a> · "
           "<a href='/search?q=iPhone+15+Pro+Max&budget=500'>Run the search yourself</a></p></div>"
-        + "<p><button type='button' class='ghostbtn' id='demo-replay'>Replay demo</button></p>"
-        + "<p><a class='back' href='/mentors'>Mentor page</a> · <a class='back' href='/pitch'>Pitch script</a></p>"
+        + "<p><button type='button' class='ghostbtn' id='demo-replay'>Replay demo</button> "
+          "<button type='button' class='ghostbtn' id='demo-next'>Next step</button> "
+          "<button type='button' class='ghostbtn' id='demo-all'>Show all</button></p>"
+        + "<p><a class='back' href='/proof'>See real proof</a> · <a class='back' href='/'>Try your own search</a></p>"
     )
     return page("Savdo AI guided demo", body)
 
@@ -279,7 +367,7 @@ def render_demo_deck(page, header, render_card, live_payload: dict) -> str:
     body = (
         header()
         + "<h2>Live demo: a listing appears, Savdo writes first</h2>"
-        + "<p class='demo-note'>Deck flow in 3 steps. Cobalt and iPhone 13 below are labeled "
+        + "<p class='demo-note'>The flow in 3 steps. Cobalt and iPhone 13 below are labeled "
           "simulations with scripted sellers, run through the real filter, clarification and "
           "haggle code. Funnel counts are computed from the run.</p>"
         + "<div class='progress'><i id='demo-progress'></i></div>"
@@ -303,8 +391,10 @@ def render_demo_deck(page, header, render_card, live_payload: dict) -> str:
           f"<p class='line'>{live_line}</p>"
           "<p class='line'><a href='/watch'>Watch a new post arrive</a> · "
           "<a href='/demo/transcript.txt' download>Download a replay transcript</a></p></div>"
-        + "<p><button type='button' class='ghostbtn' id='demo-replay'>Replay demo</button></p>"
-        + "<p><a class='back' href='/mentors'>Mentor page</a> · <a class='back' href='/pitch'>Pitch script</a></p>"
+        + "<p><button type='button' class='ghostbtn' id='demo-replay'>Replay demo</button> "
+          "<button type='button' class='ghostbtn' id='demo-next'>Next step</button> "
+          "<button type='button' class='ghostbtn' id='demo-all'>Show all</button></p>"
+        + "<p><a class='back' href='/proof'>See real proof</a> · <a class='back' href='/'>Try your own search</a></p>"
     )
     return page("Savdo AI live demo", body)
 
@@ -469,7 +559,8 @@ def render_pitch(page, header) -> str:
 
 def render_feedback(page, header, done: bool = False) -> str:
     if done:
-        inner = "<div class='card'><h3>Thank you</h3><p class='line'>Your feedback is saved. It goes straight into tonight's fix list.</p></div>"
+        inner = ("<div class='card' data-award-coins='20' data-award-why='feedback' data-award-key='feedback'><h3>Thank you</h3>"
+                 "<p class='line'>Your feedback is saved. +20 Savdo Coins added.</p></div>")
     else:
         inner = (
             "<form class='search' action='/feedback' method='post' style='flex-direction:column;align-items:stretch'><style>form.search label{flex:none}</style>"
@@ -482,7 +573,7 @@ def render_feedback(page, header, done: bool = False) -> str:
         header()
         + "<h2>Feedback</h2>"
         + "<p class='meta'>Two minutes of your honesty beats an hour of our guessing. "
-          "Mentors and real users: tell us what worked and what confused you.</p>"
+          "Tell us what worked and what confused you. Feedback earns +20 Savdo Coins.</p>"
         + inner
     )
     return page("Savdo AI feedback", body)
