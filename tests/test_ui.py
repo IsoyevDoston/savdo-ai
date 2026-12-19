@@ -163,6 +163,19 @@ def test_market_floor_ignores_installment_bait():
     # Credible cheap listings keep the floor low (no false gap).
     results[0]["battery_pct"] = 98
     assert web._market_floor(results) == 390.62
+    # Wider live pool: $650 detail-free listing between bait and credible.
+    results[0]["battery_pct"] = None
+    results.insert(2, {"title": "Iphone 17 pro Max Limited", "price_usd": 650.0,
+                       "condition_notes": ["No damage mentioned"], "damage_flags": [],
+                       "storage_gb": None, "battery_pct": None,
+                       "reason": "Above budget, haggle target"})
+    assert web._market_floor(results) == 1100.0
+    # A credible $700 listing pulls the floor to $650 (within 15%).
+    results.insert(3, {"title": "Iphone 17 pro max 256", "price_usd": 700.0,
+                       "condition_notes": ["Like new / ideal condition"], "damage_flags": [],
+                       "storage_gb": 256, "battery_pct": None,
+                       "reason": "Above budget, haggle target"})
+    assert web._market_floor(results) == 650.0
 
 
 def test_i18n_how_steps_say_the_same_thing():

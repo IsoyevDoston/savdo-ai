@@ -343,9 +343,14 @@ def search_payload(query: str, budget_raw: str, location: str = "", search_fn=No
             return payload
     fn = search_fn or search_market
     try:
-        ranked, counts = fn(query, budget, buyer_location=location)
-    except TypeError:  # injected test fns may take (query, budget) only
-        ranked, counts = fn(query, budget)
+        # Wider pool: the budget-gap floor needs the credible market,
+        # not only the budget-biased top 5.
+        ranked, counts = fn(query, budget, buyer_location=location, top_n=12)
+    except TypeError:
+        try:
+            ranked, counts = fn(query, budget, buyer_location=location)
+        except TypeError:  # injected test fns may take (query, budget) only
+            ranked, counts = fn(query, budget)
     payload = {
         "query": query,
         "budget_usd": budget,
@@ -408,9 +413,11 @@ def _market_floor(results: list) -> float | None:
     """Cheapest realistic price.
 
     Excludes damage traps (iCloud bypass, cracked glass), parts and
-    services (unlock services, cases), and installment bait: when a
-    big price gap (>=2x) separates detail-free cheap listings from
-    credible ones above, the floor is the first credible price.
+    services (unlock services, cases) and listings the ranker already
+    calls too low. The floor is the cheapest credible listing (real
+    condition details: battery, warranty, box, like-new). A detail-free
+    listing priced within 15% under the credible floor still counts as
+    realistic; far below it, it reads as installment bait.
     """
     priced = []
     for r in results:
@@ -426,14 +433,12 @@ def _market_floor(results: list) -> float | None:
         priced.append(r)
     if not priced:
         return None
-    priced.sort(key=lambda r: r["price_usd"])
-    for i in range(len(priced) - 1):
-        lo, hi = priced[i]["price_usd"], priced[i + 1]["price_usd"]
-        if lo > 0 and hi / lo >= 2.0:
-            below, above = priced[: i + 1], priced[i + 1:]
-            if not any(_is_credible(r) for r in below) and any(_is_credible(r) for r in above):
-                return float(hi)
-    return float(priced[0]["price_usd"])
+    credible = [r["price_usd"] for r in priced if _is_credible(r)]
+    if not credible:
+        return float(min(r["price_usd"] for r in priced))
+    cf = min(credible)
+    near = [r["price_usd"] for r in priced if not _is_credible(r) and 0.85 * cf <= r["price_usd"] < cf]
+    return float(min(near) if near else cf)
 
 
 def _budget_gap_panel(payload: dict, lang: str) -> str:
