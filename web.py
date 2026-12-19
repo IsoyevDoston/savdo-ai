@@ -77,6 +77,8 @@ def _nav(lang: str = "en", active: str = "") -> str:
     )
 
 
+_CHECK = "<svg width='16' height='16' viewBox='0 0 24 24' aria-hidden='true'><path d='M4 12.5l5 5L20 6.5' fill='none' stroke='#0e7c4f' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/></svg>"
+
 _FOOTER = (
     "<footer><div class='frow'>"
     "<div><strong style='color:var(--muted)'>Savdo AI</strong> · Zero to One 48h AI Hackathon · Founders Hub, Tashkent<br>"
@@ -94,13 +96,16 @@ def _page(title: str, body: str, lang: str = "en", active: str = "") -> str:
     return (
         "<!doctype html><html lang='" + lang + "'><head><meta charset='utf-8'>"
         "<meta name='viewport' content='width=device-width, initial-scale=1'>"
-        "<meta name='theme-color' content='#161616'>"
+        "<meta name='theme-color' content='#ffffff'>"
         "<meta name='description' content='Savdo AI: an agent that buys for you. It finds cars and phones first, checks characteristics, haggles in Uzbek and Russian, and brings the best option.'>"
         f"<title>{html.escape(title)}</title><style>{_CSS}</style></head>"
         "<body>"
         + _nav(lang, active)
         + f"<main class='wrap'>{body}{_FOOTER}</main>"
-        + f"<a class='mobilecta' href='/#start'>{html.escape(s.get('start_free', 'Start free'))}</a>"
+        + ("<nav class='bottombar' aria-label='Quick actions'>"
+           f"<a href='/demo'>{html.escape(s.get('nav_demo', 'Demo'))}</a>"
+           f"<a class='primary' href='/#start'>{html.escape(s.get('nav_search', 'Search'))}</a>"
+           f"<a href='/#waitlist'>{html.escape(s.get('nav_waitlist', 'Waitlist'))}</a></nav>")
         + "<div class='toasts' id='toasts' aria-live='polite'></div>"
         + _JS
         + "</body></html>"
@@ -177,7 +182,7 @@ def _request_form(lang: str = "en") -> str:
         "<button type='button' class='tab' data-cat='phone'>Phones</button>"
         "<button type='button' class='tab' data-cat='rent'>Rent</button></div>"
         "<input type='hidden' id='f-category' name='category' value='car'>"
-        "<button type='button' class='filters-toggle' id='filters-toggle'>Filters</button>"
+        "<button type='button' class='filters-toggle' id='filters-toggle' aria-expanded='false'>Filters <span class='fbadge' id='filters-badge' hidden>0</span></button>"
         + car_fields + phone_fields + rent_fields
         + "<div class='fgrid' style='margin-top:12px'>"
           "<label>City<input name='city' value='Tashkent'></label>"
@@ -271,7 +276,7 @@ def render_card_html(card: dict) -> str:
     chat_html = ""
     if transcript and card.get("status") != "unconfirmed":
         chat_html = (
-            "<details style='margin-top:12px'><summary style='cursor:pointer;font-weight:700;color:#ff6b5e'>See the haggle chat</summary>"
+            "<details style='margin-top:12px'><summary style='cursor:pointer;font-weight:700;color:#b91c1c'>See the haggle chat</summary>"
             f"<div class='chatwrap'><div class='chat'>{_transcript_rows(transcript)}</div></div></details>"
         )
     savings = card["savings"] or "0"
@@ -401,11 +406,11 @@ def render_results_html(payload: dict, lang: str = "en") -> str:
         under = ""
         if budget and r["price_usd"] is not None:
             if r["within_budget"] and not clean:
-                under = f"<p class='line reason' style='color:#ffc95e'>Under budget by {html.escape(fmt_usd(budget - r['price_usd']))}, but condition is flagged below</p>"
+                under = f"<p class='line reason' style='color:#9a6700'>Under budget by {html.escape(fmt_usd(budget - r['price_usd']))}, but condition is flagged below</p>"
             elif r["within_budget"]:
-                under = f"<p class='line reason' style='color:#5eeaa0'>Under your budget by {html.escape(fmt_usd(budget - r['price_usd']))}</p>"
+                under = f"<p class='line reason' style='color:#0a5c3b'>Under your budget by {html.escape(fmt_usd(budget - r['price_usd']))}</p>"
             else:
-                under = f"<p class='line reason' style='color:#ffc95e'>Savdo will haggle toward {html.escape(fmt_usd(budget))}</p>"
+                under = f"<p class='line reason' style='color:#9a6700'>Savdo will haggle toward {html.escape(fmt_usd(budget))}</p>"
         cards.append(
             f"<article class='rcard' data-price-usd='{r['price_usd'] or ''}' data-score='{r.get('score') or 0}' "
             f"data-mileage='{_mileage_of(r)}' data-clean='{clean}' data-inbudget='{1 if r['within_budget'] else 0}' "
@@ -430,8 +435,8 @@ def render_results_html(payload: dict, lang: str = "en") -> str:
               f"<div>Location<b>{html.escape(r['location'] or 'Not listed')}</b></div>"
               f"<div>Source<b>{html.escape(r['source'])}</b></div></div>"
             + "<div class='actions'>"
+            + f"<a class='haggle' href='{html.escape(haggle_url, quote=True)}'>Haggle for me</a>"
             + f"<a class='buy' href='{html.escape(r['url'], quote=True)}' target='_blank' rel='noopener' data-recent='{html.escape(r['url'], quote=True)}' data-title='{html.escape(r['title'], quote=True)}' data-price='{html.escape(price_usd, quote=True)}'>Open listing</a>"
-            + f"<a class='haggle' href='{html.escape(haggle_url, quote=True)}'>Haggle demo</a>"
             + f"<button type='button' class='share copy-link' data-url='{html.escape(r['url'], quote=True)}'>Copy link</button>"
             + f"<a class='share' href='https://t.me/share/url?url={quote_plus(r['url'])}&amp;text={share_text}' target='_blank' rel='noopener'>Share to Telegram</a>"
             + f"<button type='button' class='share share-card' data-title='{html.escape(r['title'], quote=True)}' data-price='{html.escape(price_usd, quote=True)}' data-reason='{html.escape(r['reason'], quote=True)}' data-notes='{html.escape(notes_plain, quote=True)}'>Share card</button>"
@@ -488,6 +493,9 @@ def render_home_html(lang: str = "en", joined: bool | None = None) -> str:
         f"<h1>{html.escape(s.get('hero_h1a', 'An agent that'))} <span class='accent'>{html.escape(s.get('hero_h1b', 'buys for you'))}</span></h1>"
         f"<p class='promise'>{html.escape(s['promise'])}</p>"
         f"<p class='hero-sub'>{html.escape(s.get('hero_sub', 'Cars and phones in Uzbekistan: Savdo finds the listing first, checks it, haggles, and brings you the best option.'))}</p>"
+        f"<div class='trust-strip'><span>{_CHECK}{html.escape(s.get('trust1', 'Never above your budget'))}</span>"
+        f"<span>{_CHECK}{html.escape(s.get('trust2', 'Pay only if we save you money'))}</span>"
+        f"<span>{_CHECK}{pages.load_proof().get('tests_total', 118)} {html.escape(s.get('trust3', 'tests passing'))}</span></div>"
         "</header>"
     )
     console = (
@@ -526,7 +534,7 @@ def render_home_html(lang: str = "en", joined: bool | None = None) -> str:
     elif joined is False:
         joined_html = f"<p class='demo-note'>{html.escape(s['already'])}</p>"
     waitlist_html = (
-        "<div class='card' style='margin:0'>"
+        "<div class='card' style='margin:0' id='waitlist'>"
         f"<h2>{html.escape(s['join_title'])}</h2>"
         f"<p class='meta'>{html.escape(s['join_text'])}</p>{joined_html}"
         "<form class='search' action='/waitlist' method='post'>"

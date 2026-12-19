@@ -1,4 +1,4 @@
-"""UI overhaul checks: design system markers + responsive rules.
+"""Light UI checks: design system markers + responsive rules.
 
 Run directly: python3 tests/test_ui.py
 """
@@ -26,33 +26,35 @@ def _fake_search(query, budget, buyer_location=""):
     )
 
 
-def test_design_tokens_dark_red():
+def test_design_tokens_light_red():
     css = ui.CSS
-    for needle in ("--surface:#232323", "--surface2:#2b2b2b", "--red:#e03124",
+    for needle in ("--surface:#ffffff", "--bg:#f7f7f5", "--text:#1b1b19", "--red:#e03124",
                    "position:sticky", "backdrop-filter", "prefers-reduced-motion",
                    "@media (max-width:720px)", "@media (max-width:980px)",
-                   ".mobilecta", "min-height:44px", ":focus-visible"):
+                   ".bottombar", ".trust-strip", "min-height:44px", ":focus-visible"):
+        assert "#232323" not in css and "#161616" not in css
         assert needle in css, needle
 
 
 def test_home_hero_nav_console():
     home = web.render_home_html("en")
-    for needle in ("An agent that", "buys for you", "Start free",
+    for needle in ("We find it. We haggle.", "You save.", "Start free",
+                   "Never above your budget", "Pay only if we save you money", "tests passing",
                    "class='top'", "How it works", "id='start'",
                    "data-cat='car'", "data-cat='phone'", "data-cat='rent'",
                    "id='request-form'", "id='search-form'",
                    "data-countup", "sdot live", "sdot warn",
                    "Step", "Monitoring", "Built to be trusted",
                    "Budget cap in code", "id='recent-box'",
-                   "data-cur-btn='uzs'", "mobilecta"):
+                   "data-cur-btn='uzs'", "bottombar", "id='waitlist'", "filters-badge"):
         assert needle in home, needle
 
 
 def test_home_languages():
     uz = web.render_home_html("uz")
-    assert "Siz uchun sotib oladigan" in uz and "Bepul boshlash" in uz
+    assert "Topamiz. Savdolashamiz." in uz and "Bepul boshlash" in uz
     ru = web.render_home_html("ru")
-    assert "покупает за вас" in ru and "Начать бесплатно" in ru
+    assert "Вы экономите." in ru and "Начать бесплатно" in ru
 
 
 def test_results_premium_cards():
@@ -98,10 +100,10 @@ def test_demo_progress_and_replay():
         assert needle in out, needle
 
 
-def test_mentors_dark_architecture():
+def test_mentors_light_architecture():
     probe = web.search_payload("iPhone 15 Pro Max", "500", search_fn=_fake_search)
     out = pages.render_mentors(web._page, web._header, stats.counters(), probe["sources"])
-    assert "#2b2b2b" in out and "#e03124" in out  # dark architecture svg
+    assert "#ffffff" in out and "#e03124" in out and "#2b2b2b" not in out  # light architecture svg
     assert "Test Savdo in 2 minutes" in out
 
 

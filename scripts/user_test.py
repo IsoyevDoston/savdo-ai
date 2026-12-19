@@ -50,7 +50,7 @@ def main() -> int:
 
     status, results = fetch("/search?q=iPhone+15+Pro+Max&budget=500")
     step("iphone search loads", status == 200, f"HTTP {status}")
-    step("result cards with actions", "Open listing" in results and "Haggle demo" in results)
+    step("result cards with actions", "Open listing" in results and "Haggle for me" in results)
     step("budget badge", "In budget" in results or "Above budget" in results)
 
     m = re.search(r"href='(/haggle\?[^']+)'", results)

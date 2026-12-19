@@ -61,9 +61,9 @@ def architecture_svg() -> str:
     for i, (title, sub) in enumerate(boxes):
         x = i * (w + gap)
         parts.append(
-            f"<rect x='{x}' y='8' width='{w}' height='{h}' rx='10' fill='#2b2b2b' stroke='#e03124' stroke-width='1.5'/>"
-            f"<text x='{x + w/2}' y='32' text-anchor='middle' font-size='12.5' font-weight='700' fill='#f5f5f4'>{html.escape(title)}</text>"
-            f"<text x='{x + w/2}' y='48' text-anchor='middle' font-size='9.5' fill='#a8a29e'>{html.escape(sub)}</text>"
+            f"<rect x='{x}' y='8' width='{w}' height='{h}' rx='10' fill='#ffffff' stroke='#e03124' stroke-width='1.5'/>"
+            f"<text x='{x + w/2}' y='32' text-anchor='middle' font-size='12.5' font-weight='700' fill='#1b1b19'>{html.escape(title)}</text>"
+            f"<text x='{x + w/2}' y='48' text-anchor='middle' font-size='9.5' fill='#57544e'>{html.escape(sub)}</text>"
         )
         if i < len(boxes) - 1:
             parts.append(
