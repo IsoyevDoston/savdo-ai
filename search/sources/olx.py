@@ -89,6 +89,15 @@ def parse_olx_offer(offer: dict) -> Listing | None:
     description = _clean_html(offer.get("description") or "")
     if param_lines:
         description = (description + "\n" + "; ".join(param_lines)).strip()
+    # contact.phone is a boolean on OLX (number lives behind the
+    # per-offer /phones/ endpoint; see bot/phones.py). contact.chat
+    # says whether OLX in-app chat exists for this offer.
+    raw_contact = offer.get("contact") or {}
+    seller_name = ""
+    olx_chat = False
+    if isinstance(raw_contact, dict):
+        seller_name = str(raw_contact.get("name") or "")
+        olx_chat = raw_contact.get("chat") is True
     listing = Listing(
         source="olx",
         title=title,
@@ -98,6 +107,9 @@ def parse_olx_offer(offer: dict) -> Listing | None:
         location=location,
         description=description,
         posted_at=offer.get("created_time") or offer.get("last_refresh_time") or "",
+        offer_id=str(offer.get("id") or ""),
+        olx_chat=olx_chat,
+        seller_name=seller_name,
     )
     return listing.fill_prices()
 

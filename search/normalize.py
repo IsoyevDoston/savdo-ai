@@ -35,6 +35,9 @@ class Listing:
     description: str = ""
     posted_at: str = ""              # ISO-ish string when the source gives one
     seller_contact: str = ""         # @username when known (Telegram posts)
+    offer_id: str = ""               # marketplace numeric id (OLX), for outreach
+    olx_chat: bool = False           # OLX in-app chat available for this offer
+    seller_name: str = ""            # display name from the offer payload
     # Filled by condition.extract_condition
     battery_pct: int | None = None
     storage_gb: int | None = None

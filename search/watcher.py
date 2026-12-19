@@ -13,6 +13,7 @@ a fixture post and show the bot reacting in seconds.
 
 from __future__ import annotations
 
+import os
 import time
 import urllib.request
 from dataclasses import dataclass, field
@@ -105,6 +106,27 @@ class ChannelWatcher:
             cycles += 1
             if max_cycles is None or cycles < max_cycles:
                 time.sleep(interval_s)
+
+
+def test_channel_from_env() -> str:
+    """David's test channel username from env TEST_CHANNEL (no @)."""
+    return os.environ.get("TEST_CHANNEL", "").strip().lstrip("@")
+
+
+def test_channel_watcher(requests: list, fetcher=None) -> ChannelWatcher:
+    """Watcher bound to the TEST_CHANNEL env channel only.
+
+    Used by bot/outreach.py: a teammate posts a listing in the test
+    channel, the watcher sees it on the next poll, and the outreach
+    pipeline runs (dry-run by default). Setup: docs/TELEGRAM-SETUP.md.
+    """
+    channel = test_channel_from_env()
+    if not channel:
+        raise ValueError(
+            "TEST_CHANNEL is not set; create a public Telegram channel "
+            "and set TEST_CHANNEL=<username> (docs/TELEGRAM-SETUP.md)"
+        )
+    return ChannelWatcher(channels=[channel], requests=list(requests), fetcher=fetcher)
 
 
 class FixtureFeed:
