@@ -20,6 +20,7 @@ class TaskStatus(Enum):
     NEGOTIATING = "NEGOTIATING"    # haggling in progress
     ACCEPTED = "ACCEPTED"          # deal at or under buyer max
     WALKED_AWAY = "WALKED_AWAY"    # seller stayed above max, bot left politely
+    FILTER_FAIL = "FILTER_FAIL"    # characteristics broke the request; exited before haggle
     HANDOFF = "HANDOFF"            # seller asked something only the buyer can answer
     CANCELLED = "CANCELLED"        # buyer cancelled
 
@@ -42,6 +43,11 @@ class HaggleTask:
     handoff_question: str | None = None
     transcript: list = field(default_factory=list)  # [("bot"|"seller"|"ping", text)]
     created_at: float = field(default_factory=time.time)
+    # Deck alignment: structured buyer request + source listing.
+    request: dict = field(default_factory=dict)   # BuyerRequest.to_dict()
+    listing_text: str = ""                        # listing text the task came from
+    listing_price: int | None = None              # seller ask, UZS
+    paid: bool = False                            # demo payment done (contact revealed)
 
     def to_dict(self) -> dict:
         data = asdict(self)
@@ -81,11 +87,15 @@ class TaskStore:
         with open(self.path, "w", encoding="utf-8") as fh:
             json.dump([t.to_dict() for t in self.tasks.values()], fh, ensure_ascii=False, indent=2)
 
-    def create(self, buyer_id: int, item: str, max_price: int, seller: str, lang: str = "uz") -> HaggleTask:
+    def create(self, buyer_id: int, item: str, max_price: int, seller: str, lang: str = "uz",
+               request: dict | None = None, listing_text: str = "",
+               listing_price: int | None = None) -> HaggleTask:
         if max_price <= 0:
             raise ValueError("max_price must be positive")
         task = HaggleTask(buyer_id=buyer_id, item=item.strip(), max_price=max_price,
-                          seller=seller.strip(), lang=lang)
+                          seller=seller.strip(), lang=lang,
+                          request=request or {}, listing_text=listing_text,
+                          listing_price=listing_price)
         self.tasks[task.id] = task
         self.save()
         return task

@@ -28,7 +28,9 @@ import pages
 import stats
 from i18n import get_strings
 from search import parse_budget, ranked_to_dicts, search_market
+from search.funnel import demo_pay, get_card, register_cards, run_request_funnel
 from search.normalize import fmt_usd, fmt_uzs, uzs_per_usd
+from search.requests import BuyerRequest
 
 _CSS = """
 *{box-sizing:border-box}
@@ -98,6 +100,27 @@ nav.top .langs a.on{color:#b45309;text-decoration:underline}
 .tg .qr svg{width:100%;height:100%}
 .share{background:#fff;color:#44403c;border:1px solid #d6d3d1;cursor:pointer}
 h2{margin:26px 0 6px;font-size:24px}
+.tabs{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}
+.tab{background:#fff;border:1px solid #d6d3d1;border-radius:999px;padding:8px 18px;font-size:15px;font-weight:600;cursor:pointer;color:#44403c}
+.tab.on{background:#b45309;border-color:#b45309;color:#fff}
+form.request{background:#fff;border:1px solid #e7e5e4;border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(28,25,23,.05)}
+form.request .grid{display:flex;gap:10px;flex-wrap:wrap}
+form.request label{font-size:13px;color:#57534e;display:flex;flex-direction:column;gap:4px;flex:1 1 150px}
+form.request input,form.request select{font-size:16px;padding:11px 12px;border:1px solid #d6d3d1;border-radius:10px;width:100%;background:#fff}
+form.request button.go{background:#b45309;color:#fff;border:0;border-radius:10px;padding:13px 26px;font-size:16px;font-weight:700;cursor:pointer;margin-top:12px;width:100%}
+.funnel{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.fstep{background:#fff;border:1px solid #e7e5e4;border-radius:14px;padding:12px 16px;flex:1 1 150px;text-align:center}
+.fstep b{display:block;font-size:28px;color:#b45309}
+.fstep span{color:#57534e;font-size:13px}
+.farrow{align-self:center;color:#b45309;font-weight:800}
+.rcard .status{font-size:12px;font-weight:800;letter-spacing:.4px;text-transform:uppercase}
+.status.best{color:#166534}.status.backup{color:#92400e}.status.no_deal{color:#991b1b}.status.unconfirmed{color:#57534e}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px dashed #e7e5e4;font-size:15px}
+.kv span:first-child{color:#57534e}
+.kv b{text-align:right}
+.paybtn{background:#166534;color:#fff;border:0;border-radius:10px;padding:11px 18px;font-size:15px;font-weight:700;cursor:pointer}
+.paid-note{background:#dcfce7;border-radius:10px;padding:10px 12px;font-size:14px;color:#166534}
+.gated{color:#991b1b;font-weight:600}
 """
 
 _JS = """
@@ -144,7 +167,7 @@ def _page(title: str, body: str) -> str:
         "<!doctype html><html lang='en'><head><meta charset='utf-8'>"
         "<meta name='viewport' content='width=device-width, initial-scale=1'>"
         f"<title>{html.escape(title)}</title><style>{_CSS}</style></head>"
-        f"<body><div class='wrap'>{body}{_FOOTER}</div>{_JS}</body></html>"
+        f"<body><div class='wrap'>{body}{_FOOTER}</div>{_JS}{_TAB_JS}</body></html>"
     )
 
 
@@ -165,6 +188,163 @@ def _search_form(query: str = "iPhone 15 Pro Max", budget: str = "500", location
         f"<button type='submit' id='search-btn' data-busy='{html.escape(s['searching'], quote=True)}'>{html.escape(s['find'])}</button></form>"
         + chips
     )
+
+
+_TAB_JS = """
+<script>
+document.querySelectorAll('.tab').forEach(function(t){
+  t.addEventListener('click',function(){
+    document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('on');});
+    t.classList.add('on');
+    var cat=t.dataset.cat;
+    document.getElementById('f-category').value=cat;
+    ['car','phone','rent'].forEach(function(c){
+      var el=document.getElementById('fields-'+c);
+      if(el){el.style.display=(c===cat)?'flex':'none';}
+    });
+  });
+});
+</script>
+"""
+
+
+def _request_form(lang: str = "en") -> str:
+    """Structured buyer request (deck slide 3, step 1)."""
+    car_fields = (
+        "<div class='grid' id='fields-car'>"
+        "<label>Make<input name='make' value='Chevrolet'></label>"
+        "<label>Model<input name='model' value='Cobalt'></label>"
+        "<label>Year from<input name='year_min' value='2019' inputmode='numeric'></label>"
+        "<label>Year to<input name='year_max' value='2022' inputmode='numeric'></label>"
+        "<label>Max mileage (ming km)<input name='max_mileage_km' value='80' inputmode='numeric'></label>"
+        "<label>Gearbox<select name='transmission'><option value='automatic'>Automatic</option><option value='manual'>Manual</option><option value=''>Any</option></select></label>"
+        "<label>Fuel<select name='fuel'><option value='petrol'>Petrol</option><option value='diesel'>Diesel</option><option value='gas'>Gas</option><option value='electric'>Electric</option><option value=''>Any</option></select></label>"
+        "<label>Paint<select name='paint'><option value='no_paint'>No paint</option><option value='any'>Any</option></select></label>"
+        "</div>"
+    )
+    phone_fields = (
+        "<div class='grid' id='fields-phone' style='display:none'>"
+        "<label>Model<input name='model' value='iPhone 13'></label>"
+        "<label>Storage<select name='storage_gb'><option value='128'>128 GB</option><option value='64'>64 GB</option><option value='256'>256 GB</option><option value='512'>512 GB</option><option value=''>Any</option></select></label>"
+        "<label>Battery at least %<input name='battery_min_pct' value='85' inputmode='numeric'></label>"
+        "<label>Repair<select name='repair'><option value='never_opened'>Never opened</option><option value='any'>Any</option></select></label>"
+        "</div>"
+    )
+    rent_fields = (
+        "<div class='grid' id='fields-rent' style='display:none'>"
+        "<label>Rooms<input name='rooms' value='2' inputmode='numeric'></label>"
+        "</div>"
+    )
+    return (
+        "<h2>Structured request: describe it once, Savdo does the rest</h2>"
+        "<p class='meta'>Characteristics work as a filter: Savdo asks the seller about anything "
+        "missing and exits before haggling if the answer does not fit. You pay 10% of savings, "
+        "only on success. No savings, commission 0.</p>"
+        "<form class='request' action='/request' method='get'>"
+        "<div class='tabs'>"
+        "<button type='button' class='tab on' data-cat='car'>Cars</button>"
+        "<button type='button' class='tab' data-cat='phone'>Phones</button>"
+        "<button type='button' class='tab' data-cat='rent'>Rent</button></div>"
+        "<input type='hidden' id='f-category' name='category' value='car'>"
+        + car_fields + phone_fields + rent_fields
+        + "<div class='grid' style='margin-top:10px'>"
+          "<label>City<input name='city' value='Tashkent'></label>"
+          "<label>Budget (mln so'm)<input name='budget' value='120'></label>"
+          "<label>Seller chat language<select name='lang'><option value='uz'>Uzbek</option><option value='ru'>Russian</option><option value='en'>English</option></select></label>"
+          "</div>"
+          "<button type='submit' class='go'>Find, check and haggle</button></form>"
+    )
+
+
+def request_payload(params: dict, sources=None) -> dict:
+    """Structured request -> funnel + cards (deck slides 4-5)."""
+    request = BuyerRequest.from_params(params)
+    result = run_request_funnel(request, sources=sources)
+    register_cards(result.cards)
+    payload = result.to_dict()
+    payload["cards"] = [c.to_dict() for c in result.cards]
+    return payload
+
+
+_STATUS_LABEL = {
+    "best": "Best option", "backup": "Backup option",
+    "no_deal": "Seller did not concede", "unconfirmed": "Waiting for seller confirmation",
+}
+
+
+def render_card_html(card: dict) -> str:
+    agreed = card["agreed_price"] or "no deal"
+    if card["paid"]:
+        contact_html = (
+            f"<div class='kv'><span>Seller</span><b>{html.escape(card['seller_contact'] or 'via listing link')}</b></div>"
+            "<p class='paid-note'>Demo payment successful (Click/Payme simulation, no real money). "
+            "Contact revealed.</p>"
+        )
+    elif card["contact_gated"]:
+        contact_html = (
+            "<div class='kv'><span>Seller</span><b class='gated'>hidden until payment</b></div>"
+            "<form action='/card/pay' method='post' style='margin-top:10px'>"
+            f"<input type='hidden' name='card_id' value='{html.escape(card['id'], quote=True)}'>"
+            f"<button type='submit' class='paybtn'>Pay 10% (demo): {html.escape(card['commission'] or '0')}</button>"
+            "<p class='line'>Demo payment simulates Click/Payme in the bot. No real money moves. "
+            "Contact opens after payment, so nobody takes the contact and skips the fee.</p></form>"
+        )
+    else:
+        contact_html = f"<div class='kv'><span>Seller</span><b>{html.escape(card['seller_contact'] or 'via listing link')}</b></div>"
+    sim_note = (
+        "<p class='line'>Haggle simulated with a scripted seller; live haggling runs in Telegram "
+        "from your account. Inspection and documents stay with you.</p>"
+        if card.get("simulated_haggle") else ""
+    )
+    return (
+        "<div class='card rcard'>"
+        f"<p class='status {html.escape(card['status'])}'>{html.escape(_STATUS_LABEL.get(card['status'], card['status']))}</p>"
+        f"<h3>{html.escape(card['title'])}</h3>"
+        f"<div class='kv'><span>Characteristics</span><b>{html.escape(card['characteristics'] or 'not stated')}</b></div>"
+        f"<div class='kv'><span>Seller price</span><b>{html.escape(card['seller_price'])}</b></div>"
+        f"<div class='kv'><span>After haggle</span><b>{html.escape(agreed)}</b></div>"
+        f"<div class='kv'><span>Savings</span><b>{html.escape(card['savings'] or '0')}</b></div>"
+        f"<div class='kv'><span>Commission (10%)</span><b>{html.escape(card['commission'] or '0')}</b></div>"
+        f"<p class='line'>{html.escape(card['commission_note'])}</p>"
+        + contact_html
+        + sim_note
+        + f"<div class='actions'><a class='buy' href='{html.escape(card['url'], quote=True)}' target='_blank' rel='noopener'>Open listing</a></div>"
+        + "</div>"
+    )
+
+
+def render_request_html(payload: dict, lang: str = "en") -> str:
+    req = payload["request"]
+    funnel = payload["funnel"]
+    steps = [
+        ("seen", "New listings seen"),
+        ("text_match", "Match by text"),
+        ("confirmed", "Confirmed with seller"),
+        ("agreed", "Agreed within budget"),
+    ]
+    funnel_html = "<div class='funnel'>"
+    for i, (key, label) in enumerate(steps):
+        if i:
+            funnel_html += "<span class='farrow'>→</span>"
+        funnel_html += f"<div class='fstep'><b>{funnel.get(key, 0)}</b><span>{label}</span></div>"
+    funnel_html += "</div>"
+    cards = "".join(render_card_html(c) for c in payload["cards"]) or (
+        "<div class='empty'><p><strong>No cards yet.</strong> Nothing matched the filter this run. "
+        "Loosen one characteristic (paint, mileage, budget) and run again.</p></div>"
+    )
+    body = (
+        _header(lang)
+        + f"<h2>Your request</h2><div class='card'><p class='line'><strong>{html.escape(req['summary'])}</strong></p>"
+          f"<p class='line'>Budget {html.escape(fmt_uzs(req['budget_uzs']))}. "
+          "Savdo checks characteristics, asks the seller about anything missing, "
+          "exits before haggling on a mismatch, and never offers above your budget.</p></div>"
+        + "<h2>Funnel of this run</h2>" + funnel_html
+        + f"<p class='meta'>{html.escape(funnel['note'])}</p>"
+        + "<h2>Result cards</h2>" + cards
+        + "<p><a class='back' href='/'>New request</a> · <a class='back' href='/demo'>Guided demo</a> · "
+          "<a class='back' href='/watch'>Watch a new post arrive</a></p>"
+    )
+    return _page("Savdo AI: your request", body)
 
 
 def _header(lang: str = "en") -> str:
@@ -311,6 +491,8 @@ def render_home_html(lang: str = "en", joined: bool | None = None) -> str:
     )
     body = (
         _header(lang)
+        + _request_form(lang)
+        + "<h2>Quick search</h2>"
         + _search_form(lang=lang)
         + counters_html
         + f"<p class='meta'>{html.escape(s['flags_note'])}</p>"
@@ -462,6 +644,21 @@ class Handler(BaseHTTPRequestHandler):
         if parsed.path == "/feedback":
             self._send(pages.render_feedback(_page, _header), "text/html; charset=utf-8")
             return
+        if parsed.path in ("/request", "/api/request"):
+            flat = {k: v[0] for k, v in params.items()}
+            if not (flat.get("model") or flat.get("q") or flat.get("category")):
+                self._send_json({"error": "missing request fields"}, 400)
+                return
+            stats.bump("searches")
+            payload = request_payload(flat)
+            if parsed.path == "/api/request" or (params.get("format") or [""])[0] == "json":
+                self._send_json(payload)
+            else:
+                self._send(render_request_html(payload, lang), "text/html; charset=utf-8")
+            return
+        if parsed.path == "/watch":
+            self._send(pages.render_watch(_page, _header), "text/html; charset=utf-8")
+            return
         if parsed.path in ("/demo", "/demo/transcript.txt"):
             stats.bump("demo_runs")
             payload = search_payload("iPhone 15 Pro Max", "500", search_fn=self.search_fn)
@@ -471,7 +668,7 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(pages.demo_transcript(haggle), "text/plain; charset=utf-8")
             else:
                 self._send(
-                    pages.render_demo(_page, _header, payload, haggle, replay=not payload.get("results")),
+                    pages.render_demo_deck(_page, _header, render_card_html, payload),
                     "text/html; charset=utf-8",
                 )
             return
@@ -524,6 +721,37 @@ class Handler(BaseHTTPRequestHandler):
 
     def _do_POST(self):
         parsed = urlparse(self.path)
+        if parsed.path == "/card/pay":
+            form = self._read_form()
+            card = demo_pay(form.get("card_id", ""))
+            if card is None:
+                self._send_json({"error": "unknown card"}, 404)
+                return
+            stats.bump("demo_payments")
+            if (parse_qs(parsed.query).get("format") or [""])[0] == "json":
+                self._send_json({"ok": True, "demo_payment": True, "card": card.to_dict()})
+                return
+            body = (
+                _header()
+                + "<h2>Demo payment successful</h2>"
+                + "<p class='paid-note'>Click/Payme simulation: no real money moved. "
+                  "In the bot this payment happens inside Telegram, and the contact opens right after.</p>"
+                + render_card_html(card.to_dict())
+                + "<p><a class='back' href='/'>New request</a> · <a class='back' href='/demo'>Guided demo</a></p>"
+            )
+            self._send(_page("Savdo AI: contact revealed", body), "text/html; charset=utf-8")
+            return
+        if parsed.path == "/watch/simulate":
+            result = pages.run_watch_simulation()
+            register_cards(result["cards_objects"])
+            if (parse_qs(parsed.query).get("format") or [""])[0] == "json":
+                self._send_json(result["json"])
+                return
+            self._send(
+                pages.render_watch_result(_page, _header, render_card_html, result),
+                "text/html; charset=utf-8",
+            )
+            return
         if parsed.path == "/waitlist":
             form = self._read_form()
             try:

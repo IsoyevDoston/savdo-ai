@@ -78,6 +78,41 @@ TOOLS = [
         },
     },
     {
+        "name": "buyer_request_search",
+        "description": (
+            "Run the full Savdo deck pipeline for a structured buyer "
+            "request: search marketplaces, filter by characteristics "
+            "(car year/mileage/gearbox/fuel/paint; phone storage/"
+            "battery/repair; rent rooms), clarify missing data with a "
+            "simulated seller, haggle (never above budget), and return "
+            "the real funnel counts (seen -> text match -> confirmed -> "
+            "agreed) plus result cards with savings and 10% commission. "
+            "Seller contacts stay gated until payment. Haggle is a "
+            "labeled simulation; live haggling needs the Telegram "
+            "session in the Savdo bot."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "category": {"type": "string", "enum": ["car", "phone", "rent"]},
+                "make": {"type": "string"}, "model": {"type": "string"},
+                "year_min": {"type": "integer"}, "year_max": {"type": "integer"},
+                "max_mileage_km": {"type": "integer"},
+                "transmission": {"type": "string", "enum": ["automatic", "manual", ""]},
+                "fuel": {"type": "string", "enum": ["petrol", "diesel", "gas", "electric", ""]},
+                "paint": {"type": "string", "enum": ["no_paint", "any"]},
+                "storage_gb": {"type": "integer"},
+                "battery_min_pct": {"type": "integer"},
+                "repair": {"type": "string", "enum": ["never_opened", "any"]},
+                "rooms": {"type": "integer"},
+                "city": {"type": "string"},
+                "budget_uzs": {"type": "integer", "description": "Budget in UZS (so'm)"},
+                "lang": {"type": "string", "enum": ["uz", "ru", "en"]},
+            },
+            "required": ["category", "budget_uzs"],
+        },
+    },
+    {
         "name": "listing_condition",
         "description": (
             "Extract condition signals from listing text in Uzbek, "
@@ -156,6 +191,23 @@ def tool_haggle_simulate(args: dict) -> dict:
     }
 
 
+def tool_buyer_request_search(args: dict) -> dict:
+    from search.funnel import register_cards, run_request_funnel
+    from search.requests import BuyerRequest
+
+    request = BuyerRequest.from_params({k: str(v) for k, v in args.items() if v is not None})
+    if not request.budget_uzs:
+        raise ValueError("budget_uzs is required")
+    result = run_request_funnel(request)
+    register_cards(result.cards)
+    payload = result.to_dict()
+    payload["simulation_note"] = (
+        "Haggle outcomes are simulated with scripted sellers; live haggling "
+        "runs in Telegram. Contacts open after payment (10% of savings)."
+    )
+    return payload
+
+
 def tool_listing_condition(args: dict) -> dict:
     text = str(args.get("text") or "")
     if not text.strip():
@@ -173,6 +225,7 @@ def tool_listing_condition(args: dict) -> dict:
 _TOOL_FNS = {
     "search_listings": tool_search_listings,
     "haggle_simulate": tool_haggle_simulate,
+    "buyer_request_search": tool_buyer_request_search,
     "listing_condition": tool_listing_condition,
 }
 

@@ -86,9 +86,12 @@ def render_mentors(page, header, counters: dict, sources: dict) -> str:
         + "<div class='card'><h3>Step 1 · Search (30 seconds)</h3>"
           "<p class='line'>Open the <a href='/search?q=iPhone+15+Pro+Max&budget=500'>iPhone 15 Pro Max, $500 search</a>. "
           "Notice the red flags: a cheap iCloud-bypass phone and a cracked-glass post are marked as risks, not deals.</p></div>"
-        + "<div class='card'><h3>Step 2 · Haggle (60 seconds)</h3>"
-          "<p class='line'>On the top result, tap <strong>Haggle demo</strong>. Every offer stays at or under the $500 max. "
-          "That clamp is code, not a prompt, and the test suite covers it.</p></div>"
+        + "<div class='card'><h3>Step 2 · Structured request + haggle (60 seconds)</h3>"
+          "<p class='line'>On the homepage, submit the structured request (Cobalt, 2019–2022, automatic, "
+          "≤80k km, no paint, 120 mln). Watch the funnel: seen → text match → confirmed with seller → agreed. "
+          "Missing characteristics are asked before haggling; a mismatch exits politely. Every offer stays "
+          "at or under budget. That clamp is code, not a prompt, and the test suite covers it. "
+          "Result cards show savings and the 10% commission; the seller contact opens after demo payment.</p></div>"
         + "<div class='card'><h3>Step 3 · Try it from your AI (30 seconds)</h3>"
           "<p class='line'>Savdo is also an MCP server for Claude, ChatGPT and Grok at <code>POST /mcp</code> "
           "(tools: <code>search_listings</code>, <code>haggle_simulate</code>, <code>listing_condition</code>). "
@@ -112,10 +115,30 @@ def render_mentors(page, header, counters: dict, sources: dict) -> str:
           "<p class='line'>2. Delivery, payment and meeting questions stop the bot and hand the chat to the buyer.</p>"
           "<p class='line'>3. One chat per public listing, human-paced. A firm no ends the chat politely.</p>"
           "<p class='line'>4. Suspicious prices are flagged, not celebrated: iCloud bypass, cracked glass, installment bait.</p></div>"
+        + "<h2>Business model: pay only for results</h2><div class='card'>"
+          "<p class='line'><strong>10% of savings, only on success.</strong> Cobalt example: seller 125 mln, "
+          "agreed 112 mln, savings 13 mln, Savdo revenue 1.3 mln. No savings means commission 0.</p>"
+          "<p class='line'>Payment runs through Click / Payme inside the bot (demo payment on this site). "
+          "The seller contact opens after payment, so the contact cannot be taken without the fee.</p>"
+          "<p class='line'>Inspection and documents stay with the buyer. Savdo agrees the price, never pays.</p></div>"
+        + "<h2>Market</h2><div class='card'>"
+          "<p class='line'><strong>&gt;70%</strong> of Uzbekistan's population uses Telegram, including for business. "
+          "<strong>1 in 4</strong> residents buys online through Telegram.</p>"
+          "<p class='line'>OLX Uzbekistan: <strong>5.4M</strong> monthly active users, <strong>2.2M</strong> active listings "
+          "(cars, real estate, tech).</p>"
+          "<p class='line'>US analogue CarEdge: AI agent saves car buyers <strong>$1,000+</strong> and about "
+          "<strong>5 hours</strong> of dealer chats (CEO, via Fortune).</p>"
+          "<p class='line'>Sources: U.S. Trade.gov Uzbekistan Commercial Guide; Uzum; OLX Group, 21.08.2025; "
+          "Fortune, 10.09.2025 (CarEdge).</p></div>"
+        + "<h2>Categories</h2><div class='card'>"
+          "<p class='line'><strong>Start: cars</strong> (savings in millions of so'm, haggling is mandatory on used cars) "
+          "and <strong>phones</strong> (most listings, frequent deals, clear filter: model, storage, battery, repair).</p>"
+          "<p class='line'><strong>Live now:</strong> rent requests (rooms, budget per month) on the same engine.</p>"
+          "<p class='line'><strong>Roadmap:</strong> real-estate purchase, the largest sums and the longest deal cycle. "
+          "One engine: monitoring → filter → first contact → haggle → card.</p></div>"
         + "<h2>Roadmap</h2><div class='card'>"
           "<p class='line'><strong>Next:</strong> live Telegram haggling from the buyer-consented account (built, connecting tonight).</p>"
-          "<p class='line'><strong>Then:</strong> payments handoff (buyer confirms, Savdo never pays), more marketplaces, price-drop watch.</p>"
-          "<p class='line'><strong>Business:</strong> small success fee only when a deal closes under the buyer max. Nothing on a walk-away.</p></div>"
+          "<p class='line'><strong>Then:</strong> real Click/Payme payments, more marketplaces, price-drop watch.</p></div>"
         + "<p><a class='back' href='/demo'>Run the guided demo →</a> · <a class='back' href='/pitch'>Pitch &amp; judge Q&amp;A</a> · "
           "<a class='back' href='/feedback'>Leave feedback</a></p>"
     )
@@ -186,6 +209,184 @@ def render_demo(page, header, search_payload: dict, haggle_payload: dict, replay
     return page("Savdo AI guided demo", body)
 
 
+def _funnel_html(funnel: dict) -> str:
+    steps = [
+        ("seen", "New listings seen"),
+        ("text_match", "Match by text"),
+        ("confirmed", "Confirmed with seller"),
+        ("agreed", "Agreed within budget"),
+    ]
+    out = "<div class='funnel'>"
+    for i, (key, label) in enumerate(steps):
+        if i:
+            out += "<span class='farrow'>→</span>"
+        out += f"<div class='fstep'><b>{funnel.get(key, 0)}</b><span>{label}</span></div>"
+    return out + "</div>"
+
+
+def _transcript_bubbles(transcript: list) -> str:
+    rows = []
+    for who, text in transcript or []:
+        if who == "bot":
+            rows.append(f"<div class='bubble buyer'><span class='who'>Savdo (for you)</span>{html.escape(text)}</div>")
+        elif who == "seller":
+            rows.append(f"<div class='bubble seller'><span class='who'>Seller</span>{html.escape(text)}</div>")
+        else:
+            rows.append(f"<div class='bubble system'>{html.escape(text)}</div>")
+    return "<div class='chat'>" + "".join(rows) + "</div>"
+
+
+def render_demo_deck(page, header, render_card, live_payload: dict) -> str:
+    """Deck slide 7 live demo: request -> new post -> card.
+
+    Cobalt and iPhone 13 runs are labeled simulations through the
+    real pipeline; the live search mode below them is real data.
+    """
+    from search.deck_demo import run_cobalt_demo, run_iphone13_demo
+    from search.funnel import get_card, register_cards
+    from search.requests import BuyerRequest
+    from search.funnel import run_request_funnel
+    from search.deck_demo import cobalt_fixtures, _cobalt_seller_factory, cobalt_request
+
+    cobalt_req = cobalt_request(paint="any")
+    cobalt_result = run_request_funnel(
+        cobalt_req,
+        sources={"telegram": lambda _q: cobalt_fixtures()},
+        seller_factory=_cobalt_seller_factory,
+        max_cards=3,
+    )
+    register_cards(cobalt_result.cards)
+    cobalt = cobalt_result.to_dict()
+    best_flow = next((f for f in cobalt_result.flows if f.agreed), None)
+    iphone = run_iphone13_demo()
+
+    live_results = (live_payload or {}).get("results") or []
+    live_line = (
+        f"Live mode right now: OLX/Telegram returned {len(live_results)} ranked option(s) "
+        "for iPhone 15 Pro Max under $500. "
+        "<a href='/search?q=iPhone+15+Pro+Max&budget=500'>Open the live search</a>."
+        if live_results else
+        "Live mode: sources returned nothing this minute; the simulations above use the same code path. "
+        "<a href='/search?q=iPhone+15+Pro+Max&budget=500'>Try the live search</a>."
+    )
+
+    body = (
+        header()
+        + "<h2>Live demo: a listing appears, Savdo writes first</h2>"
+        + "<p class='demo-note'>Deck flow in 3 steps. Cobalt and iPhone 13 below are labeled "
+          "simulations with scripted sellers, run through the real filter, clarification and "
+          "haggle code. Funnel counts are computed from the run.</p>"
+        + "<div class='card'><h3>Step 1 · The request</h3>"
+          f"<p class='line'><strong>{html.escape(cobalt_req.summary('ru'))}</strong></p>"
+          "<p class='line'>The buyer describes the car once: make, model, year, mileage, "
+          "gearbox, fuel, paint, city, budget. Then the buyer leaves.</p></div>"
+        + "<div class='card'><h3>Step 2 · A new post appears</h3>"
+          "<p class='line'>A teammate posts a Cobalt in the test channel. The watcher sees it in "
+          "seconds, checks characteristics, and writes to the seller first. Mileage and paint are "
+          "missing in the post, so Savdo asks before haggling:</p>"
+          + (_transcript_bubbles(best_flow.transcript) if best_flow else "")
+          + "</div>"
+        + "<div class='card'><h3>Step 3 · The buyer gets cards, not chats</h3>"
+          + _funnel_html(cobalt["funnel"])
+          + f"<p class='meta'>{html.escape(cobalt['funnel']['note'])}</p></div>"
+        + "".join(render_card(c) for c in cobalt["cards"])
+        + "<h2>Same agent, phones: iPhone 13</h2>"
+        + "".join(render_card(c) for c in iphone["cards"])
+        + "<div class='card'><h3>Live search mode</h3>"
+          f"<p class='line'>{live_line}</p>"
+          "<p class='line'><a href='/watch'>Watch a new post arrive</a> · "
+          "<a href='/demo/transcript.txt' download>Download a replay transcript</a></p></div>"
+        + "<p><a class='back' href='/mentors'>Mentor page</a> · <a class='back' href='/pitch'>Pitch script</a></p>"
+    )
+    return page("Savdo AI live demo", body)
+
+
+def render_watch(page, header) -> str:
+    body = (
+        header()
+        + "<h2>Watch a new post arrive</h2>"
+        + "<p class='demo-note'>Monitoring demo. The watcher polls Telegram channel previews "
+          "read-only. Here a fixture post plays the teammate's listing in a test channel, "
+          "labeled honestly: no real channel is written to.</p>"
+        + "<div class='card'><h3>Active request</h3>"
+          "<p class='line'><strong>Cobalt, 2019–2022, avtomat, ≤80 ming km, kraska yo'q, "
+          "Toshkent, ≤120 mln</strong></p>"
+          "<p class='line'>Press the button: a Cobalt post appears in the test channel, "
+          "the watcher detects it, Savdo clarifies mileage and paint with the scripted "
+          "seller, haggles, and the buyer card appears.</p>"
+          "<form action='/watch/simulate' method='post'>"
+          "<button type='submit' class='paybtn'>Post the listing now</button></form></div>"
+        + "<p><a class='back' href='/demo'>Guided demo</a> · <a class='back' href='/'>Home</a></p>"
+    )
+    return page("Savdo AI watcher", body)
+
+
+def run_watch_simulation() -> dict:
+    """Fixture post -> watcher -> clarify -> haggle -> card."""
+    import time as _time
+
+    from engine.flow import ScriptedSeller, run_flow
+    from search.deck_demo import cobalt_request
+    from search.funnel import make_card
+    from search.watcher import ChannelWatcher, FixtureFeed
+
+    request = cobalt_request(paint="no_paint")
+    feed = FixtureFeed()
+    watcher = ChannelWatcher(channels=[feed.channel], requests=[request], fetcher=feed.fetch)
+    watcher.poll_once()  # prime: existing posts are history
+    feed.post("Cobalt 2021 avtomat benzin sotiladi. Narxi 125 mln. Toshkent. @seller_1")
+    started = _time.time()
+    events = watcher.poll_once()
+    detected_s = round(_time.time() - started, 2)
+    if not events:
+        return {"json": {"ok": False, "error": "watcher did not detect the post"},
+                "cards_objects": [], "events": [], "detected_s": detected_s}
+    event = events[0]
+    seller = ScriptedSeller(125_000_000, 112_000_000, lang="uz", facts={
+        "mileage_km": "45 ming km", "paint": "kraska yo'q",
+        "answer": "45 ming km, kraska yo'q",
+    })
+    flow = run_flow(request, event.listing, seller=seller)
+    card = make_card(request, flow, status="best")
+    return {
+        "json": {
+            "ok": True, "fixture": True,
+            "detected_in_s": detected_s,
+            "channel": event.channel, "post_url": event.post_url,
+            "verdict": event.verdict_status,
+            "outcome": flow.outcome,
+            "agreed_price_uzs": flow.agreed_price_uzs,
+            "card": card.to_dict(),
+            "transcript": flow.transcript,
+        },
+        "cards_objects": [card],
+        "events": [event],
+        "flow": flow,
+        "detected_s": detected_s,
+    }
+
+
+def render_watch_result(page, header, render_card, result: dict) -> str:
+    data = result["json"]
+    if not data.get("ok"):
+        body = header() + "<div class='error-box'><h2>Watcher missed the post</h2><p>Please retry.</p></div>"
+        return page("Savdo AI watcher", body)
+    flow = result["flow"]
+    body = (
+        header()
+        + "<h2>New post detected. Savdo wrote first.</h2>"
+        + f"<p class='demo-note'>Fixture post in a test channel (no real channel written). "
+          f"Watcher detected it in {data['detected_in_s']}s. Verdict before clarification: "
+          f"{html.escape(data['verdict'])} (mileage and paint missing in the post).</p>"
+        + "<div class='card'><h3>Clarification, then haggle</h3>"
+        + _transcript_bubbles(flow.transcript)
+        + "</div>"
+        + render_card(data["card"])
+        + "<p><a class='back' href='/watch'>Run it again</a> · <a class='back' href='/demo'>Guided demo</a></p>"
+    )
+    return page("Savdo AI watcher result", body)
+
+
 def demo_transcript(haggle_payload: dict) -> str:
     lines = [
         "Savdo AI demo transcript",
@@ -200,13 +401,13 @@ def demo_transcript(haggle_payload: dict) -> str:
 
 PITCH_SECTIONS = [
     ("0:00 to 0:30 · Problem (David)",
-     "\"In Uzbekistan, buying on Telegram and OLX means hours of haggling in chats. Sellers expect it, buyers hate it, and the good price goes to whoever has time to chat. Savdo AI does that haggling for you.\""),
-    ("0:30 to 2:00 · Live demo",
-     "Show the listing, the max, the haggle, the ping. One sentence per step. If the live seller is silent for 60 seconds, say: \"The seller has not replied yet, so I will show the same flow from our recorded test. The code, the max price, and the guardrails are identical.\" Then play the recording."),
-    ("2:00 to 2:30 · Why it is safe (Rustam or Shohjahon)",
-     "\"Three guardrails. One, the max price is enforced in code, not in a prompt, and our tests cover the never-above-max rule. Two, delivery, payment, and meeting questions stop the bot and hand the chat to the buyer. Three, one chat per public seller, and a firm no ends the chat politely.\""),
+     "\"Buying a used car or phone in Uzbekistan means hours in Telegram channels, a race for good listings, and awkward haggling. The good offer goes to whoever writes first. Savdo AI is the agent that buys for you: it finds the listing first, checks the characteristics, haggles, and brings the best option.\""),
+    ("0:30 to 2:00 · Live demo (deck slide 7)",
+     "Three steps on screen. One: the buyer writes the request once: Cobalt, up to 120 mln, no paint, up to 70-80k km. Two: a teammate posts the listing in the test channel right now; the watcher sees it in seconds. Three: the bot writes to the seller, clarifies mileage and paint, haggles 125 to 112, and the buyer gets the card. If the live seller is silent for 60 seconds, switch to the labeled simulation on /demo: same code path, same guardrails."),
+    ("2:00 to 2:30 · Filter and safety (Shohjahon)",
+     "\"Characteristics are a filter, not decoration. Year, mileage, gearbox, paint: if the listing does not say, the bot asks the seller. If the answer breaks the request, it exits politely before any haggle. The budget cap is code, not a prompt. Inspection and documents stay with the buyer.\""),
     ("2:30 to 3:00 · Business and close (David)",
-     "\"Buyers set a max and walk away. Sellers who listed publicly get a serious offer fast. We charge a small success fee only when a deal closes under the buyer max. Nothing when it walks away. Savdo AI: your price, without the chat.\""),
+     "\"Pay only for results: 10% of savings. On this Cobalt, savings are 13 mln, our revenue is 1.3 mln. No savings, zero. Payment through Click or Payme in the bot, and the seller contact opens after payment. We start with cars and phones, rent runs on the same engine, real estate is next. Savdo AI: your agent on the listings market.\""),
 ]
 
 QA = [
@@ -221,9 +422,11 @@ QA = [
     ("What if the seller is a scammer?",
      "Savdo only agrees a price. It never pays, never sends documents, and hands payment and meeting questions to the buyer. Suspicious listings are flagged before any chat starts."),
     ("How big is this market?",
-     "Honest answer: we have not measured the full market in 48 hours. The behavior is daily and visible: public listings in Uzbek and Russian where haggling is expected. Next step is counting live negotiable listings per day in our demo categories."),
+     "Over 70% of Uzbekistan's population uses Telegram, 1 in 4 residents buys online through Telegram, and OLX Uzbekistan has 5.4M monthly users with 2.2M active listings (U.S. Trade.gov, Uzum, OLX Group). In the US, CarEdge's AI agent already saves car buyers $1,000+ and about 5 hours of dealer chats (Fortune). The marketplaces and the haggling habit already exist; the question is whether buyers trust a bot to haggle."),
+    ("How do you make money?",
+     "10% of savings, only on success. Cobalt example: 125 to 112 mln is 13 mln saved, our revenue 1.3 mln. No savings, zero. Payment through Click or Payme in the bot; the seller contact opens after payment, which answers the take-the-contact-and-skip risk."),
     ("What did you actually build in 48 hours?",
-     "The search agent over OLX, Birbir and Telegram channels, condition extraction, ranking, the haggle engine with code-enforced max, trilingual wording with guardrails, the website, and an MCP server so other AIs can use Savdo. The test suite covers the never-above-max rule."),
+     "Structured buyer requests with characteristic filters, a Telegram channel watcher, seller clarification before haggling, the haggle engine with code-enforced budget cap, trilingual wording with guardrails, result cards with 10% commission and contact gating, the website with live demo and mentors pages, and an MCP server so other AIs can use Savdo."),
 ]
 
 
@@ -242,9 +445,15 @@ def render_pitch(page, header) -> str:
         + sections
         + "<h2>Judge Q&amp;A</h2>"
         + qa
+        + "<h2>Market</h2><div class='card'>"
+          "<p class='line'><strong>&gt;70%</strong> of the population uses Telegram; <strong>1 in 4</strong> residents "
+          "buys online through Telegram. OLX Uzbekistan: <strong>5.4M</strong> monthly users, <strong>2.2M</strong> "
+          "active listings. CarEdge (US): <strong>$1,000+</strong> average buyer savings, <strong>~5h</strong> of dealer chats saved.</p>"
+          "<p class='line'>Sources: U.S. Trade.gov (Uzbekistan Commercial Guide); Uzum; OLX Group, 21.08.2025; Fortune, 10.09.2025 (CarEdge).</p></div>"
         + "<h2>Team</h2><div class='card'>"
-          "<p class='line'><strong>David</strong> · product, demo, pitch. <strong>Rustam</strong> · seller flow, test listings, safety story. "
-          "<strong>Shohjahon</strong> · bot logic, language, data.</p>"
+          "<p class='line'><strong>David (Doston Isoev)</strong> · product, demo, pitch: product logic and demo scenario, pitch deck and talk, repo and deploy.</p>"
+          "<p class='line'><strong>Rustam Imamov</strong> · seller side, test listings: seller dialogue flow, test listings (iPhone 13, Cobalt, rent), finding real sellers for live deals.</p>"
+          "<p class='line'><strong>Shohjahon Zikirov</strong> · bot logic, language prompts: negotiation states, Uzbek/Russian/English prompts, analysis of live seller replies.</p>"
           "<p class='line'>Print this page for the stage: it is the whole script.</p></div>"
     )
     return page("Savdo AI pitch", body)

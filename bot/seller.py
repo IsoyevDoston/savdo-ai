@@ -18,6 +18,15 @@ import re
 from dataclasses import dataclass
 
 from engine import GeminiWriter, HaggleEngine, State, TERMINAL_STATES, detect_lang, fmt
+from search.characteristics import (
+    apply_seller_answer,
+    clarification_question,
+    classify,
+    extract_characteristics,
+    polite_exit,
+)
+from search.funnel import commission_uzs
+from search.requests import BuyerRequest
 
 from .store import HaggleTask, TaskStatus, TaskStore
 
@@ -65,6 +74,19 @@ class SellerConversation:
         lang = task.lang if task.lang in SUPPORTED_LANGS else "uz"
         self.engine = HaggleEngine(item=task.item, max_price=task.max_price, lang=lang)
         self._lang_locked = task.lang in SUPPORTED_LANGS
+        # Deck flow: clarify characteristics before haggling.
+        self.request = BuyerRequest.from_dict(task.request) if task.request else None
+        self.chars = extract_characteristics(task.listing_text or task.item)
+        self._phase = "haggle"
+        self._clarify_rounds = 0
+        self._filter_failed = False
+        if self.request is not None:
+            verdict = classify(self.chars, self.request)
+            if verdict.status == "fails":
+                self._filter_failed = True
+            elif verdict.status == "missing":
+                self._phase = "clarify"
+                self._missing = verdict.missing_fields
 
     def _reword(self, intent: str, template: str, offer: int | None,
                 seller_text: str = "") -> str:
@@ -81,10 +103,21 @@ class SellerConversation:
         return text
 
     def opening_message(self) -> str:
+        self.task.status = TaskStatus.NEGOTIATING
+        if self._filter_failed:
+            # Characteristics already break the request: polite exit,
+            # no haggle ever starts (deck slide 3, step 3).
+            text = polite_exit(self.engine.lang)
+            self.task.transcript.append(("bot", text))
+            self.task.status = TaskStatus.FILTER_FAIL
+            return text
+        if self._phase == "clarify":
+            text = clarification_question(self._missing, self.engine.lang)
+            self.task.transcript.append(("bot", text))
+            return text
         template = self.engine.start()
         text = self._reword("open", template, offer=None)
         self.task.transcript.append(("bot", text))
-        self.task.status = TaskStatus.NEGOTIATING
         return text
 
     def on_seller_message(self, text: str) -> SellerAction:
@@ -92,6 +125,46 @@ class SellerConversation:
             # Mirror the seller's language from their first real message.
             self.engine.lang = detect_lang(text, default=self.engine.lang)
             self._lang_locked = True
+
+        if self._filter_failed:
+            return SellerAction(reply_to_seller=None, ping_buyer=None, state=State.WALK_AWAY)
+
+        if self._phase == "clarify" and self.request is not None:
+            self.task.transcript.append(("seller", text))
+            verdict = apply_seller_answer(self.chars, self.request, text)
+            if verdict.status == "fails":
+                reply = polite_exit(self.engine.lang)
+                self.task.transcript.append(("bot", reply))
+                self.task.status = TaskStatus.FILTER_FAIL
+                ping = (
+                    f"{self.task.item}: seller answers break your request "
+                    f"({', '.join(verdict.failed_fields)}). The bot exited politely "
+                    "before haggling."
+                )
+                self.task.transcript.append(("ping", ping))
+                return SellerAction(reply_to_seller=reply, ping_buyer=ping, state=State.WALK_AWAY)
+            if verdict.status == "missing":
+                self._clarify_rounds += 1
+                if self._clarify_rounds >= 2:
+                    self.task.status = TaskStatus.HANDOFF
+                    self.task.handoff_question = text
+                    ping = (
+                        f"The seller of {self.task.item} has not confirmed: "
+                        f"{', '.join(verdict.missing_fields)}. The bot stopped "
+                        "instead of guessing. Your call."
+                    )
+                    self.task.transcript.append(("ping", ping))
+                    return SellerAction(reply_to_seller=None, ping_buyer=ping, state=State.HANDOFF)
+                self._missing = verdict.missing_fields
+                reply = clarification_question(self._missing, self.engine.lang, greeting=False)
+                self.task.transcript.append(("bot", reply))
+                return SellerAction(reply_to_seller=reply, ping_buyer=None, state=State.ASK_PRICE)
+            # Confirmed: characteristics fit. Haggle starts now.
+            self._phase = "haggle"
+            template = self.engine.start()
+            reply = self._reword("open", template, offer=None, seller_text=text)
+            self.task.transcript.append(("bot", reply))
+            return SellerAction(reply_to_seller=reply, ping_buyer=None, state=State.ASK_PRICE)
 
         reply, state, ping = self.engine.reply(text)
         self.task.transcript.append(("seller", text))
@@ -121,16 +194,36 @@ class SellerConversation:
 
     @property
     def done(self) -> bool:
-        return self.engine.state in TERMINAL_STATES
+        return self._filter_failed or self.task.status is TaskStatus.FILTER_FAIL or \
+            self.engine.state in TERMINAL_STATES
 
 
 def buyer_ping_text(task: HaggleTask, action: SellerAction) -> str:
     """Human-readable buyer notification for a terminal action."""
     if task.status is TaskStatus.ACCEPTED:
+        # Deck card: savings + 10% commission; contact opens after payment.
+        savings, commission = commission_uzs(task.listing_price, task.agreed_price)
+        contact = (
+            f"@{normalize_seller_target(task.seller)}" if task.paid
+            else "hidden until payment"
+        )
+        pay_line = (
+            "Contact revealed. Arrange the inspection and documents with the seller."
+            if task.paid else
+            f"Reply PAY to pay the commission (demo Click/Payme) and reveal the contact. "
+            "No savings means commission 0."
+        )
         return (
             f"Deal: {task.item} agreed at {fmt(task.agreed_price)} "
-            f"(your max {fmt(task.max_price)}). Seller: @{normalize_seller_target(task.seller)}. "
-            "Message them to arrange the meeting."
+            f"(seller asked {fmt(task.listing_price) if task.listing_price else 'n/a'}, "
+            f"your max {fmt(task.max_price)}).\n"
+            f"Savings {fmt(savings)} · commission (10%) {fmt(commission)}.\n"
+            f"Seller: {contact}. {pay_line}"
+        )
+    if task.status is TaskStatus.FILTER_FAIL:
+        return (
+            f"{task.item}: the seller's characteristics break your request. "
+            "The bot exited politely before haggling. No commission."
         )
     if task.status is TaskStatus.WALKED_AWAY:
         best = fmt(task.best_seller_price) if task.best_seller_price else "unknown"
