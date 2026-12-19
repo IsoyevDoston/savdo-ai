@@ -68,7 +68,7 @@ def test_initialize_and_notification():
 def test_tools_list_and_ping():
     result = _rpc("tools/list")
     names = [t["name"] for t in result["tools"]]
-    assert names == ["search_listings", "haggle_simulate", "listing_condition"], names
+    assert names == ["search_listings", "haggle_simulate", "buyer_request_search", "listing_condition"], names
     assert _rpc("ping") == {}
 
 

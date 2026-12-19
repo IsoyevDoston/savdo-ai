@@ -51,8 +51,19 @@ def is_car_query(query: str) -> bool:
 
 
 def is_parts_listing(listing: Listing) -> bool:
+    title = (listing.title or "").lower()
+    if any(m in title for m in _PARTS_MARKERS):
+        return True
+    # Description markers alone are not enough: real car ads mention
+    # disks/chexol as extras and OLX params add structured text. A
+    # listing with a car year plus car signals (mileage/gearbox/fuel)
+    # is a car, not parts.
     text = f"{listing.title} {listing.description}".lower()
-    return any(m in text for m in _PARTS_MARKERS)
+    if not any(m in text for m in _PARTS_MARKERS):
+        return False
+    has_year = bool(_YEAR_RE.search(text))
+    has_signal = any(s in text for s in _CAR_SIGNALS)
+    return not (has_year and has_signal)
 
 
 _MOTO_MARKERS = ("motosikl", "mototsikl", "мотоцикл", "мотоцыкл", "skuter", "скутер", "moped", "мопед")
