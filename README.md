@@ -93,6 +93,19 @@ Tasks are stored in a local JSON file, which resets on redeploy. That is fine fo
 
 Create a **new** Railway service for Savdo AI from this repo. Do not reuse or modify any existing Drafft service.
 
+## Deck pipeline: request -> monitor -> filter -> haggle -> card
+
+Aligned to the final pitch deck (`Savdo_AI_Final_Pitch.pptx`):
+
+1. **Structured request** (`search/requests.py`): the buyer describes the item once with characteristics. Cars: make/model, year range, max mileage, gearbox, fuel, paint, city, budget UZS. Phones: model, storage, battery minimum, repair status. Rent: rooms, budget/month. Website form, bot `/new`, and `/api/request` all build the same `BuyerRequest`.
+2. **Monitoring** (`search/watcher.py`): polls Telegram channel previews read-only, detects NEW posts, matches active requests, writes first. `scripts/demo_live.py` and `/watch` show a fixture post being detected in seconds (labeled fixture; no real channel is written to).
+3. **Characteristic filter** (`search/characteristics.py`): parses year/mileage/gearbox/fuel/paint (cars) and storage/battery/opened (phones); classifies each listing matches / missing data / fails. Missing data triggers a seller clarification ("Probegi qancha? Kraska bormi?"); a failing answer exits politely BEFORE haggling (`engine/flow.py`, same logic in `bot/seller.py`).
+4. **Haggle**: Uzbek/Russian/English, never above budget (code clamp), inspection and documents handed to the buyer.
+5. **Result cards** (`search/funnel.py`): title, characteristics line, seller price, price after haggle, savings, commission = 10% of savings (no savings = 0), seller contact gated until payment. Demo payment simulates Click/Payme and reveals the contact; no real money moves. Funnel counts (seen -> text match -> confirmed -> agreed) are real, computed per run.
+6. **Demo** (`/demo`): deck 3-step flow with Cobalt 125 -> 112 mln (savings 13 mln, commission 1.3 mln) and iPhone 13 4.6 -> 3.48 mln (savings 1.12 mln, commission 112k) as labeled simulations through the real pipeline, plus live search mode.
+
+Categories: cars + phones fully; rent live on the same engine; real-estate purchase is roadmap only.
+
 ## Search agent
 
 Tell Savdo what you want and your budget; it searches the market and ranks the options before any haggling starts.
@@ -124,7 +137,7 @@ Savdo exposes its search and haggle engine as an MCP (Model Context Protocol) se
 - Remote: `POST https://<savdo-service>.up.railway.app/mcp` — add this URL as an MCP connector in ChatGPT, Grok, or Claude.
 - Local stdio: `python3 mcp_server.py` — for Claude Desktop (`claude_desktop_config.json` snippet in [docs/MCP.md](docs/MCP.md)).
 
-Tools: `search_listings` (query + budget → ranked listings with condition notes and links), `haggle_simulate` (negotiation transcript, never above max; simulation only until the Telegram session is connected), `listing_condition` (damage/battery/storage extraction from listing text). Full setup and honest limits: [docs/MCP.md](docs/MCP.md).
+Tools: `search_listings` (query + budget → ranked listings with condition notes and links), `haggle_simulate` (negotiation transcript, never above max; simulation only until the Telegram session is connected), `buyer_request_search` (structured request → real funnel counts + result cards with savings, 10% commission, gated contacts), `listing_condition` (damage/battery/storage extraction from listing text). Full setup and honest limits: [docs/MCP.md](docs/MCP.md).
 
 ## Architecture
 

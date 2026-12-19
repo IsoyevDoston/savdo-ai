@@ -48,7 +48,7 @@ def test_ping_and_notification():
 def test_tools_list_has_three_tools():
     resp = _call("tools/list")
     names = [t["name"] for t in resp["result"]["tools"]]
-    assert names == ["search_listings", "haggle_simulate", "listing_condition"]
+    assert names == ["search_listings", "haggle_simulate", "buyer_request_search", "listing_condition"]
     for tool in resp["result"]["tools"]:
         assert tool["inputSchema"]["type"] == "object"
         assert tool["description"]
@@ -151,7 +151,7 @@ def test_http_mcp_endpoint():
         with urllib.request.urlopen(req, timeout=10) as resp:
             data = json.loads(resp.read().decode())
         assert data["id"] == 7
-        assert len(data["result"]["tools"]) == 3
+        assert len(data["result"]["tools"]) == 4
     finally:
         server.shutdown()
 
