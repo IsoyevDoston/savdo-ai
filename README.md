@@ -104,16 +104,27 @@ Tell Savdo what you want and your budget; it searches the market and ranks the o
 - Reply `Haggle on #1` and the haggle engine negotiates that seller with your budget as the hard max. If the listing has no Telegram contact, the bot asks you for the seller's @username first.
 - Demo: `python3 scripts/demo_search.py` (fixture run + live fetch, saved to `demo-search-output.txt`).
 
-## Mentor test mode (no Telegram tokens needed)
+## Website / mentor test mode (no Telegram tokens needed)
 
-When `PORT` is set (Railway sets it automatically), the same process also serves search over HTTP on `0.0.0.0:$PORT`:
+When `PORT` is set (Railway sets it automatically), the same process also serves the Savdo website over HTTP on `0.0.0.0:$PORT`:
 
-- `GET /` — search form
-- `GET /search?q=iPhone+15+Pro+Max&budget=500` — ranked results page
-- `GET /search?q=iPhone+15+Pro+Max&budget=500&format=json` — JSON
+- `GET /` — search page (item, budget USD, optional city)
+- `GET /search?q=iPhone+15+Pro+Max&budget=500` — ranked result cards: price USD + UZS, condition flags (damage in red, warnings in amber, clean in green), source, location, buy link, one-line reason, and a Haggle demo button per listing
+- `GET /api/search?q=iPhone+15+Pro+Max&budget=500` — JSON (same as `/search?format=json`)
+- `GET /haggle?title=...&price=530&budget=500&lang=uz` — simulated negotiation transcript for one listing, clearly labeled demo until the Telegram session is connected
 - `GET /health` — `{"ok": true}`
+- `POST /mcp` — MCP JSON-RPC for other AIs (below)
 
 Once deployed, mentors open the service's Railway URL and test immediately, e.g. `https://<savdo-service>.up.railway.app/search?q=iPhone+15+Pro+Max&budget=500`. The web mode runs even before Telegram variables are set; the bot joins once its variables exist. Locally: `PORT=8080 python3 -m bot`.
+
+## MCP server (Claude, ChatGPT, Grok)
+
+Savdo exposes its search and haggle engine as an MCP (Model Context Protocol) server, stdlib JSON-RPC, two transports:
+
+- Remote: `POST https://<savdo-service>.up.railway.app/mcp` — add this URL as an MCP connector in ChatGPT, Grok, or Claude.
+- Local stdio: `python3 mcp_server.py` — for Claude Desktop (`claude_desktop_config.json` snippet in [docs/MCP.md](docs/MCP.md)).
+
+Tools: `search_listings` (query + budget → ranked listings with condition notes and links), `haggle_simulate` (negotiation transcript, never above max; simulation only until the Telegram session is connected), `listing_condition` (damage/battery/storage extraction from listing text). Full setup and honest limits: [docs/MCP.md](docs/MCP.md).
 
 ## Architecture
 
