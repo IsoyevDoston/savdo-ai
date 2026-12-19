@@ -116,6 +116,17 @@ def test_filter_matches_missing_fails():
     assert verdict.status == "fails" and "paint" in verdict.failed_fields
 
 
+def test_phone_model_strictness():
+    req = iphone13_request()
+    mini = _listing("iPhone 13 mini 128 GB, batareya 90%, ochilmagan", 3_200_000)
+    verdict = classify(characteristics_of(mini), req)
+    assert verdict.status == "fails" and "model" in verdict.failed_fields
+    pro = _listing("iPhone 13 Pro 128 GB, batareya 90%, ochilmagan", 3_400_000)
+    assert classify(characteristics_of(pro), req).status == "fails"
+    base = _listing("iPhone 13 128 GB, batareya 90%, ochilmagan", 3_400_000)
+    assert classify(characteristics_of(base), req).status == "matches"
+
+
 def test_phone_filter_battery_and_opened():
     req = iphone13_request()
     low_battery = _listing("iPhone 13 128 GB, batareya 80%, ochilmagan", 3_400_000)

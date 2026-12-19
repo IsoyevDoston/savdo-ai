@@ -72,6 +72,8 @@ class Characteristics:
     battery_pct: int | None = None
     opened: bool | None = None      # phone opened/repaired
     rooms: int | None = None
+    model_suffix: str = ""          # phone: pro max | pro | mini | plus | ultra | fe | ""
+    model_seen: bool = False        # a phone model pattern was found in text
 
     def get(self, name: str):
         return getattr(self, name, None)
@@ -188,7 +190,39 @@ def extract_characteristics(text: str) -> Characteristics:
     rooms_m = _ROOMS_RE.search(low)
     if rooms_m:
         chars.rooms = int(rooms_m.group(1))
+    suffix, seen = extract_model_suffix(low)
+    chars.model_suffix = suffix
+    chars.model_seen = seen
     return chars
+
+
+_PHONE_MODEL_RE = re.compile(
+    r"(?:iphone|айфон|samsung|galaxy|redmi|poco|pixel|honor|realme|oppo|vivo)\s*\w*\s*\d+", re.I)
+_SUFFIX_RES = [
+    ("pro max", re.compile(r"pro\s*max", re.I)),
+    ("pro", re.compile(r"\bpro\b", re.I)),
+    ("ultra", re.compile(r"\bultra\b", re.I)),
+    ("mini", re.compile(r"\bmini\b", re.I)),
+    ("plus", re.compile(r"\bplus\b", re.I)),
+    ("fe", re.compile(r"\bfe\b", re.I)),
+]
+
+
+def extract_model_suffix(text: str) -> tuple[str, bool]:
+    """(suffix, model_seen): 'pro max'|'pro'|'mini'|...|'' (base model)."""
+    low = (text or "").lower()
+    seen = bool(_PHONE_MODEL_RE.search(low))
+    for suffix, rx in _SUFFIX_RES:
+        if rx.search(low):
+            return suffix, seen
+    return "", seen
+
+
+def _phone_model_verdict(chars: Characteristics, request: BuyerRequest) -> str | None:
+    if not chars.model_seen:
+        return "missing"
+    req_suffix, _ = extract_model_suffix(request.model.lower())
+    return "ok" if chars.model_suffix == req_suffix else "fail"
 
 
 def characteristics_of(listing: Listing) -> Characteristics:
@@ -254,6 +288,10 @@ def classify(chars: Characteristics, request: BuyerRequest) -> FilterVerdict:
             check("paint", "ok")
 
     elif request.category == "phone":
+        # Model strictness: iPhone 13 != 13 mini / 13 Pro / 13 Pro Max.
+        model_detail = _phone_model_verdict(chars, request)
+        if model_detail:
+            check("model", model_detail)
         if chars.storage_gb is None:
             check("storage_gb", "missing" if request.storage_gb else "ok")
         elif request.storage_gb and chars.storage_gb != request.storage_gb:
