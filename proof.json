@@ -1,0 +1,13 @@
+{
+ "tests_total": 80,
+ "tests_per_file": {
+  "test_bot_logic.py": 7,
+  "test_engine.py": 11,
+  "test_gemini_writer.py": 16,
+  "test_mcp.py": 10,
+  "test_mcp_live.py": 6,
+  "test_search.py": 18,
+  "test_winpush.py": 12
+ },
+ "generated": "2026-12-19"
+}
