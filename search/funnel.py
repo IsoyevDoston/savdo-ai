@@ -1,0 +1,274 @@
+"""Request funnel + result cards (deck slides 4, 5 and 10).
+
+One buyer request runs the deck pipeline and reports REAL counts:
+
+  new listings seen -> match by text -> confirmed with seller
+  -> agreed within budget
+
+(The deck's 20 -> 8 -> 4 -> 2 is an illustrative example; every
+number here is counted from the actual run and labeled as such.)
+
+Cards carry the deck format: title, characteristics line, seller
+price, price after haggle, seller Telegram contact (gated until
+payment), savings, and commission = 10% of savings. No savings
+means 0 commission, stated on the card.
+"""
+
+from __future__ import annotations
+
+import hashlib
+from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
+
+from .characteristics import characteristics_of, classify
+
+if TYPE_CHECKING:  # engine.flow imports search.characteristics; keep lazy
+    from engine.flow import FlowResult
+from .condition import extract_condition
+from .normalize import Listing, fmt_uzs
+from .requests import BuyerRequest
+
+COMMISSION_RATE = 0.10
+
+
+def commission_uzs(seller_price_uzs: int | None, agreed_price_uzs: int | None) -> tuple[int, int]:
+    """(savings, commission). 10% of savings; no savings -> 0."""
+    if not seller_price_uzs or not agreed_price_uzs:
+        return 0, 0
+    savings = seller_price_uzs - agreed_price_uzs
+    if savings <= 0:
+        return 0, 0
+    commission = int(round(savings * COMMISSION_RATE / 1000.0)) * 1000
+    return savings, commission
+
+
+@dataclass
+class ResultCard:
+    id: str
+    title: str
+    characteristics_line: str
+    seller_price_uzs: int | None
+    agreed_price_uzs: int | None
+    seller_contact: str
+    savings_uzs: int
+    commission_uzs: int
+    status: str                    # best | backup | no_deal | unconfirmed
+    outcome: str                   # agreed | walked_away | filter_fail | unconfirmed | handoff
+    url: str = ""
+    source: str = ""
+    location: str = ""
+    contact_gated: bool = True
+    paid: bool = False             # demo payment state (in-memory)
+    simulated_haggle: bool = True
+    transcript: list = field(default_factory=list)
+
+    @property
+    def visible_contact(self) -> str:
+        """Contact stays hidden until payment (deck slide 10 risk note)."""
+        if self.paid or not self.contact_gated:
+            return self.seller_contact or "via listing link"
+        return "hidden until payment"
+
+    def to_dict(self, reveal_contact: bool = False) -> dict:
+        return {
+            "id": self.id,
+            "title": self.title,
+            "characteristics": self.characteristics_line,
+            "seller_price_uzs": self.seller_price_uzs,
+            "seller_price": fmt_uzs(self.seller_price_uzs),
+            "agreed_price_uzs": self.agreed_price_uzs,
+            "agreed_price": fmt_uzs(self.agreed_price_uzs),
+            "seller_contact": self.seller_contact if (reveal_contact or self.paid) else None,
+            "contact_gated": self.contact_gated and not self.paid,
+            "paid": self.paid,
+            "savings_uzs": self.savings_uzs,
+            "savings": fmt_uzs(self.savings_uzs),
+            "commission_uzs": self.commission_uzs,
+            "commission": fmt_uzs(self.commission_uzs),
+            "commission_note": (
+                "10% of savings, pay only on success" if self.commission_uzs
+                else "No savings, commission 0"
+            ),
+            "status": self.status,
+            "outcome": self.outcome,
+            "url": self.url,
+            "source": self.source,
+            "location": self.location,
+            "simulated_haggle": self.simulated_haggle,
+        }
+
+
+def _card_id(request: BuyerRequest, listing: Listing) -> str:
+    raw = f"{request.category}|{request.item_name}|{listing.url}|{listing.title}"
+    return hashlib.sha1(raw.encode("utf-8")).hexdigest()[:12]
+
+
+def make_card(request: BuyerRequest, flow: "FlowResult", status: str = "backup") -> ResultCard:
+    listing = flow.listing
+    chars = flow.chars or characteristics_of(listing)
+    savings, commission = commission_uzs(flow.seller_price_uzs, flow.agreed_price_uzs)
+    return ResultCard(
+        id=_card_id(request, listing),
+        title=listing.title,
+        characteristics_line=chars.line(request.lang),
+        seller_price_uzs=flow.seller_price_uzs,
+        agreed_price_uzs=flow.agreed_price_uzs,
+        seller_contact=listing.seller_contact or "",
+        savings_uzs=savings,
+        commission_uzs=commission,
+        status=status,
+        outcome=flow.outcome,
+        url=listing.url,
+        source=listing.source,
+        location=listing.location,
+        transcript=flow.transcript,
+    )
+
+
+@dataclass
+class FunnelResult:
+    request: BuyerRequest
+    counts: dict                   # seen, text_match, confirmed, agreed
+    cards: list = field(default_factory=list)
+    flows: list = field(default_factory=list)
+    sources: dict = field(default_factory=dict)
+
+    def to_dict(self) -> dict:
+        return {
+            "request": self.request.to_dict(),
+            "funnel": {
+                "seen": self.counts.get("seen", 0),
+                "text_match": self.counts.get("text_match", 0),
+                "confirmed": self.counts.get("confirmed", 0),
+                "agreed": self.counts.get("agreed", 0),
+                "note": "Real counts from this run (the deck's 20/8/4/2 is an illustrative example).",
+            },
+            "sources": self.sources,
+            "cards": [c.to_dict() for c in self.cards],
+        }
+
+
+def _default_seller_factory(request: BuyerRequest, listing: Listing):
+    """Simulation seller for live listings: floor at 90% of ask.
+
+    Honest simulation: the haggle outcome is labeled simulated on the
+    card; the live Telegram path replaces this with the real seller.
+    """
+    from engine.flow import ScriptedSeller
+
+    if not listing.price_uzs:
+        return None
+    floor = int(round(listing.price_uzs * 0.90))
+    return ScriptedSeller(ask_uzs=listing.price_uzs, floor_uzs=floor, lang=request.lang)
+
+
+def run_request_funnel(request: BuyerRequest, sources: dict | None = None,
+                       seller_factory=None, max_cards: int = 3) -> FunnelResult:
+    """Deck pipeline for one request. Counts are real, from this run."""
+    from engine.flow import FlowResult, run_flow
+
+    from .agent import dedupe
+    from .sources import search_birbir, search_olx, search_telegram_channels
+    from .sources.telegram_channels import post_matches
+
+    fns = sources or {
+        "olx": search_olx,
+        "birbir": search_birbir,
+        "telegram": search_telegram_channels,
+    }
+    listings: list[Listing] = []
+    source_counts: dict[str, int] = {}
+    for name, fn in fns.items():
+        try:
+            found = fn(request.query_text())
+        except Exception as exc:
+            print(f"[funnel] source {name} crashed: {type(exc).__name__}: {exc}")
+            found = []
+        source_counts[name] = len(found)
+        listings.extend(found)
+
+    listings = dedupe(listings)
+    relevant = [l for l in listings if post_matches(l.text, request.query_text())]
+    if relevant:
+        listings = relevant
+    seen = len(listings)
+
+    for listing in listings:
+        extract_condition(listing)
+
+    factory = seller_factory or _default_seller_factory
+    flows: list[FlowResult] = []
+    text_match = confirmed = agreed = 0
+    for listing in listings:
+        chars = characteristics_of(listing)
+        verdict = classify(chars, request)
+        if verdict.status == "fails":
+            flows.append(FlowResult(
+                listing=listing, verdict_status="fails", outcome="filter_fail",
+                seller_price_uzs=listing.price_uzs, chars=chars,
+                transcript=[("system", f"Filter: fails ({', '.join(verdict.failed_fields)}). No haggle.")],
+            ))
+            continue
+        text_match += 1
+        seller = factory(request, listing)
+        flow = run_flow(request, listing, seller=seller)
+        flows.append(flow)
+        if flow.clarified or flow.verdict_status == "matches":
+            if flow.outcome != "unconfirmed":
+                confirmed += 1
+        if flow.agreed:
+            agreed += 1
+
+    def _quality(flow):
+        # Deck slide 5: "best" is the cleanest car, not just cheapest:
+        # no paint first, then lower mileage / higher battery, then price.
+        chars = flow.chars
+        paint = chars.paint_parts if chars and chars.paint_parts is not None else 1
+        mileage = chars.mileage_km if chars and chars.mileage_km is not None else 10**9
+        battery = -(chars.battery_pct or 0) if chars else 0
+        return (paint, mileage, battery, flow.agreed_price_uzs or 10**18)
+
+    agreed_flows = sorted((f for f in flows if f.agreed), key=_quality)
+    other_flows = [f for f in flows if not f.agreed and f.outcome != "filter_fail"]
+    cards: list[ResultCard] = []
+    for i, flow in enumerate(agreed_flows[:max_cards]):
+        cards.append(make_card(request, flow, status="best" if i == 0 else "backup"))
+    for flow in other_flows:
+        if len(cards) >= max_cards + 2:
+            break
+        status = "no_deal" if flow.outcome in ("walked_away", "handoff") else "unconfirmed"
+        cards.append(make_card(request, flow, status=status))
+
+    return FunnelResult(
+        request=request,
+        counts={"seen": seen, "text_match": text_match,
+                "confirmed": confirmed, "agreed": agreed},
+        cards=cards, flows=flows, sources=source_counts,
+    )
+
+
+# -- demo payment + card registry (in-memory; resets on redeploy) -----
+
+_CARD_REGISTRY: dict[str, ResultCard] = {}
+
+
+def register_cards(cards: list[ResultCard]) -> None:
+    for card in cards:
+        _CARD_REGISTRY[card.id] = card
+
+
+def get_card(card_id: str) -> ResultCard | None:
+    return _CARD_REGISTRY.get(card_id)
+
+
+def demo_pay(card_id: str) -> ResultCard | None:
+    """Simulate a Click/Payme success: reveals the seller contact.
+
+    Demo only: no real money moves. The card is labeled accordingly
+    everywhere it is shown.
+    """
+    card = _CARD_REGISTRY.get(card_id)
+    if card is None:
+        return None
+    card.paid = True
+    return card

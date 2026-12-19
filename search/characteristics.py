@@ -1,0 +1,357 @@
+"""Characteristic extraction + filter (deck slides 3-4).
+
+Listings rarely state everything. This module parses what the text
+does say (year, mileage, transmission, fuel, paint for cars; storage,
+battery, opened/repaired for phones; rooms for rent) and classifies
+each listing against a BuyerRequest:
+
+  matches  every required characteristic is present and fits
+  missing  nothing contradicts the request, but data is absent
+           -> the bot asks the seller (clarification, slide 3 step 3)
+  fails    a stated characteristic breaks the request
+           -> the bot exits politely BEFORE haggling
+
+Seller answers to clarification questions are parsed with the same
+extractors, so the live Telethon path and the simulation share logic.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+
+from .condition import extract_battery_pct, extract_storage_gb
+from .normalize import Listing
+from .requests import BuyerRequest
+
+_YEAR_RE = re.compile(r"\b(19[89]\d|20[0-2]\d)\b")
+_MILEAGE_RES = [
+    re.compile(r"(?:probeg|пробег|yurgan|пробега)\D{0,12}?(\d[\d\s.,]*)\s*(ming|тыс\w*|тысяч\w*)?\s*(?:km|км)?", re.I),
+    re.compile(r"(\d+(?:[.,]\d+)?)\s*(?:ming|тыс\w*\.?|тысяч\w*)\s*\.?\s*(?:km|км)", re.I),
+    re.compile(r"(\d[\d\s]{3,})\s*(?:km|км)\b", re.I),
+]
+_AUTO_RE = re.compile(r"avtomat|автомат|automatic|akpp|акпп|а/?т\b", re.I)
+_MANUAL_RE = re.compile(r"mexanika|механика|manual|mkpp|мкпп|м/?т\b", re.I)
+_FUEL_RES = [
+    ("petrol", re.compile(r"benzin|бензин|petrol", re.I)),
+    ("diesel", re.compile(r"dizel|дизель|diesel", re.I)),
+    ("gas", re.compile(r"metan|метан|propan|пропан|gaz\b|газ\b|gbo|гбо", re.I)),
+    ("electric", re.compile(r"elektro|электро|electric", re.I)),
+]
+_NO_PAINT_RE = re.compile(
+    r"kraska\s*yo['ʼ’]?q|kraskasiz|без\s*краски|не\s*крашен\w*|no\s*paint|"
+    r"kraska\s*bor\s*emas|rodnoy\s*kraska|родн\w*\s*краск\w*|kraska\s*tegm\w*|"
+    r"краск\w*\s*нет|без\s*покраски", re.I)
+_PAINT_PARTS_RE = re.compile(
+    r"(\d+)\s*(?:detal|детал\w*|qism|часть|части)\w*\s*(?:krashen|kraska|крашен\w*|покрашен\w*)|"
+    r"(?:krashen|крашен\w*|покрашен\w*)\w*\s*(\d+)\s*(?:detal|детал\w*)", re.I)
+_PAINT_ANY_RE = re.compile(
+    r"kraska\s*bor|краска\s*есть|krashen|крашен\w*|покрашен\w*|kraska\s*tegan|"
+    r"подкрашен\w*|красили|bo['ʼ’]?yalgan", re.I)
+_DOCS_RE = re.compile(r"hujjat\w*\s*(?:bor|tayyor|to['ʼ’]?liq)|документ\w*\s*(?:есть|готовы|в порядке)|documents?\s*(?:ready|ok)", re.I)
+_OPENED_YES_RE = re.compile(
+    r"ochilgan|ochilib|вскрывал\w*|вскрыт\w*|remont\s*(?:bo['ʼ’]?lgan|qilingan)|"
+    r"ремонт\s*(?:был|делали)|был\s*в\s*ремонте|opened|repaired|"
+    r"ekran\w*\s*almashtirilgan|дисплей\s*менял|экран\s*менял|display\s*replaced", re.I)
+_OPENED_NO_RE = re.compile(
+    r"ochilmagan|вскрывался\s*нет|не\s*вскрывал\w*|never\s*opened|"
+    r"remont\s*bo['ʼ’]?lmagan|без\s*ремонта|не\s*ремонтировался|"
+    r"ochilmasdan|zavodskoy|заводск\w*", re.I)
+_ROOMS_RE = re.compile(r"(\d)\s*(?:xonali|комнат\w*|rooms?|komnata|комн\.)", re.I)
+
+
+@dataclass
+class Characteristics:
+    year: int | None = None
+    mileage_km: int | None = None
+    transmission: str = ""          # automatic | manual | ""
+    fuel: str = ""                  # petrol | diesel | gas | electric | ""
+    paint_parts: int | None = None  # 0 = no paint, >=1 painted parts
+    documents: bool | None = None
+    storage_gb: int | None = None
+    battery_pct: int | None = None
+    opened: bool | None = None      # phone opened/repaired
+    rooms: int | None = None
+
+    def get(self, name: str):
+        return getattr(self, name, None)
+
+    def merge(self, other: "Characteristics") -> "Characteristics":
+        """Fill still-empty fields from a seller answer."""
+        for name in ("year", "mileage_km", "transmission", "fuel",
+                     "paint_parts", "documents", "storage_gb",
+                     "battery_pct", "opened", "rooms"):
+            current = getattr(self, name)
+            incoming = getattr(other, name)
+            if (current is None or current == "") and incoming not in (None, ""):
+                setattr(self, name, incoming)
+        return self
+
+    def line(self, lang: str = "uz") -> str:
+        """Deck card characteristics line: 'автомат · 45 тыс. км · без краски'."""
+        parts: list[str] = []
+        if self.transmission:
+            parts.append({"uz": {"automatic": "avtomat", "manual": "mexanika"},
+                          "ru": {"automatic": "автомат", "manual": "механика"},
+                          "en": {"automatic": "automatic", "manual": "manual"}}[lang][self.transmission])
+        if self.mileage_km is not None:
+            parts.append(f"{self.mileage_km // 1000} ming km" if lang == "uz"
+                         else f"{self.mileage_km // 1000} тыс. км" if lang == "ru"
+                         else f"{self.mileage_km:,} km")
+        if self.paint_parts is not None:
+            if self.paint_parts == 0:
+                parts.append({"uz": "kraska yo'q", "ru": "без краски", "en": "no paint"}[lang])
+            else:
+                parts.append({"uz": f"{self.paint_parts} detal krashen",
+                              "ru": f"{self.paint_parts} деталь крашена" if self.paint_parts == 1 else f"{self.paint_parts} детали крашены",
+                              "en": f"{self.paint_parts} part(s) painted"}[lang])
+        if self.fuel:
+            parts.append({"uz": {"petrol": "benzin", "diesel": "dizel", "gas": "gaz", "electric": "elektro"},
+                          "ru": {"petrol": "бензин", "diesel": "дизель", "gas": "газ", "electric": "электро"},
+                          "en": {"petrol": "petrol", "diesel": "diesel", "gas": "gas", "electric": "electric"}}[lang][self.fuel])
+        if self.storage_gb:
+            parts.append(f"{self.storage_gb} GB")
+        if self.battery_pct is not None:
+            parts.append(f"batareya {self.battery_pct}%" if lang == "uz"
+                         else f"батарея {self.battery_pct}%" if lang == "ru"
+                         else f"battery {self.battery_pct}%")
+        if self.opened is False:
+            parts.append({"uz": "ochilmagan", "ru": "не вскрывался", "en": "never opened"}[lang])
+        elif self.opened is True:
+            parts.append({"uz": "ochilgan", "ru": "вскрывался", "en": "opened/repaired"}[lang])
+        if self.rooms:
+            parts.append(f"{self.rooms} xonali" if lang == "uz" else f"{self.rooms}-комнатная" if lang == "ru" else f"{self.rooms} rooms")
+        return " · ".join(parts)
+
+
+def extract_mileage_km(text: str) -> int | None:
+    for rx in _MILEAGE_RES:
+        m = rx.search(text or "")
+        if not m:
+            continue
+        raw = m.group(1).replace(" ", "").replace(",", ".")
+        try:
+            value = float(raw)
+        except ValueError:
+            continue
+        thousands = len(m.groups()) > 1 and bool(m.group(2))
+        if thousands or value < 1000:
+            value *= 1000
+        km = int(value)
+        if 0 < km < 2_000_000:
+            return km
+    return None
+
+
+def extract_paint_parts(text: str) -> int | None:
+    low = (text or "").lower()
+    m = _PAINT_PARTS_RE.search(low)
+    if m:
+        return int(m.group(1) or m.group(2))
+    if _NO_PAINT_RE.search(low):
+        return 0
+    if _PAINT_ANY_RE.search(low):
+        return 1  # painted, count unstated: treat as at least one part
+    return None
+
+
+def extract_opened(text: str) -> bool | None:
+    low = (text or "").lower()
+    if _OPENED_NO_RE.search(low):
+        return False
+    if _OPENED_YES_RE.search(low):
+        return True
+    return None
+
+
+def extract_characteristics(text: str) -> Characteristics:
+    low = (text or "").lower()
+    chars = Characteristics()
+    year_m = _YEAR_RE.search(low)
+    if year_m:
+        chars.year = int(year_m.group(1))
+    chars.mileage_km = extract_mileage_km(low)
+    if _AUTO_RE.search(low):
+        chars.transmission = "automatic"
+    elif _MANUAL_RE.search(low):
+        chars.transmission = "manual"
+    for fuel, rx in _FUEL_RES:
+        if rx.search(low):
+            chars.fuel = fuel
+            break
+    chars.paint_parts = extract_paint_parts(low)
+    if _DOCS_RE.search(low):
+        chars.documents = True
+    chars.storage_gb = extract_storage_gb(low)
+    chars.battery_pct = extract_battery_pct(low)
+    chars.opened = extract_opened(low)
+    rooms_m = _ROOMS_RE.search(low)
+    if rooms_m:
+        chars.rooms = int(rooms_m.group(1))
+    return chars
+
+
+def characteristics_of(listing: Listing) -> Characteristics:
+    """Parse + cache characteristics on the listing object."""
+    cached = getattr(listing, "chars", None)
+    if cached is None:
+        cached = extract_characteristics(listing.text)
+        listing.chars = cached  # type: ignore[attr-defined]
+    return cached
+
+
+@dataclass
+class FilterVerdict:
+    status: str                              # matches | missing | fails
+    missing_fields: list = field(default_factory=list)
+    failed_fields: list = field(default_factory=list)
+    detail: dict = field(default_factory=dict)  # field -> ok|missing|fail
+
+
+def classify(chars: Characteristics, request: BuyerRequest) -> FilterVerdict:
+    """Deck slide 4 filter: text match / missing data / fails."""
+    detail: dict[str, str] = {}
+
+    def check(name: str, verdict: str):
+        detail[name] = verdict
+
+    if request.category == "car":
+        if chars.year is None:
+            check("year", "missing")
+        elif (request.year_min and chars.year < request.year_min) or \
+                (request.year_max and chars.year > request.year_max):
+            check("year", "fail")
+        else:
+            check("year", "ok")
+
+        if chars.mileage_km is None:
+            check("mileage_km", "missing")
+        elif request.max_mileage_km and chars.mileage_km > request.max_mileage_km:
+            check("mileage_km", "fail")
+        else:
+            check("mileage_km", "ok")
+
+        if not chars.transmission:
+            check("transmission", "missing" if request.transmission else "ok")
+        elif request.transmission and chars.transmission != request.transmission:
+            check("transmission", "fail")
+        else:
+            check("transmission", "ok")
+
+        if request.fuel:
+            if not chars.fuel:
+                check("fuel", "missing")
+            elif chars.fuel != request.fuel:
+                check("fuel", "fail")
+            else:
+                check("fuel", "ok")
+
+        if chars.paint_parts is None:
+            check("paint", "missing" if request.paint == "no_paint" else "ok")
+        elif request.paint == "no_paint" and chars.paint_parts > 0:
+            check("paint", "fail")
+        else:
+            check("paint", "ok")
+
+    elif request.category == "phone":
+        if chars.storage_gb is None:
+            check("storage_gb", "missing" if request.storage_gb else "ok")
+        elif request.storage_gb and chars.storage_gb != request.storage_gb:
+            check("storage_gb", "fail")
+        else:
+            check("storage_gb", "ok")
+
+        if chars.battery_pct is None:
+            check("battery_pct", "missing" if request.battery_min_pct else "ok")
+        elif request.battery_min_pct and chars.battery_pct < request.battery_min_pct:
+            check("battery_pct", "fail")
+        else:
+            check("battery_pct", "ok")
+
+        if chars.opened is None:
+            check("opened", "missing" if request.repair == "never_opened" else "ok")
+        elif request.repair == "never_opened" and chars.opened:
+            check("opened", "fail")
+        else:
+            check("opened", "ok")
+
+    else:  # rent
+        if chars.rooms is None:
+            check("rooms", "missing" if request.rooms else "ok")
+        elif request.rooms and chars.rooms != request.rooms:
+            check("rooms", "fail")
+        else:
+            check("rooms", "ok")
+
+    failed = [k for k, v in detail.items() if v == "fail"]
+    missing = [k for k, v in detail.items() if v == "missing"]
+    status = "fails" if failed else ("missing" if missing else "matches")
+    return FilterVerdict(status=status, missing_fields=missing,
+                         failed_fields=failed, detail=detail)
+
+
+# -- clarification questions (deck: "Probegi qancha, kraska bormi?") --
+
+_QUESTIONS = {
+    "uz": {
+        "year": "yili qaysi?", "mileage_km": "probegi qancha?",
+        "transmission": "karobkasi avtomatmi yoki mexanikami?",
+        "fuel": "qaysi yoqilg'ida yuradi?", "paint": "kraska bormi?",
+        "documents": "hujjatlari tayyormi?",
+        "storage_gb": "xotirasi qancha (GB)?", "battery_pct": "batareyasi necha foiz?",
+        "opened": "telefon ochilganmi, remont bo'lganmi?",
+        "rooms": "necha xonali?",
+    },
+    "ru": {
+        "year": "какой год выпуска?", "mileage_km": "какой пробег?",
+        "transmission": "коробка автомат или механика?",
+        "fuel": "на каком топливе?", "paint": "краска есть?",
+        "documents": "документы готовы?",
+        "storage_gb": "сколько памяти (GB)?", "battery_pct": "какой процент батареи?",
+        "opened": "телефон вскрывался, ремонт был?",
+        "rooms": "сколько комнат?",
+    },
+    "en": {
+        "year": "what year is it?", "mileage_km": "what is the mileage?",
+        "transmission": "automatic or manual gearbox?",
+        "fuel": "which fuel does it use?", "paint": "any paint work?",
+        "documents": "are the documents ready?",
+        "storage_gb": "how much storage (GB)?", "battery_pct": "what is the battery percentage?",
+        "opened": "has the phone been opened or repaired?",
+        "rooms": "how many rooms?",
+    },
+}
+
+_GREETING = {
+    "uz": "Assalomu alaykum! E'loningizni ko'rdim.",
+    "ru": "Здравствуйте! Видел ваше объявление.",
+    "en": "Hello! I saw your listing.",
+}
+
+_POLITE_EXIT = {
+    "uz": "Tushundim, rahmat. Bu menga to'g'ri kelmadi, omad tilayman!",
+    "ru": "Понял, спасибо. Мне это не подходит, удачи с продажей!",
+    "en": "Understood, thanks. This one does not fit my needs. Good luck with the sale!",
+}
+
+
+def clarification_question(missing_fields: list[str], lang: str = "uz",
+                           greeting: bool = True) -> str:
+    """One seller message asking every missing characteristic."""
+    lang = lang if lang in _QUESTIONS else "uz"
+    questions = [_QUESTIONS[lang][f] for f in missing_fields if f in _QUESTIONS[lang]]
+    if not questions:
+        questions = [_QUESTIONS[lang]["documents"]]
+    joined = " ".join(q[:1].upper() + q[1:] for q in questions)
+    return f"{_GREETING[lang]} {joined}" if greeting else joined
+
+
+def polite_exit(lang: str = "uz") -> str:
+    return _POLITE_EXIT[lang if lang in _POLITE_EXIT else "uz"]
+
+
+def apply_seller_answer(chars: Characteristics, request: BuyerRequest,
+                        answer_text: str) -> FilterVerdict:
+    """Merge a seller's clarification answer, re-run the filter."""
+    chars.merge(extract_characteristics(answer_text))
+    return classify(chars, request)
