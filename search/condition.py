@@ -16,9 +16,16 @@ from .normalize import Listing
 _DAMAGE_RULES = [
     ("display", "Display replaced", [
         r"ekran(i)?\s*(almashtirilgan|almashgan|o['ʼ’]?zgargan)",
+        r"ekran\w*[^.\n]{0,15}alish\w*",  # colloquial: "ekran alishka/alishgan"
         r"дисплей\s*(менял|заменен|заменён|поменян)",
         r"экран\s*(менял|заменен|заменён|поменян)",
         r"display\s*(replaced|changed)", r"screen\s*(replaced|changed)",
+    ]),
+    ("imei", "No IMEI registration (SIM may not work in UZ)", [
+        r"bez\s*ime\w*", r"без\s*imei", r"imei\s*(нет|not registered)",
+        r"imei\s*(yo['ʼ’]?q|yoq)", r"no\s*imei",
+        r"imei\w*\s*ro['ʼ’]?yxat\w*\s*(o['ʼ’]?tmagan|yo['ʼ’]?q)",
+        r"imei\w*\s*(ro['ʼ’]?yxatdan\s*)?o['ʼ’]?tmagan",
     ]),
     ("display", "Display damage", [
         r"ekran(i)?\s*(singan|yoriq|chizilgan|shikastlangan)",
@@ -43,6 +50,11 @@ _DAMAGE_RULES = [
         r"(case|body)\s*(scratched|damaged|dented)", r"scratches\s*on\s*(the\s*)?(case|body)",
         r"chizilgan\s*joy", r"mayda\s*chiziq",
     ]),
+    ("sim", "SIM card not reading", [
+        r"sim\s*(karta)?\s*(o['ʼ’]?qimaydi|oqimaydi|ishlamaydi)",
+        r"sim\s*(не работает|не читает)", r"sim\s*(not working|not reading)",
+        r"сим\w*\s*(не работает|не читает)",
+    ]),
     ("faceid", "Face ID not working", [
         r"face\s*id\s*(ishlamaydi|yo['ʼ’]?q|muammo)",
         r"face\s*id\s*(не работает|нет|проблем)",
@@ -66,6 +78,7 @@ _POSITIVE_RULES = [
     ("Battery replaced", [
         r"batareya\w*\s*(almashtirilgan|yangi)", r"батаре\w*\s*(менял|замен|новая)",
         r"battery\s*(replaced|new)",
+        r"(batre|batareya)\w*[^.\n]{0,20}alish\w*",  # "Batre ekran alishka"
     ]),
 ]
 

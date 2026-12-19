@@ -13,7 +13,26 @@ from datetime import datetime, timezone
 
 from .normalize import Listing
 
-_DAMAGE_PENALTY = {"display": 45, "camera": 40, "faceid": 25, "case": 8, "bypass": 60}
+_DAMAGE_PENALTY = {"display": 45, "camera": 40, "faceid": 25, "case": 8, "bypass": 60, "imei": 35, "sim": 40}
+
+# Phone queries: unlock services and accessories are not phones.
+_SERVICE_MARKERS = (
+    "разблокировка", "razblokirovka", "unlock", "отвязка icloud",
+    "чехол", "chexol", "pitaka", "защитное стекло", "himoya oynasi",
+    "зарядное устройство", "кабель", "kabel", "ремонт", "remont xizmati",
+    "услуга", "xizmat",
+)
+_CASE_MARKERS = ("чехол", "chexol", "pitaka", "case |", "case for", "чехлы")
+
+
+def is_service_listing(listing: Listing) -> bool:
+    title = (listing.title or "").lower()
+    return any(m in title for m in _SERVICE_MARKERS)
+
+
+def is_accessory_listing(listing: Listing) -> bool:
+    title = (listing.title or "").lower()
+    return any(m in title for m in _CASE_MARKERS)
 _TASHKENT_WORDS = ("ташкент", "tashkent", "toshkent")
 
 # Car queries: parts/accessories must not outrank actual cars.
@@ -85,6 +104,7 @@ class RankedListing:
     score: float
     within_budget: bool
     reason: str
+    below_market: bool = False
 
 
 def _freshness_bonus(posted_at: str) -> float:
@@ -113,6 +133,9 @@ def score_listing(
     price = listing.price_usd
     within = bool(budget_usd and price is not None and price <= budget_usd)
     score = 100.0
+
+    if not is_car_query(query) and (is_service_listing(listing) or is_accessory_listing(listing)):
+        score -= 90  # an unlock service or a case is not the phone asked for
 
     if is_car_query(query):
         if is_parts_listing(listing) or (price is not None and price < 300):
@@ -162,20 +185,34 @@ def score_listing(
 
 
 def _reason(listing: Listing, within: bool, budget_usd: float | None, is_top: bool,
-            query: str = "") -> str:
+            query: str = "", below_market: bool = False) -> str:
     price = listing.price_usd
     damage = listing.damage_flags
+    if not is_car_query(query) and is_service_listing(listing):
+        return "Service, not a phone"
+    if not is_car_query(query) and is_accessory_listing(listing):
+        return "Accessory, not a phone"
     if is_car_query(query) and (is_parts_listing(listing) or (price is not None and price < 300)):
         return "Parts/accessory, not a car"
     if is_car_query(query) and is_moto_listing(listing):
         return "Motorcycle, not a car"
-    if price is not None and budget_usd and price > budget_usd:
-        return "Above budget, haggle target"
+    # Concrete defects outrank budget labels: a broken phone above
+    # budget is not a haggle target, it is a phone to avoid.
     if "bypass" in damage:
         return "iCloud bypass, locked-device risk"
+    if "sim" in damage:
+        return "SIM card not reading, check before buying"
+    if "imei" in damage:
+        return "No IMEI registration, check the SIM works"
+    if price is not None and budget_usd and price > budget_usd:
+        return "Above budget, haggle target"
     if price is not None and budget_usd and budget_usd >= 100 and price < 0.3 * budget_usd:
         return "Price looks too low, verify with seller"
+    if below_market:
+        return "Far below market, verify the full price"
     if "display" in damage:
+        if "Display replaced" in listing.condition_notes:
+            return "Screen replaced, price reflects it"
         return "Display damage, price reflects it"
     if "camera" in damage:
         return "Camera issue, check before buying"
@@ -198,20 +235,44 @@ def rank_listings(
     query: str = "",
 ) -> list[RankedListing]:
     car_query = is_car_query(query)
+    # Market sanity: a price under half the pool median is usually an
+    # installment/down-payment post, not the full price.
+    pool = sorted(
+        l.price_usd for l in listings
+        if l.price_usd and l.price_usd > 0
+        and not (is_service_listing(l) or is_accessory_listing(l))
+        and not (car_query and is_parts_listing(l))
+    )
+    median = pool[len(pool) // 2] if len(pool) >= 5 else None
+
+    def below_market(listing: Listing) -> bool:
+        return bool(
+            median and median >= 200 and listing.price_usd
+            and listing.price_usd < 0.5 * median
+            and not (is_service_listing(listing) or is_accessory_listing(listing))
+        )
+
     scored = []
     for listing in listings:
         score, within = score_listing(listing, budget_usd, buyer_location, query=query)
+        bm = below_market(listing)
+        if bm:
+            score -= 30
         parts = car_query and (is_parts_listing(listing) or is_moto_listing(listing)
                                or (listing.price_usd is not None and listing.price_usd < 300))
-        scored.append((score, within, listing, parts))
-    # Cars before parts (car queries), then within budget, score, cheaper.
+        sink = parts or (not car_query and (is_service_listing(listing)
+                                           or is_accessory_listing(listing)))
+        scored.append((score, within, listing, sink, bm))
+    # Real items before parts/services, then within budget, score, cheaper.
     scored.sort(key=lambda x: (x[3], not x[1], -x[0], x[2].price_usd or 9e9))
     ranked = []
-    for i, (score, within, listing, parts) in enumerate(scored[:top_n]):
+    for i, (score, within, listing, sink, bm) in enumerate(scored[:top_n]):
         ranked.append(RankedListing(
             listing=listing,
             score=round(score, 1),
             within_budget=within,
-            reason=_reason(listing, within, budget_usd, is_top=(i == 0), query=query),
+            reason=_reason(listing, within, budget_usd, is_top=(i == 0),
+                           query=query, below_market=bm),
+            below_market=bm,
         ))
     return ranked

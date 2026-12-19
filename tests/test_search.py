@@ -148,7 +148,7 @@ def test_ranking_within_budget_and_condition():
     assert ranked[0].reason
     # Reasons explain damage and low battery.
     by_url = {r.listing.url: r for r in ranked}
-    assert "Display damage" in by_url["https://olx/2"].reason
+    assert "Screen replaced" in by_url["https://olx/2"].reason
     assert "Low battery" in by_url["https://olx/3"].reason
 
 
@@ -285,6 +285,59 @@ def test_web_payload_and_html():
     page = render_results_html(payload)
     assert "Iphone 15 Pro Max" in page
     assert "Battery 91%" in page
+
+
+def test_colloquial_replaced_screen_and_no_imei():
+    # Real OLX wording (Dec 20): "Bez ime Batre ekran alishka" =
+    # no IMEI, battery and screen replaced. Must not read as clean.
+    from search.condition import extract_condition
+    from search.normalize import Listing
+    from search.rank import rank_listings
+
+    cheap = Listing(
+        title="Iphone 15 pro max", price_usd=299.0, url="https://example.test/cheap",
+        description="Icloud toza 256 tali Feys ishlidi Kamerala zor Bez ime Batre ekran alishka",
+        source="OLX", location="Ташкент",
+    )
+    clean = Listing(
+        title="Iphone 15 pro max", price_usd=492.19, url="https://example.test/clean",
+        description="Holati ideal, 256 gb", source="OLX", location="Учкудук",
+    )
+    for l in (cheap, clean):
+        extract_condition(l)
+    assert "imei" in cheap.damage_flags, cheap.damage_flags
+    assert "display" in cheap.damage_flags, cheap.damage_flags
+    assert "Battery replaced" in cheap.condition_notes
+    assert "No damage mentioned" not in cheap.condition_notes
+    ranked = rank_listings([cheap, clean], 500, query="iPhone 15 Pro Max")
+    assert ranked[0].listing is clean, [r.reason for r in ranked]
+    assert "IMEI" in ranked[1].reason
+
+
+def test_service_and_sim_defect_do_not_lead():
+    # Real OLX wording (Dec 20): an iCloud unlock service priced like a
+    # phone, and a 17 Pro Max whose SIM does not read.
+    from search.condition import extract_condition
+    from search.normalize import Listing
+    from search.rank import rank_listings
+
+    service = Listing(
+        "olx", "Разблокировка iCloud Unlock | iPhone & iPad | до iPhone 17 Pro Max",
+        "https://example.test/svc", price_usd=202.0)
+    sim_bad = Listing(
+        "olx", "Iphone 17 pro max 256 sim karta oqimaydi",
+        "https://example.test/sim", price_usd=700.0)
+    real = Listing(
+        "olx", "iPhone 17 Pro Max 256Gb 100% Yomkost",
+        "https://example.test/real", price_usd=1280.0)
+    for l in (service, sim_bad, real):
+        extract_condition(l.fill_prices())
+    assert "sim" in sim_bad.damage_flags
+    ranked = rank_listings([service, sim_bad, real], 500, query="iPhone 17 Pro Max")
+    reasons = {r.listing.url: r.reason for r in ranked}
+    assert reasons["https://example.test/svc"] == "Service, not a phone"
+    assert "SIM" in reasons["https://example.test/sim"]
+    assert ranked[0].listing.url != "https://example.test/svc"
 
 
 if __name__ == "__main__":
