@@ -28,6 +28,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, quote_plus, urlparse
 
+import agent_run
 import pages
 import stats
 import ui
@@ -211,6 +212,7 @@ def request_payload(params: dict, sources=None) -> dict:
 _STATUS_LABEL = {
     "best": "Best option", "backup": "Backup option",
     "no_deal": "Seller did not concede", "unconfirmed": "Waiting for seller confirmation",
+    "flagged": "Condition flagged: check carefully before paying",
 }
 
 
@@ -465,8 +467,7 @@ def _budget_gap_panel(payload: dict, lang: str) -> str:
     return ui.budget_gap_html(s, payload["query"], float(budget), float(floor), alternatives, None)
 
 
-def render_results_html(payload: dict, lang: str = "en") -> str:
-    s = get_strings(lang)
+def _result_cards_html(payload: dict) -> str:
     cards = []
     budget = payload["budget_usd"]
     share_text = quote_plus(f"Savdo AI found this for me: {payload['query']} within ${int(budget) if budget else ''}")
@@ -530,12 +531,10 @@ def render_results_html(payload: dict, lang: str = "en") -> str:
     if not cards:
         cards = ["<div class='empty'><p><strong>No listings found.</strong> Try a shorter name "
                  "(for example: iPhone 15 Pro), a higher budget, or one of the examples above.</p></div>"]
-    sources = " · ".join(f"{k}: {v}" for k, v in payload["sources"].items())
-    if payload.get("cached"):
-        mins = max(1, round(payload.get("cached_age_s", 0) / 60))
-        freshness = f"Cached results, refreshed {mins} min ago (cache keeps repeat searches stay instant; re-search after 10 min for fresh listings)."
-    else:
-        freshness = "Live results, fetched just now."
+    return "".join(cards)
+
+
+def _results_grid_html(payload: dict, lang: str = "en") -> str:
     toolbar = (
         "<div class='toolbar'><div class='fchips' role='group' aria-label='Filter results'>"
         "<button type='button' class='fchip on' data-filter='all'>All</button>"
@@ -551,14 +550,9 @@ def render_results_html(payload: dict, lang: str = "en") -> str:
         "<option value='value'>Best value</option><option value='cheap'>Cheapest first</option>"
         "<option value='mileage'>Lowest mileage</option></select></label></div>"
     )
-    body = (
-        _header(lang)
-        + _search_form(payload["query"], str(int(budget)) if budget else "", payload.get("location", ""), lang, compact=True)
-        + f"<p class='meta'>{len(payload['results'])} option(s) · Budget {html.escape(fmt_usd(budget))} · Sources checked: {html.escape(sources)} · {html.escape(freshness)}</p>"
-        + _budget_gap_panel(payload, lang)
-        + toolbar
-        + "<div class='skel' id='skeleton' aria-hidden='true'><div class='s'></div><div class='s'></div></div>"
-        + "<div class='results' id='results-grid'>" + "".join(cards) + "</div>"
+    return (
+        toolbar
+        + "<div class='results' id='results-grid'>" + _result_cards_html(payload) + "</div>"
         + "<div class='comparebar' id='comparebar'><span id='compare-count'>0 selected</span>"
           "<button type='button' id='compare-open'>Compare</button></div>"
         + "<div class='modal' id='compare-modal' role='dialog' aria-label='Compare listings'><div class='sheet'>"
@@ -566,41 +560,218 @@ def render_results_html(payload: dict, lang: str = "en") -> str:
           "<button type='button' class='ghostbtn' id='compare-close'>Close</button></div>"
           "<div id='compare-body' style='margin-top:14px'></div></div></div>"
     )
+
+
+def render_results_html(payload: dict, lang: str = "en") -> str:
+    sources = " · ".join(f"{k}: {v}" for k, v in payload["sources"].items())
+    if payload.get("cached"):
+        mins = max(1, round(payload.get("cached_age_s", 0) / 60))
+        freshness = f"Cached results, refreshed {mins} min ago (cache keeps repeat searches stay instant; re-search after 10 min for fresh listings)."
+    else:
+        freshness = "Live results, fetched just now."
+    budget = payload["budget_usd"]
+    body = (
+        _header(lang)
+        + _search_form(payload["query"], str(int(budget)) if budget else "", payload.get("location", ""), lang, compact=True)
+        + f"<p class='meta'>{len(payload['results'])} option(s) · Budget {html.escape(fmt_usd(budget))} · Sources checked: {html.escape(sources)} · {html.escape(freshness)}</p>"
+        + _budget_gap_panel(payload, lang)
+        + "<div class='skel' id='skeleton' aria-hidden='true'><div class='s'></div><div class='s'></div></div>"
+        + _results_grid_html(payload, lang)
+    )
     return _page(f"Savdo AI: {payload['query']}", body, lang=lang, active="search")
+
+
+def _agent_results_fragment(run: dict, lang: str = "en") -> str:
+    """HTML fragment injected under the Agent Console after a run."""
+    result = run.get("result") or {}
+    search = result.get("search") or {"results": [], "budget_usd": None, "sources": {}, "query": ""}
+    payload = {
+        "query": search.get("query", ""), "budget_usd": search.get("budget_usd"),
+        "location": "", "sources": search.get("sources", {}),
+        "results": search.get("results", []), "cached": False, "cached_age_s": 0,
+    }
+    funnel = result.get("funnel") or {}
+    cards_html = "".join(render_card_html(c) for c in (result.get("cards") or []))
+    return (
+        "<h2 class='big'>Agent results</h2>"
+        + ui.funnel_viz(funnel)
+        + _budget_gap_panel(payload, lang)
+        + ("<h3>Your cards</h3>" + cards_html if cards_html else "")
+        + "<h3>Marketplace options</h3>"
+        + _results_grid_html(payload, lang)
+    )
+
+
+def _replay_rows(transcript: list) -> str:
+    rows = []
+    for line in transcript or []:
+        if line.startswith("BOT:"):
+            rows.append(
+                "<div class='msgrow buyer'><div class='bubble buyer'>"
+                f"<span class='who'>Savdo (for you)</span>{html.escape(_clean_line(line[4:]))}</div>"
+                "<div class='avatar' aria-hidden='true'>S</div></div>"
+            )
+        elif line.startswith("SELLER:"):
+            rows.append(
+                "<div class='msgrow seller-row'><div class='avatar seller' aria-hidden='true'>?</div>"
+                f"<div class='bubble seller'><span class='who'>Seller</span>{html.escape(_clean_line(line[7:]))}</div></div>"
+            )
+        elif line.startswith("PING:"):
+            rows.append(f"<div class='bubble system'>{html.escape(_clean_line(line[5:]))}</div>")
+    return "".join(rows)
 
 
 def render_home_html(lang: str = "en", joined: bool | None = None) -> str:
     s = get_strings(lang)
     c = stats.counters()
+    proof = pages.load_proof_listings()
+    items = proof.get("items") or []
+    total_saved = sum(float(i.get("savings_usd") or 0) for i in items)
+    deals = sum(1 for i in items if i.get("agreed_price_usd"))
+
+    console = (
+        "<div class='console3' id='start'>"
+        f"<div class='c-head'><span class='c-dot'></span><span class='c-title'>{html.escape(s.get('agent_title', 'Agent console'))}</span>"
+        f"<span class='c-sub'>{html.escape(s.get('agent_live', 'live agent'))}</span></div>"
+        "<form class='agent-form' id='agent-form'>"
+        f"<input id='agent-q' name='q' value='iPhone 15 Pro Max' placeholder='{html.escape(s.get('agent_q', 'What should Savdo buy?'), quote=True)}' autocomplete='off' aria-label='What to buy'>"
+        f"<input id='agent-budget' name='budget' value='500' inputmode='numeric' placeholder='{html.escape(s.get('agent_budget', 'Budget $'), quote=True)}' aria-label='Budget in USD'>"
+        "<div class='agent-cats' role='group' aria-label='Category'>"
+        "<button type='button' data-agent-cat='phone' class='on'>Phones</button>"
+        "<button type='button' data-agent-cat='car'>Cars</button>"
+        "<button type='button' data-agent-cat='rent'>Rent</button></div>"
+        f"<button type='submit' class='agent-go' id='agent-go'>{html.escape(s.get('agent_go', 'Start the agent'))}</button>"
+        "</form>"
+        f"<div class='agent-examples'><span style='font-size:12.5px;color:#9d968a'>{html.escape(s.get('agent_try', 'Try a real case:'))}</span>"
+        "<button type='button' data-agent-example data-q='iPhone 15 Pro Max' data-budget='500' data-agent-cat='phone'>iPhone 15 Pro Max · $500</button>"
+        "<button type='button' data-agent-example data-q='Cobalt' data-budget='9400' data-agent-cat='car'>Cobalt · 120 mln</button>"
+        "<button type='button' data-agent-example data-q='iPhone 17 Pro Max' data-budget='500' data-agent-cat='phone'>iPhone 17 Pro Max · $500</button></div>"
+        "<div class='timeline' id='agent-timeline' aria-live='polite'></div>"
+        "</div>"
+    )
     hero = (
-        "<header class='hero'>"
+        "<header class='hero3'>"
+        "<div>"
         f"<span class='eyebrow'><span class='dot'></span>{html.escape(s.get('hero_eyebrow', 'Cars and phones · Uzbekistan'))}</span>"
-        f"<h1>{html.escape(s.get('hero_h1a', 'An agent that'))} <span class='accent'>{html.escape(s.get('hero_h1b', 'buys for you'))}</span></h1>"
+        f"<h1>{html.escape(s.get('hero_h1a', 'Tell Savdo what to buy.'))} <span class='accent'>{html.escape(s.get('hero_h1b', 'It finds, checks, and haggles.'))}</span></h1>"
         f"<p class='promise'>{html.escape(s['promise'])}</p>"
-        f"<p class='hero-sub'>{html.escape(s.get('hero_sub', 'Cars and phones in Uzbekistan: Savdo finds the listing first, checks it, haggles, and brings you the best option.'))}</p>"
         f"<div class='trust-strip'><span>{_CHECK}{html.escape(s.get('trust1', 'Never above your budget'))}</span>"
         f"<span>{_CHECK}{html.escape(s.get('trust2', 'Pay only if we save you money'))}</span>"
         f"<span>{_CHECK}{pages.load_proof().get('tests_total', 118)} {html.escape(s.get('trust3', 'tests passing'))}</span></div>"
-        + ui.hero_art()
+        "<div class='hero-proof'>"
+        f"<div><b data-countup='{c.get('searches', 0)}'>{c.get('searches', 0)}</b><span>{html.escape(s['searches_run'])}</span></div>"
+        f"<div><b data-countup='{c.get('haggles', 0)}'>{c.get('haggles', 0)}</b><span>{html.escape(s['haggles_run'])}</span></div>"
+        f"<div><b>{fmt_usd(total_saved)}</b><span>{html.escape(s.get('cases_total_saved', 'saved across these cases'))}</span></div>"
+        "</div></div>"
+        + console
         + "</header>"
+        + "<div class='agent-results' id='agent-results'></div>"
     )
-    console = (
-        "<div class='console' id='start'>"
+
+    try:
+        from search.deck_demo import _cobalt_seller_factory, cobalt_fixtures, cobalt_request
+        from search.funnel import run_request_funnel as _funnel
+        _res = _funnel(cobalt_request(paint="any"),
+                       sources={"telegram": lambda _q: cobalt_fixtures()},
+                       seller_factory=_cobalt_seller_factory, max_cards=3)
+        _best = next((f for f in _res.flows if f.agreed), None)
+        _lines = []
+        for who, text in (_best.transcript if _best else []):
+            tag = {"bot": "BOT", "seller": "SELLER", "system": "PING"}.get(who, "PING")
+            _lines.append(f"{tag}: {text}")
+        replay_rows = _replay_rows(_lines)
+    except Exception:
+        replay_rows = ""
+    watch = (
+        "<section class='block reveal' id='watch'>"
+        f"<div class='sec-head'><div class='sec-kicker'>{html.escape(s.get('watch_kicker', 'Watch it haggle'))}</div>"
+        f"<h2 class='big'>{html.escape(s.get('watch_title', '125 million. Savdo brought it to 112.'))}</h2>"
+        f"<p class='lede'>{html.escape(s.get('watch_sub', ''))}</p></div>"
+        "<div class='watch-grid'>"
+        "<div class='replay-panel'><div class='chathead'>"
+        "<div class='avatar seller' aria-hidden='true'>?</div>"
+        "<div><div class='t'>Cobalt 2021 seller</div><div class='s'>Savdo asks, checks, then haggles</div></div>"
+        "<span class='badge in' style='margin-left:auto'>125 → 112 mln</span></div>"
+        f"<div class='chat' id='replay-chat'>{replay_rows}</div>"
+        f"<div class='chatbtns'><button type='button' class='ghostbtn' id='replay-play'>{html.escape(s.get('watch_play', 'Replay the chat'))}</button></div></div>"
+        "<div>"
+        f"<h3 style='font-size:22px;letter-spacing:-.5px;margin:0 0 10px'>Savdo asks before it haggles</h3>"
+        "<p class='lede' style='font-size:16px'>Mileage and paint are missing in the post, so Savdo asks first. "
+        "Only a car that fits your request reaches the haggle. The budget limit is in the code, "
+        "so an offer above your max cannot be sent.</p>"
+        "<p><a class='buy' style='display:inline-flex;padding:12px 18px;border-radius:11px;text-decoration:none;font-weight:700' href='/demo'>Open the live demo</a></p>"
+        "</div></div></section>"
+    )
+
+    case_cards = []
+    for it in items[:6]:
+        agreed = it.get("agreed_price_usd")
+        if agreed:
+            ba = (f"<div class='ba'><span class='was'>{fmt_usd(it['seller_price_usd'])}</span>"
+                  f"<span class='now'>{fmt_usd(agreed)}</span><span class='save'>−{fmt_usd(it.get('savings_usd') or 0)}</span></div>")
+        else:
+            ba = (f"<div class='ba'><span class='now'>{fmt_usd(it['seller_price_usd'])}</span>"
+                  "<span class='walk'>walked away</span></div>")
+        case_cards.append(
+            "<article class='case-card'>"
+            f"<strong>{html.escape(it['title'])}</strong>"
+            + ba
+            + f"<p class='meta'>{html.escape(it.get('location') or '')} · {html.escape(it.get('source') or 'OLX')}</p>"
+            + f"<p><a href='{html.escape(it['url'], quote=True)}' target='_blank' rel='noopener'>{html.escape(s.get('proof_open', 'Open the real listing'))}</a></p>"
+            + "</article>"
+        )
+    cases = (
+        "<section class='block reveal' id='cases'>"
+        f"<div class='sec-head'><div class='sec-kicker'>{html.escape(s.get('cases_kicker', 'Real cases'))}</div>"
+        f"<h2 class='big'>{html.escape(s.get('cases_title', 'Real listings. Real prices. Real savings.'))}</h2>"
+        f"<p class='lede'>{html.escape(s.get('cases_sub', ''))}</p></div>"
+        "<div class='total-band'>"
+        f"<div><b>{fmt_usd(total_saved)}</b><br><span>{html.escape(s.get('cases_total_saved', 'saved across these cases'))}</span></div>"
+        f"<div><b>{deals}/{len(items)}</b><br><span>{html.escape(s.get('cases_deals', 'deals closed'))}</span></div>"
+        f"<div><a href='/proof' style='color:#ffb59d;font-weight:750'>{html.escape(s.get('cases_all', 'See all cases'))} →</a></div>"
+        "</div>"
+        + "<div class='cases-grid'>" + "".join(case_cards) + "</div>"
+        + "</section>"
+    )
+
+    gap_home = (
+        "<section class='block reveal' id='gap'>"
+        f"<div class='sec-head'><div class='sec-kicker'>{html.escape(s.get('gap_kicker', 'Budget too small?'))}</div>"
+        f"<h2 class='big'>{html.escape(s.get('gap_home_title', 'Want a phone your budget cannot reach yet?'))}</h2>"
+        f"<p class='lede'>{html.escape(s.get('gap_home_sub', ''))}</p></div>"
+        "<p><button type='button' class='agent-go' style='max-width:420px' data-agent-example "
+        "data-q='iPhone 17 Pro Max' data-budget='500' data-agent-cat='phone'>"
+        "iPhone 17 Pro Max for $500: show my options</button></p>"
+        "</section>"
+    )
+
+    precise = (
+        "<section class='block reveal' id='precise'>"
+        "<div class='sec-head'><div class='sec-kicker'>Precise request</div>"
+        "<h2 class='big'>Know exactly what you want?</h2>"
+        "<p class='lede'>Set year, mileage, paint, battery and more. Characteristics work as a filter: "
+        "Savdo haggles only on listings that fit.</p></div>"
+        "<div class='console'>"
         + _request_form(lang)
         + "<div style='border-top:1px solid var(--border-soft);margin:18px 0 4px;padding-top:6px'>"
         + f"<p class='meta' style='margin:8px 2px 0'><strong style='color:var(--text)'>{html.escape(s.get('quick_title', 'Quick search'))}</strong></p>"
         + _search_form(lang=lang)
         + "</div></div>"
-        + "<div class='skel' id='skeleton' aria-hidden='true' style='max-width:920px;margin-left:auto;margin-right:auto'><div class='s'></div><div class='s'></div></div>"
+        + "<div class='skel' id='skeleton' aria-hidden='true'><div class='s'></div><div class='s'></div></div>"
+        + "</section>"
     )
-    stats_html = (
-        "<div class='stats'>"
-        f"<div class='stat'><b data-countup='{c.get('searches', 0)}'>{c.get('searches', 0)}</b><span>{html.escape(s['searches_run'])}</span></div>"
-        f"<div class='stat'><b data-countup='{c.get('haggles', 0)}'>{c.get('haggles', 0)}</b><span>{html.escape(s['haggles_run'])}</span></div>"
-        f"<div class='stat'><b data-countup='{c.get('waitlist', 0)}'>{c.get('waitlist', 0)}</b><span>{html.escape(s['waitlist_count'])}</span></div>"
-        "</div>"
-        f"<p class='meta' style='text-align:center'>{html.escape(s['flags_note'])}</p>"
+
+    faq_items = "".join(
+        f"<details><summary>{html.escape(s.get(f'faq{i}_q', ''))}</summary><p>{html.escape(s.get(f'faq{i}_a', ''))}</p></details>"
+        for i in range(1, 6)
     )
+    faq = (
+        "<section class='block reveal' id='faq'>"
+        f"<div class='sec-head'><div class='sec-kicker'>{html.escape(s.get('faq_kicker', 'Honest answers'))}</div>"
+        f"<h2 class='big'>{html.escape(s.get('faq_title', 'Questions people ask'))}</h2></div>"
+        f"<div class='faq'>{faq_items}</div></section>"
+    )
+
     qr = pages.qr_svg(pages.bot_url())
     qr_html = f"<div class='qr'>{qr}</div>" if qr else ""
     tg_html = (
@@ -617,7 +788,8 @@ def render_home_html(lang: str = "en", joined: bool | None = None) -> str:
     waitlist_html = (
         "<div class='card' style='margin:0' id='waitlist'>"
         f"<h2>{html.escape(s['join_title'])}</h2>"
-        f"<p class='meta'>{html.escape(s['join_text'])}</p>{joined_html}"
+        f"<p class='meta'>{html.escape(s['join_text'])} "
+        f"<strong>{c.get('waitlist', 0)}</strong> {html.escape(s['waitlist_count'])}.</p>{joined_html}"
         "<form class='search' action='/waitlist' method='post'>"
         f"<label>{html.escape(s['name_opt'])}<input name='name'></label>"
         f"<label>{html.escape(s['contact'])}<input name='contact' required placeholder='@username'></label>"
@@ -625,14 +797,17 @@ def render_home_html(lang: str = "en", joined: bool | None = None) -> str:
     )
     body = (
         hero
-        + console
-        + stats_html
-        + ui.how_it_works(s)
+        + watch
+        + cases
+        + gap_home
+        + "<section class='block reveal' id='how'>" + ui.how_it_works(s) + "</section>"
+        + precise
         + ui.coins_section(s, int(c.get("coins_issued", 0)))
+        + faq
         + "<section class='block' id='recent-box'></section>"
-        + f"<section class='block'><div class='split'>{tg_html}{waitlist_html}</div></section>"
+        + f"<section class='block reveal'><div class='split'>{tg_html}{waitlist_html}</div></section>"
     )
-    return _page("Savdo AI: an agent that buys for you", body, lang=lang, active="search")
+    return _page("Savdo AI: tell Savdo what to buy", body, lang=lang, active="search")
 
 
 def haggle_demo_payload(title: str, price_raw: str, budget_raw: str, lang: str = "uz") -> dict:
@@ -790,6 +965,20 @@ class Handler(BaseHTTPRequestHandler):
         lang = (params.get("lang") or ["en"])[0]
         if lang not in ("en", "uz", "ru"):
             lang = "en"
+        if parsed.path == "/demo-video.mp4":
+            import os as _os
+            vpath = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "static", "demo-video.mp4")
+            if not _os.path.exists(vpath):
+                self._send_json({"error": "demo video not uploaded yet"}, 404)
+                return
+            data = open(vpath, "rb").read()
+            self.send_response(200)
+            self.send_header("Content-Type", "video/mp4")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "public, max-age=3600")
+            self.end_headers()
+            self.wfile.write(data)
+            return
         if parsed.path == "/health":
             self._send_json({"ok": True, "service": "savdo-ai", "mcp": "/mcp"})
             return
@@ -799,6 +988,20 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Location", "/")
             self.send_header("Content-Length", "0")
             self.end_headers()
+            return
+        if parsed.path.startswith("/api/agent/run/"):
+            run = agent_run.get_run(parsed.path.rsplit("/", 1)[-1])
+            if run is None:
+                self._send_json({"error": "run not found"}, 404)
+                return
+            self._send_json(agent_run.public_run(run))
+            return
+        if parsed.path == "/agent/results":
+            run = agent_run.get_run((params.get("run") or [""])[0])
+            if run is None or run.get("status") != "done":
+                self._send("<p class='meta'>Agent run not ready yet.</p>", "text/html; charset=utf-8")
+                return
+            self._send(_agent_results_fragment(run, lang), "text/html; charset=utf-8")
             return
         if parsed.path == "/proof":
             self._send(pages.render_proof(_page, _header, lang), "text/html; charset=utf-8")
@@ -883,6 +1086,20 @@ class Handler(BaseHTTPRequestHandler):
 
     def _do_POST(self):
         parsed = urlparse(self.path)
+        if parsed.path == "/api/agent/run":
+            length = int(self.headers.get("Content-Length") or 0)
+            raw = self.rfile.read(length) if length else b""
+            try:
+                body_params = json.loads(raw.decode("utf-8") or "{}")
+            except (ValueError, UnicodeDecodeError):
+                body_params = {k: v[0] for k, v in parse_qs(raw.decode("utf-8", "ignore")).items()}
+            if not (body_params.get("q") or body_params.get("query")):
+                self._send_json({"error": "missing q"}, 400)
+                return
+            stats.bump("searches")
+            run = agent_run.start_run(body_params)
+            self._send_json({"id": run["id"], "status": run["status"]})
+            return
         if parsed.path == "/card/pay":
             form = self._read_form()
             card = demo_pay(form.get("card_id", ""))

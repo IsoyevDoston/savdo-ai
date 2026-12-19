@@ -31,21 +31,26 @@ def test_design_tokens_light_red():
     for needle in ("--surface:#ffffff", "--bg:#f7f7f5", "--text:#1b1b19", "--red:#e03124",
                    "position:sticky", "backdrop-filter", "prefers-reduced-motion",
                    "@media (max-width:720px)", "@media (max-width:980px)",
-                   ".bottombar", ".trust-strip", "min-height:44px", ":focus-visible"):
+                   ".bottombar", ".trust-strip", "min-height:44px", ":focus-visible",
+                   ".console3", ".tstep", ".hero3", ".video-slot", ".reveal",
+                   "clamp(40px,6.4vw,72px)"):
         assert "#232323" not in css and "#161616" not in css
         assert needle in css, needle
 
 
 def test_home_hero_nav_console():
     home = web.render_home_html("en")
-    for needle in ("We find it. We haggle.", "You save.", "Start free",
+    for needle in ("Tell Savdo what to buy.", "It finds, checks, and haggles.", "Start free",
+                   "agent-form", "agent-timeline", "console3", "hero3",
+                   "replay-chat", "replay-play", "cases-grid", "total-band",
+                   "faq", "data-agent-example", "Watch it haggle",
                    "Never above your budget", "Pay only if we save you money", "tests passing",
                    "class='top'", "How it works", "id='start'",
                    "data-cat='car'", "data-cat='phone'", "data-cat='rent'",
                    "id='request-form'", "id='search-form'",
                    "data-countup",
                    "Step", "Monitoring",
-                   "id='recent-box'", "hero-art",
+                   "id='recent-box'",
                    "data-cur-btn='uzs'", "bottombar", "id='waitlist'", "filters-badge",
                    # Anthropic-style product site: pill nav, proof, coins, giant wordmark
                    "href='/proof'", "Early access", "Savdo Coins", "data-coins-balance",
@@ -61,9 +66,11 @@ def test_home_hero_nav_console():
 
 def test_home_languages():
     uz = web.render_home_html("uz")
-    assert "Topamiz. Savdolashamiz." in uz and "Bepul boshlash" in uz
+    assert "Nima sotib olishni ayting." in uz and "Bepul boshlash" in uz
+    assert "Agentni ishga tushirish" in uz
     ru = web.render_home_html("ru")
-    assert "Вы экономите." in ru and "Начать бесплатно" in ru
+    assert "Скажите, что купить." in ru and "Начать бесплатно" in ru
+    assert "Запустить агента" in ru
 
 
 def test_results_premium_cards():
@@ -105,7 +112,8 @@ def test_request_page_funnel_and_cards():
 def test_demo_progress_and_replay():
     payload = web.search_payload("iPhone 15 Pro Max", "500", search_fn=_fake_search)
     out = pages.render_demo_deck(web._page, web._header, web.render_card_html, payload)
-    for needle in ("demo-progress", "demo-replay", "dstep", "dnum", "Step 1", "Step 2", "Step 3"):
+    for needle in ("demo-progress", "demo-replay", "dstep", "dnum", "Step 1", "Step 2", "Step 3",
+                   "video-slot", "demo-video", "Run it live"):
         assert needle in out, needle
 
 

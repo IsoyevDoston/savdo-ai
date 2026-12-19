@@ -163,6 +163,22 @@ _PARTS_TITLE_MARKERS = (
 )
 
 
+_SERVICE_TITLE_MARKERS = (
+    "разблокировка", "unlock", "услуга", "xizmat", "icloud unlock",
+    "ремонт", "remont", "замена", "almashtirish",
+)
+
+
+def _is_service_title(listing: Listing) -> bool:
+    title = (listing.title or "").lower()
+    return any(m in title for m in _SERVICE_TITLE_MARKERS)
+
+
+def is_flagged_listing(listing: Listing) -> bool:
+    """Condition-flagged listings never become the 'best option'."""
+    return bool(getattr(listing, "damage_flags", None)) or _is_service_title(listing)
+
+
 def _is_parts_title(listing: Listing) -> bool:
     """Parts/accessory detection on the TITLE only.
 
@@ -238,6 +254,13 @@ def run_request_funnel(request: BuyerRequest, sources: dict | None = None,
                     transcript=[("system", "Filter: parts/accessory or motorcycle, not a car. No haggle.")],
                 ))
                 continue
+        if request.category == "phone" and _is_service_title(listing):
+            flows.append(FlowResult(
+                listing=listing, verdict_status="fails", outcome="filter_fail",
+                seller_price_uzs=listing.price_uzs, chars=chars,
+                transcript=[("system", "Filter: unlock/repair service, not a phone for sale. No haggle.")],
+            ))
+            continue
         verdict = classify(chars, request)
         if verdict.status == "fails":
             flows.append(FlowResult(
@@ -266,10 +289,16 @@ def run_request_funnel(request: BuyerRequest, sources: dict | None = None,
         return (paint, mileage, battery, flow.agreed_price_uzs or 10**18)
 
     agreed_flows = sorted((f for f in flows if f.agreed), key=_quality)
+    clean_agreed = [f for f in agreed_flows if not is_flagged_listing(f.listing)]
+    flagged_agreed = [f for f in agreed_flows if is_flagged_listing(f.listing)]
     other_flows = [f for f in flows if not f.agreed and f.outcome != "filter_fail"]
     cards: list[ResultCard] = []
-    for i, flow in enumerate(agreed_flows[:max_cards]):
+    for i, flow in enumerate(clean_agreed[:max_cards]):
         cards.append(make_card(request, flow, status="best" if i == 0 else "backup"))
+    for flow in flagged_agreed:
+        if len(cards) >= max_cards + 2:
+            break
+        cards.append(make_card(request, flow, status="flagged"))
     for flow in other_flows:
         if len(cards) >= max_cards + 2:
             break

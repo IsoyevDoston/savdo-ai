@@ -364,8 +364,23 @@ def render_demo_deck(page, header, render_card, live_payload: dict) -> str:
         "<a href='/search?q=iPhone+15+Pro+Max&budget=500'>Try the live search</a>."
     )
 
+    video_slot = (
+        "<div class='video-slot'>"
+        "<video id='demo-video' controls preload='none' playsinline src='/demo-video.mp4' style='display:none'></video>"
+        "<div class='video-fallback' id='video-fallback'>"
+        "<div class='play'><svg width='30' height='30' viewBox='0 0 24 24' aria-hidden='true'>"
+        "<path d='M8 5v14l11-7z' fill='#fff'/></svg></div>"
+        "<div><strong style='font-size:20px'>Watch Savdo work, live</strong>"
+        "<p style='margin:6px 0 0;color:#d8d1c2'>The demo video lands here. Until then, run the real agent:</p></div>"
+        "<a class='agent-go' style='text-decoration:none;padding:14px 26px;border-radius:14px' href='/#start'>Run it live</a>"
+        "</div></div>"
+        "<script>(function(){var v=document.getElementById('demo-video');"
+        "v.addEventListener('canplay',function(){v.style.display='block';"
+        "document.getElementById('video-fallback').style.display='none';});})();</script>"
+    )
     body = (
         header()
+        + video_slot
         + "<h2>Live demo: a listing appears, Savdo writes first</h2>"
         + "<p class='demo-note'>The flow in 3 steps. Cobalt and iPhone 13 below are labeled "
           "simulations with scripted sellers, run through the real filter, clarification and "

@@ -1,6 +1,7 @@
 {
- "tests_total": 155,
+ "tests_total": 162,
  "tests_per_file": {
+  "test_agent_run.py": 5,
   "test_bot_logic.py": 7,
   "test_deck_alignment.py": 28,
   "test_engine.py": 11,
@@ -8,7 +9,7 @@
   "test_mcp.py": 10,
   "test_mcp_live.py": 6,
   "test_outreach.py": 32,
-  "test_search.py": 18,
+  "test_search.py": 20,
   "test_ui.py": 14,
   "test_winpush.py": 13
  },
