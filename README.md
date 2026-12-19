@@ -91,6 +91,30 @@ Railway's filesystem is ephemeral, so the seller login must come from a session 
 
 Tasks are stored in a local JSON file, which resets on redeploy. That is fine for the hackathon. Moving to Supabase/Postgres later is a one-class change: `TaskStore.from_env()` already reads `DATABASE_URL` as a roadmap hook.
 
+Create a **new** Railway service for Savdo AI from this repo. Do not reuse or modify any existing Drafft service.
+
+## Search agent
+
+Tell Savdo what you want and your budget; it searches the market and ranks the options before any haggling starts.
+
+- In the buyer bot: `/find iPhone 15 Pro Max 500`, or plain text `iPhone 15 Pro Max $500`. Works for cars too: `/find BMW 20000`.
+- Sources: OLX Uzbekistan (public offers API), Birbir (defensive; currently answers bots with 403, so it degrades to empty), and Telegram market channels via public `t.me/s/` previews (`telefonlar`, `telefon_bozor`, `bozoruz` by default; override with `SAVDO_TG_CHANNELS`).
+- Every listing is normalized to USD + UZS (`UZS_PER_USD`, default 12800) and scanned for condition in Uzbek/Russian/English: display replaced/damaged, camera damage, case scratches, Face ID problems, iCloud bypass risk, battery percentage, storage, warranty, box.
+- Ranking: within budget first, then value (price vs budget), condition penalties, location convenience, freshness. Each option gets a one-line reason ("Cheapest clean option", "Low battery (84%) but great price", "Display damage, price reflects it", "Price looks too low, verify with seller").
+- Reply `Haggle on #1` and the haggle engine negotiates that seller with your budget as the hard max. If the listing has no Telegram contact, the bot asks you for the seller's @username first.
+- Demo: `python3 scripts/demo_search.py` (fixture run + live fetch, saved to `demo-search-output.txt`).
+
+## Mentor test mode (no Telegram tokens needed)
+
+When `PORT` is set (Railway sets it automatically), the same process also serves search over HTTP on `0.0.0.0:$PORT`:
+
+- `GET /` — search form
+- `GET /search?q=iPhone+15+Pro+Max&budget=500` — ranked results page
+- `GET /search?q=iPhone+15+Pro+Max&budget=500&format=json` — JSON
+- `GET /health` — `{"ok": true}`
+
+Once deployed, mentors open the service's Railway URL and test immediately, e.g. `https://<savdo-service>.up.railway.app/search?q=iPhone+15+Pro+Max&budget=500`. The web mode runs even before Telegram variables are set; the bot joins once its variables exist. Locally: `PORT=8080 python3 -m bot`.
+
 ## Architecture
 
 ```
@@ -111,9 +135,11 @@ Seller ◀──chat── Seller client (user account) ◀── SellerConversa
 - `engine/gemini_writer.py` — Gemini wording layer (plain REST, stdlib only). The engine decides prices; Gemini writes the human text in the seller's language. Validates every generated message (exact offer stated, nothing above max, no AI mentions, no markdown/emoji spam) and falls back to templates on any failure. Logs which path was used, never the key.
 - `bot/store.py` — `HaggleTask` + JSON-backed `TaskStore` (PENDING, NEGOTIATING, ACCEPTED, WALKED_AWAY, HANDOFF, CANCELLED).
 - `bot/seller.py` — `SellerConversation` (pure logic, testable offline) and `run_seller_chat`, the Telethon wiring. Seller chats run from a user account because bots cannot message users who never started them.
-- `bot/buyer_bot.py` — buyer-facing commands and the `/new` conversation flow.
-- `bot/main.py` — runs both clients in one process, resumes open tasks on restart, routes buyer pings.
-- `demo.py` — offline demo with a simulated seller.
+- `bot/buyer_bot.py` — buyer-facing commands: `/find` search flow, `Haggle on #n`, plain-text search, and the `/new` conversation flow.
+- `bot/main.py` — runs both clients in one process, resumes open tasks on restart, routes buyer pings; starts the mentor web mode when `PORT` is set (web-only until Telegram variables exist).
+- `search/` — marketplace search agent: `sources/olx.py`, `sources/birbir.py`, `sources/telegram_channels.py`, plus `normalize.py` (prices), `condition.py` (damage/battery extraction), `rank.py` (value scoring), `agent.py` (orchestration, result formatting, optional Gemini summary with URL guardrail).
+- `web.py` — stdlib HTTP server for mentor test mode (`/`, `/search`, `/health`).
+- `demo.py` — offline demo with a simulated seller. `scripts/demo_search.py` — search demo (fixtures + live).
 
 ## Guardrails (enforced in code, covered by tests)
 
@@ -137,4 +163,4 @@ Seller ◀──chat── Seller client (user account) ◀── SellerConversa
 
 ## Status
 
-Hackathon build. Engine, Gemini wording layer with guardrails, tests, demo (templates + mocked Gemini), Telethon wiring with human typing pace, and Railway deploy prep (session-string support, `railway.json`, `scripts/make_session.py`) are in the repo. Going live needs the env vars above and one Telegram user-account login by the team.
+Hackathon build. Engine, Gemini wording layer with guardrails, marketplace search agent (OLX live, Telegram channels live, Birbir defensive), mentor web test mode, tests, demos, Telethon wiring with human typing pace, and Railway deploy prep (session-string support, `railway.json`, `scripts/make_session.py`) are in the repo. Search runs with no keys at all. Going live with the bot needs the env vars above and one Telegram user-account login by the team.
