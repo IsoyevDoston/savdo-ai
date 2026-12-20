@@ -9,8 +9,8 @@ Simulations are labeled simulation. Live outreach is labeled LIVE.
 
 ```
 Kecha tunda Savdo 100 ta real OLX e'lonini tekshirdi.
-79 tasida kelishuv chiqdi, jami $41,431 tejash.
-Bu raqamlar SIMULYATSIYA: savdo dvigateli scripted sotuvchi bilan ishladi, hali hech bir real sotuvchiga yozmadik.
+79 tasida simulyatsiyada kelishuv chiqdi, jami $41,431 tejash.
+Bu raqamlar SIMULYATSIYA: savdo dvigateli skriptli sotuvchi bilan ishladi, hali hech bir real sotuvchiga yozmadik.
 Keyingi qadam: 30 ta sotuvchi navbatda, bugun 09:00 dan boshlaymiz.
 Proof: savdo-ai-production.up.railway.app/proof
 
@@ -107,11 +107,11 @@ EN: Telegram sent a limit warning, so we stopped everything at once. No more mes
 ```
 Tunda Savdo kuchaydi.
 Endi agent sotuvchiga odamdek yozadi: o'zbekcha slang, ruscha va inglizcha ham bor.
-Qidiruv aniqroq: noto'g'ri model, aksessuar va arzon bait endi "best" bo'lmaydi.
+Qidiruv aniqroq: noto'g'ri model, aksessuar va aldov narx endi eng yaxshi variant bo'lmaydi.
 Narx sahifasi tayyor: tejashning 10 foizi, tejash bo'lmasa 0.
-265 test o'tdi. Sayt jonli: savdo-ai-production.up.railway.app
+381 test o'tdi. Sayt jonli: savdo-ai-production.up.railway.app
 
-EN: Overnight build update. Savdo now writes like a person (Uzbek slang, Russian, English), filters wrong models/accessories/bait strictly, and the pricing page is live: 10% of savings, 0 if no savings. 265 tests passing. Live at savdo-ai-production.up.railway.app
+EN: Overnight build update. Savdo now writes like a person (Uzbek slang, Russian, English), filters wrong models/accessories/bait strictly, and the pricing page is live: 10% of savings, 0 if no savings. 381 tests passing. Live at savdo-ai-production.up.railway.app
 ```
 
 ## (g) Round 2 build update
@@ -119,13 +119,21 @@ EN: Overnight build update. Savdo now writes like a person (Uzbek slang, Russian
 ```
 Savdo yana kuchaydi.
 Sotuvchilar uchun alohida sahifa: /seller. STOP deb yozsa, agent darrov to'xtaydi.
-Har bir kartada risk tekshiruvi bor: juda arzon yoki oldindan to'lov so'ragan e'lon "best" bo'lmaydi.
+Har bir kartada risk tekshiruvi bor: juda arzon yoki oldindan to'lov so'ragan e'lon eng yaxshi variant bo'lmaydi.
 To'lovdan keyin demo hisob-faktura, chek va tejash kartasi chiqadi. Tejash bo'lmasa to'lov 0.
 Bozor narx oralig'i ham ko'rinadi: eng arzon ishonchli narx, o'rtacha va sizning byudjetingiz.
-364 test o'tdi. Sayt: savdo-ai-production.up.railway.app
+381 test o'tdi. Sayt: savdo-ai-production.up.railway.app
 
-EN: Round 2. Seller page at /seller with one-word STOP opt-out. Every card carries a risk check; high-risk listings never become Best. Demo invoice, receipt and savings proof card after payment; no savings means no fee. Market price band shows floor, median and your budget. 364 tests passing.
+EN: Round 2. Seller page at /seller with one-word STOP opt-out. Every card carries a risk check; high-risk listings never become Best. Demo invoice, receipt and savings proof card after payment; no savings means no commission. Market price band shows floor, median and your budget. 381 tests passing.
 ```
 
 ## (h) round 2 hardening update (ready to post)
-Savdo AI tungi yangilanish: sotuvchilar uchun alohida sahifa (/seller) tayyor, har bir kartada risk tekshiruvi va "nega bu eng yaxshi variant" izohi bor. Narx bandi bozorning haqiqiy oralig'ini ko'rsatadi. To'lovdan keyin demo chek va tejash kartasi chiqadi. 371 ta test yashil. Jonli demo bugun 18:00 da.
+```
+Savdo AI tungi yangilanish: sotuvchilar uchun alohida sahifa (/seller) tayyor, har bir kartada risk tekshiruvi va "nega bu eng yaxshi variant" izohi bor. Narx bandi bozorning haqiqiy oralig'ini ko'rsatadi. To'lovdan keyin demo chek va tejash kartasi chiqadi. 381 ta test yashil. Jonli demo bugun 18:00 da.
+```
+
+EN (for the EN channel version):
+
+```
+Savdo AI overnight update: a dedicated seller page (/seller) is ready, every card carries a risk check and a "why this is the best option" note. The price band shows the real market range. After payment you get a demo receipt and a savings card. 381 tests green. Live demo today at 18:00.
+```
