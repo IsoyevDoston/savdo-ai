@@ -86,19 +86,105 @@ def _nav(lang: str = "en", active: str = "") -> str:
 
 _CHECK = "<svg width='16' height='16' viewBox='0 0 24 24' aria-hidden='true'><path d='M4 12.5l5 5L20 6.5' fill='none' stroke='#0e7c4f' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/></svg>"
 
-_FOOTER = (
-    "<footer><div class='frow'>"
-    "<div><strong style='color:var(--text)'>Savdo AI</strong> · Tashkent, Uzbekistan</div>"
-    "<div class='flinks'><a href='/'>Search</a><a href='/#pricing'>Pricing</a>"
-    "<a href='/#trust'>Trust &amp; safety</a><a href='/#faq'>FAQ</a><a href='/demo'>Demo</a>"
-    "<a href='/proof'>Proof</a><a href='/seller'>For sellers</a><a href='/#waitlist'>Early access</a>"
-    "<a href='https://t.me/savdo_ai_test' target='_blank' rel='noopener'>Live channel</a>"
-    "<a href='/feedback'>Feedback</a></div></div>"
-    "<div class='fsmall'>We find it. We haggle. You save. "
-    "You pay 10% of savings, only on success.</div>"
-    "<div class='wordmark' aria-hidden='true'>SAVDO <span class='ai'>AI</span></div>"
-    "</footer>"
+def _footer(lang: str = "en") -> str:
+    s = get_strings(lang)
+    e = html.escape
+    return (
+        "<footer><div class='frow'>"
+        f"<div><strong style='color:var(--text)'>Savdo AI</strong> · {e(s.get('footer_city', 'Tashkent, Uzbekistan'))}</div>"
+        f"<div class='flinks'><a href='/'>{e(s.get('nav_search', 'Search'))}</a><a href='/#pricing'>{e(s.get('nav_pricing', 'Pricing'))}</a>"
+        f"<a href='/#trust'>{e(s.get('nav_trust', 'Trust & safety'))}</a><a href='/#faq'>FAQ</a><a href='/demo'>{e(s.get('nav_demo', 'Demo'))}</a>"
+        f"<a href='/proof'>{e(s.get('nav_proof', 'Proof'))}</a><a href='/seller'>{e(s.get('footer_for_sellers', 'For sellers'))}</a><a href='/#waitlist'>{e(s.get('nav_early', 'Early access'))}</a>"
+        f"<a href='https://t.me/savdo_ai_test' target='_blank' rel='noopener'>{e(s.get('footer_live_channel', 'Live channel'))}</a>"
+        f"<a href='/feedback'>{e(s.get('feedback', 'Feedback'))}</a></div></div>"
+        f"<div class='fsmall'>{e(s.get('footer_tagline', 'We find it. We haggle. You save. You pay 10% of savings, only on success.'))}</div>"
+        "<div class='wordmark' aria-hidden='true'>SAVDO <span class='ai'>AI</span></div>"
+        "</footer>"
+    )
+
+
+_JS_KEYS = (
+    "joined", "already", "res_compare", "res_in_budget", "res_above_budget",
+    "res_not_listed", "res_location", "res_source", "cmp_selected",
+    "cmp_price", "cmp_fit", "cmp_condition", "cmp_why", "note_no_damage",
+    "card_open_listing", "proof_open", "res_copy", "wl_invalid", "join_btn",
+    "calc_uzs_in", "calc_no_sav",
 )
+
+
+def _js_strings(lang: str = "en") -> str:
+    """Localized strings for ui.JS, injected before the script runs."""
+    s = get_strings(lang)
+    payload = {k: v for k, v in s.items() if k.startswith("js_")}
+    for k in _JS_KEYS:
+        if k in s:
+            payload[k] = s[k]
+    return (
+        "<script>window.SAVDO_LANG=" + json.dumps(lang)
+        + ";window.SAVDO_T=" + json.dumps(payload, ensure_ascii=False)
+        + ";</script>"
+    )
+
+
+# Render-time translation for the closed set of English reason/note
+# strings produced by search/rank.py and search/condition.py. The
+# engine keeps English codes internally; pages show localized text.
+_NOTE_KEYS = {
+    "Display replaced": "note_display_replaced",
+    "No IMEI registration (SIM may not work in UZ)": "note_imei",
+    "Display damage": "note_display_damage",
+    "iCloud bypass (locked-device risk)": "note_bypass",
+    "Camera damage": "note_camera",
+    "Case scratches/damage": "note_case",
+    "SIM card not reading": "note_sim",
+    "Back cover broken": "note_back_cover",
+    "Speaker not working": "note_speaker",
+    "Face ID not working": "note_faceid",
+    "Like new / ideal condition": "note_like_new",
+    "No damage mentioned": "note_no_damage",
+    "Warranty": "note_warranty",
+    "Box and documents": "note_box",
+    "Battery replaced": "note_battery_replaced",
+}
+
+_REASON_KEYS = {
+    "Service, not a phone": "reason_service",
+    "Accessory, not a phone": "reason_accessory",
+    "Parts/accessory, not a car": "reason_parts",
+    "Motorcycle, not a car": "reason_moto",
+    "iCloud bypass, locked-device risk": "reason_bypass",
+    "SIM card not reading, check before buying": "reason_sim",
+    "No IMEI registration, check the SIM works": "reason_imei",
+    "Above budget, haggle target": "reason_above_budget",
+    "Price looks too low, verify with seller": "reason_too_low",
+    "Far below market, verify the full price": "reason_below_market",
+    "Screen replaced, price reflects it": "reason_screen_replaced",
+    "Display damage, price reflects it": "reason_display_damage",
+    "Camera issue, check before buying": "reason_camera",
+    "Cheapest clean option": "reason_cheapest_clean",
+    "Clean condition, fair price": "reason_clean_fair",
+    "No price listed, ask the seller": "reason_no_price",
+    "Good value in budget": "reason_good_value",
+    "Worth a look": "reason_worth_look",
+}
+
+
+def _t_note(note: str, s: dict) -> str:
+    m = re.fullmatch(r"Battery (\d+)%", note or "")
+    if m:
+        return s.get("note_battery", "Battery {n}%").format(n=m.group(1))
+    return s.get(_NOTE_KEYS.get(note, ""), note)
+
+
+def _t_reason(reason: str, s: dict) -> str:
+    m = re.fullmatch(r"Low battery \((\d+)%\) but great price", reason or "")
+    if m:
+        return s.get("reason_low_battery", reason).format(n=m.group(1))
+    return s.get(_REASON_KEYS.get(reason, ""), reason)
+
+
+def _risk_level(level: str, s: dict) -> str:
+    return s.get("risk_" + str(level or "low"), str(level or "low"))
 
 
 def _page(title: str, body: str, lang: str = "en", active: str = "") -> str:
@@ -111,12 +197,13 @@ def _page(title: str, body: str, lang: str = "en", active: str = "") -> str:
         f"<title>{html.escape(title)}</title><style>{_CSS}</style></head>"
         "<body>"
         + _nav(lang, active)
-        + f"<main class='wrap'>{body}{_FOOTER}</main>"
+        + f"<main class='wrap'>{body}{_footer(lang)}</main>"
         + ("<nav class='bottombar' aria-label='Quick actions'>"
            f"<a href='/demo'>{html.escape(s.get('nav_demo', 'Demo'))}</a>"
            f"<a class='primary' href='/#start'>{html.escape(s.get('nav_search', 'Search'))}</a>"
            f"<a href='/#waitlist'>{html.escape(s.get('nav_waitlist', 'Waitlist'))}</a></nav>")
         + "<div class='toasts' id='toasts' aria-live='polite'></div>"
+        + _js_strings(lang)
         + _JS
         + "</body></html>"
     )
@@ -160,47 +247,48 @@ def _search_form(query: str = "iPhone 15 Pro Max", budget: str = "500", location
 def _request_form(lang: str = "en") -> str:
     """Structured buyer request (deck slide 3, step 1) inside the console."""
     s = get_strings(lang)
+    e = html.escape
     car_fields = (
         "<div class='fgrid filt' id='fields-car'>"
-        "<label>Make<input name='make' value='Chevrolet'></label>"
-        "<label>Model<input name='model' value='Cobalt'></label>"
-        "<label>Year from<input name='year_min' value='2019' inputmode='numeric'></label>"
-        "<label>Year to<input name='year_max' value='2022' inputmode='numeric'></label>"
-        "<label>Max mileage (ming km)<input name='max_mileage_km' value='80' inputmode='numeric'></label>"
-        "<label>Gearbox<select name='transmission'><option value='automatic'>Automatic</option><option value='manual'>Manual</option><option value=''>Any</option></select></label>"
-        "<label>Fuel<select name='fuel'><option value='petrol'>Petrol</option><option value='diesel'>Diesel</option><option value='gas'>Gas</option><option value='electric'>Electric</option><option value=''>Any</option></select></label>"
-        "<label>Paint<select name='paint'><option value='no_paint'>No paint</option><option value='any'>Any</option></select></label>"
+        f"<label>{e(s.get('form_make', 'Make'))}<input name='make' value='Chevrolet'></label>"
+        f"<label>{e(s.get('form_model', 'Model'))}<input name='model' value='Cobalt'></label>"
+        f"<label>{e(s.get('form_year_from', 'Year from'))}<input name='year_min' value='2019' inputmode='numeric'></label>"
+        f"<label>{e(s.get('form_year_to', 'Year to'))}<input name='year_max' value='2022' inputmode='numeric'></label>"
+        f"<label>{e(s.get('form_max_mileage', 'Max mileage (ming km)'))}<input name='max_mileage_km' value='80' inputmode='numeric'></label>"
+        f"<label>{e(s.get('form_gearbox', 'Gearbox'))}<select name='transmission'><option value='automatic'>{e(s.get('form_automatic', 'Automatic'))}</option><option value='manual'>{e(s.get('form_manual', 'Manual'))}</option><option value=''>{e(s.get('form_any', 'Any'))}</option></select></label>"
+        f"<label>{e(s.get('form_fuel', 'Fuel'))}<select name='fuel'><option value='petrol'>{e(s.get('form_petrol', 'Petrol'))}</option><option value='diesel'>{e(s.get('form_diesel', 'Diesel'))}</option><option value='gas'>{e(s.get('form_gas', 'Gas'))}</option><option value='electric'>{e(s.get('form_electric', 'Electric'))}</option><option value=''>{e(s.get('form_any', 'Any'))}</option></select></label>"
+        f"<label>{e(s.get('form_paint', 'Paint'))}<select name='paint'><option value='no_paint'>{e(s.get('form_no_paint', 'No paint'))}</option><option value='any'>{e(s.get('form_any', 'Any'))}</option></select></label>"
         "</div>"
     )
     phone_fields = (
         "<div class='fgrid filt' id='fields-phone' style='display:none'>"
-        "<label>Model<input name='model' value='iPhone 13' disabled></label>"
-        "<label>Storage<select name='storage_gb' disabled><option value='128'>128 GB</option><option value='64'>64 GB</option><option value='256'>256 GB</option><option value='512'>512 GB</option><option value=''>Any</option></select></label>"
-        "<label>Battery at least %<input name='battery_min_pct' value='85' inputmode='numeric' disabled></label>"
-        "<label>Repair<select name='repair' disabled><option value='never_opened'>Never opened</option><option value='any'>Any</option></select></label>"
+        f"<label>{e(s.get('form_model', 'Model'))}<input name='model' value='iPhone 13' disabled></label>"
+        f"<label>{e(s.get('form_storage', 'Storage'))}<select name='storage_gb' disabled><option value='128'>128 GB</option><option value='64'>64 GB</option><option value='256'>256 GB</option><option value='512'>512 GB</option><option value=''>{e(s.get('form_any', 'Any'))}</option></select></label>"
+        f"<label>{e(s.get('form_battery_min', 'Battery at least %'))}<input name='battery_min_pct' value='85' inputmode='numeric' disabled></label>"
+        f"<label>{e(s.get('form_repair', 'Repair'))}<select name='repair' disabled><option value='never_opened'>{e(s.get('form_never_opened', 'Never opened'))}</option><option value='any'>{e(s.get('form_any', 'Any'))}</option></select></label>"
         "</div>"
     )
     rent_fields = (
         "<div class='fgrid filt' id='fields-rent' style='display:none'>"
-        "<label>Rooms<input name='rooms' value='2' inputmode='numeric' disabled></label>"
+        f"<label>{e(s.get('form_rooms', 'Rooms'))}<input name='rooms' value='2' inputmode='numeric' disabled></label>"
         "</div>"
     )
     return (
         "<form id='request-form' action='/request' method='get'>"
         "<div class='tabs' role='tablist'>"
-        "<button type='button' class='tab on' data-cat='car'>Cars</button>"
-        "<button type='button' class='tab' data-cat='phone'>Phones</button>"
-        "<button type='button' class='tab' data-cat='rent'>Rent</button></div>"
+        f"<button type='button' class='tab on' data-cat='car'>{e(s.get('wl_cat_car', 'Cars'))}</button>"
+        f"<button type='button' class='tab' data-cat='phone'>{e(s.get('wl_cat_phone', 'Phones'))}</button>"
+        f"<button type='button' class='tab' data-cat='rent'>{e(s.get('wl_cat_rent', 'Rent'))}</button></div>"
         "<input type='hidden' id='f-category' name='category' value='car'>"
-        "<button type='button' class='filters-toggle' id='filters-toggle' aria-expanded='false'>Filters <span class='fbadge' id='filters-badge' hidden>0</span></button>"
+        f"<button type='button' class='filters-toggle' id='filters-toggle' aria-expanded='false'>{e(s.get('form_filters', 'Filters'))} <span class='fbadge' id='filters-badge' hidden>0</span></button>"
         + car_fields + phone_fields + rent_fields
         + "<div class='fgrid' style='margin-top:12px'>"
-          "<label>City<input name='city' value='Tashkent'></label>"
-          "<label>Budget (mln so'm)<input name='budget' value='120'></label>"
-          "<label>Seller chat language<select name='lang'><option value='uz'>Uzbek</option><option value='ru'>Russian</option><option value='en'>English</option></select></label>"
+          f"<label>{e(s.get('form_city', 'City'))}<input name='city' value='Tashkent'></label>"
+          f"<label>{e(s.get('form_budget_mln', 'Budget (mln so' + chr(39) + 'm)'))}<input name='budget' value='120'></label>"
+          f"<label>{e(s.get('form_chat_lang', 'Seller chat language'))}<select name='lang'><option value='uz'>{e(s.get('form_lang_uz', 'Uzbek'))}</option><option value='ru'>{e(s.get('form_lang_ru', 'Russian'))}</option><option value='en'>{e(s.get('form_lang_en', 'English'))}</option></select></label>"
           "</div>"
-          f"<button type='submit' class='go' id='request-btn' data-busy='{html.escape(s['searching'], quote=True)}'>Find, check and haggle</button>"
-          f"<p class='console-note'>{html.escape(s.get('console_note', 'Characteristics work as a filter. You pay 10% of savings, only on success. No savings, commission 0.'))}</p>"
+          f"<button type='submit' class='go' id='request-btn' data-busy='{e(s['searching'], quote=True)}'>{e(s.get('form_go', 'Find, check and haggle'))}</button>"
+          f"<p class='console-note'>{e(s.get('console_note', 'Characteristics work as a filter. You pay 10% of savings, only on success. No savings, commission 0.'))}</p>"
           "</form>"
     )
 
@@ -215,6 +303,12 @@ def request_payload(params: dict, sources=None) -> dict:
     return payload
 
 
+_STATUS_KEYS = {
+    "best": "status_best", "backup": "status_backup",
+    "no_deal": "status_no_deal", "unconfirmed": "status_unconfirmed",
+    "flagged": "status_flagged",
+}
+
 _STATUS_LABEL = {
     "best": "Best option", "backup": "Backup option",
     "no_deal": "Seller did not concede", "unconfirmed": "Waiting for seller confirmation",
@@ -222,134 +316,144 @@ _STATUS_LABEL = {
 }
 
 
-def _transcript_rows(transcript: list) -> str:
+def _status_label(status: str, s: dict) -> str:
+    return s.get(_STATUS_KEYS.get(status, ""), _STATUS_LABEL.get(status, status))
+
+
+def _transcript_rows(transcript: list, lang: str = "en") -> str:
+    s = get_strings(lang)
     rows = []
     for who, text in transcript or []:
         if who == "bot":
             rows.append(
                 "<div class='msgrow buyer'><div class='bubble buyer'>"
-                f"<span class='who'>Savdo (for you)</span>{html.escape(text)}</div>"
+                f"<span class='who'>{html.escape(s.get('card_who_savdo', 'Savdo (for you)'))}</span>{html.escape(text)}</div>"
                 "<div class='avatar' aria-hidden='true'>S</div></div>"
             )
         elif who == "seller":
             rows.append(
                 "<div class='msgrow seller-row'><div class='avatar seller' aria-hidden='true'>?</div>"
-                f"<div class='bubble seller'><span class='who'>Seller</span>{html.escape(text)}</div></div>"
+                f"<div class='bubble seller'><span class='who'>{html.escape(s.get('card_who_seller', 'Seller'))}</span>{html.escape(text)}</div></div>"
             )
         else:
             rows.append(f"<div class='bubble system'>{html.escape(text)}</div>")
     return "".join(rows)
 
 
-def render_card_html(card: dict) -> str:
-    agreed = card["agreed_price"] or "no deal"
+def render_card_html(card: dict, lang: str = "en") -> str:
+    s = get_strings(lang)
+    e = html.escape
+    agreed = card["agreed_price"] or s.get("card_no_deal", "no deal")
     if card["paid"]:
         contact_html = (
-            f"<div class='kv'><span>Seller</span><b>{html.escape(card['seller_contact'] or 'via listing link')}</b></div>"
-            "<p class='paid-note'>Demo payment successful (Click/Payme simulation, no real money). "
-            "Contact revealed.</p>"
+            f"<div class='kv'><span>{e(s.get('card_seller', 'Seller'))}</span><b>{e(card['seller_contact'] or s.get('card_via_listing', 'via listing link'))}</b></div>"
+            f"<p class='paid-note'>{e(s.get('card_paid_note', 'Demo payment successful (Click/Payme simulation, no real money). Contact revealed.'))}</p>"
         )
     elif card["contact_gated"] and not card.get("commission_uzs"):
         contact_html = (
-            "<div class='kv'><span>Seller</span><b class='gated'>hidden until payment</b></div>"
-            "<p class='line'>No deal and no savings, so there is nothing to pay. "
-            "Savdo only earns when you save.</p>"
+            f"<div class='kv'><span>{e(s.get('card_seller', 'Seller'))}</span><b class='gated'>{e(s.get('card_hidden', 'hidden until payment'))}</b></div>"
+            f"<p class='line'>{e(s.get('card_nodeal_note', 'No deal and no savings, so there is nothing to pay. Savdo only earns when you save.'))}</p>"
         )
     elif card["contact_gated"]:
         contact_html = (
-            "<div class='kv'><span>Seller</span><b class='gated'>hidden until payment</b></div>"
+            f"<div class='kv'><span>{e(s.get('card_seller', 'Seller'))}</span><b class='gated'>{e(s.get('card_hidden', 'hidden until payment'))}</b></div>"
             "<form action='/card/pay' method='post' style='margin-top:12px'>"
-            f"<input type='hidden' name='card_id' value='{html.escape(card['id'], quote=True)}'>"
-            f"<button type='submit' class='paybtn'>Pay 10% (demo): {html.escape(card['commission'] or '0')}</button>"
-            "<p class='line'>Demo payment simulates Click/Payme in the bot. No real money moves. "
-            "Contact opens after payment, so nobody takes the contact and skips the fee.</p></form>"
+            f"<input type='hidden' name='card_id' value='{e(card['id'], quote=True)}'>"
+            f"<input type='hidden' name='lang' value='{e(lang, quote=True)}'>"
+            f"<button type='submit' class='paybtn'>{e(s.get('card_pay_btn', 'Pay 10% (demo)'))}: {e(card['commission'] or '0')}</button>"
+            f"<p class='line'>{e(s.get('card_pay_note', 'Demo payment simulates Click/Payme in the bot. No real money moves. Contact opens after payment, so nobody takes the contact and skips the commission.'))}</p></form>"
         )
     else:
-        contact_html = f"<div class='kv'><span>Seller</span><b>{html.escape(card['seller_contact'] or 'via listing link')}</b></div>"
+        contact_html = f"<div class='kv'><span>{e(s.get('card_seller', 'Seller'))}</span><b>{e(card['seller_contact'] or s.get('card_via_listing', 'via listing link'))}</b></div>"
     sim_note = (
-        "<p class='line'>Haggle simulated with a scripted seller; live haggling runs in Telegram "
-        "from your account. Inspection and documents stay with you.</p>"
+        f"<p class='line'>{e(s.get('card_sim_note', 'Haggle simulated with a scripted seller; live haggling runs in Telegram from your account. Inspection and documents stay with you.'))}</p>"
         if card.get("simulated_haggle") else ""
     )
     clarify_html = ""
     if card.get("status") == "unconfirmed":
         question = next((t for who, t in (card.get("transcript") or []) if who == "bot"), "")
         clarify_html = (
-            "<p class='line'><strong>Savdo asks the seller first</strong> (characteristics missing in the listing):</p>"
+            f"<p class='line'><strong>{e(s.get('card_ask_first', 'Savdo asks the seller first'))}</strong> {e(s.get('card_ask_first_note', '(characteristics missing in the listing):'))}</p>"
             "<div class='chatwrap'><div class='chat'>"
             "<div class='msgrow buyer'><div class='bubble buyer'>"
-            f"<span class='who'>Savdo (for you)</span>{html.escape(question)}</div>"
+            f"<span class='who'>{e(s.get('card_who_savdo', 'Savdo (for you)'))}</span>{e(question)}</div>"
             "<div class='avatar' aria-hidden='true'>S</div></div></div></div>"
-            "<p class='line'>In Telegram the seller answers, Savdo checks the answer against your "
-            "request, and only then haggles. A mismatch exits politely before any haggle.</p>"
+            f"<p class='line'>{e(s.get('card_ask_note', 'In Telegram the seller answers, Savdo checks the answer against your request, and only then haggles. A mismatch exits politely before any haggle.'))}</p>"
         )
     transcript = card.get("transcript") or []
     chat_html = ""
     if transcript and card.get("status") != "unconfirmed":
         chat_html = (
-            "<details style='margin-top:12px'><summary style='cursor:pointer;font-weight:700;color:#b91c1c'>See the haggle chat</summary>"
-            f"<div class='chatwrap'><div class='chat'>{_transcript_rows(transcript)}</div></div></details>"
+            f"<details style='margin-top:12px'><summary style='cursor:pointer;font-weight:700;color:#b91c1c'>{e(s.get('card_see_chat', 'See the haggle chat'))}</summary>"
+            f"<div class='chatwrap'><div class='chat'>{_transcript_rows(transcript, lang)}</div></div></details>"
         )
     savings = card["savings"] or "0"
     risk = card.get("risk") or {}
     risk_html = ""
     if risk:
-        level = html.escape(str(risk.get("level", "low")))
+        level = e(_risk_level(risk.get("level", "low"), s))
         risk_html = (
-            f"<div class='kv'><span>Risk check</span><b>{level} ({int(risk.get('score', 0))}/100)</b></div>"
+            f"<div class='kv'><span>{e(s.get('card_risk', 'Risk check'))}</span><b>{level} ({int(risk.get('score', 0))}/100)</b></div>"
         )
         reasons = risk.get("reasons") or []
         if reasons:
+            from search.risk import explain_risk
+            explained = explain_risk(reasons, lang)
+            shown = explained if explained else [str(r).replace("_", " ") for r in reasons]
             risk_html += (
-                "<p class='line'>Flags: "
-                + html.escape(", ".join(str(r).replace("_", " ") for r in reasons))
-                + ". Savdo checks these before any payment.</p>"
+                f"<p class='line'>{e(s.get('card_flags', 'Flags'))}: "
+                + e("; ".join(shown))
+                + f". {e(s.get('card_flags_note', 'Savdo checks these before any payment.'))}</p>"
             )
     why_html = ""
     if card.get("why_best"):
-        items = "".join(f"<li>{html.escape(str(line))}</li>" for line in card["why_best"])
-        why_html = f"<p class='line'><strong>Why this is the best option</strong></p><ul class='line'>{items}</ul>"
+        items = "".join(f"<li>{e(str(line))}</li>" for line in card["why_best"])
+        why_html = f"<p class='line'><strong>{e(s.get('card_why_best', 'Why this is the best option'))}</strong></p><ul class='line'>{items}</ul>"
+    comm_note = (s.get("comm_note_success", "10% of savings, pay only on success")
+                 if card.get("commission_uzs")
+                 else s.get("comm_note_zero", "No savings, commission 0"))
     return (
         "<article class='card'>"
-        f"<p class='status {html.escape(card['status'])}'>{html.escape(_STATUS_LABEL.get(card['status'], card['status']))}</p>"
-        f"<h3>{html.escape(card['title'])}</h3>"
+        f"<p class='status {e(card['status'])}'>{e(_status_label(card['status'], s))}</p>"
+        f"<h3>{e(card['title'])}</h3>"
         "<div class='specgrid' style='margin:10px 0'>"
-        f"<div>Characteristics<b>{html.escape(card['characteristics'] or 'not stated')}</b></div>"
-        f"<div>Seller price<b>{html.escape(card['seller_price'])}</b></div>"
-        f"<div>After haggle<b>{html.escape(agreed)}</b></div>"
-        f"<div>Savings<b>{html.escape(savings)}</b></div>"
+        f"<div>{e(s.get('card_chars', 'Characteristics'))}<b>{e(card['characteristics'] or s.get('card_not_stated', 'not stated'))}</b></div>"
+        f"<div>{e(s.get('proof_seller_price', 'Seller price'))}<b>{e(card['seller_price'])}</b></div>"
+        f"<div>{e(s.get('proof_after', 'After haggle'))}<b>{e(agreed)}</b></div>"
+        f"<div>{e(s.get('card_savings', 'Savings'))}<b>{e(savings)}</b></div>"
         "</div>"
-        f"<div class='kv'><span>Commission (10%)</span><b>{html.escape(card['commission'] or '0')}</b></div>"
-        f"<p class='line'>{html.escape(card['commission_note'])}</p>"
+        f"<div class='kv'><span>{e(s.get('card_commission', 'Commission (10%)'))}</span><b>{e(card['commission'] or '0')}</b></div>"
+        f"<p class='line'>{e(comm_note)}</p>"
         + risk_html
         + why_html
         + contact_html
         + clarify_html
         + chat_html
         + sim_note
-        + f"<div class='actions'><a class='buy' href='{html.escape(card['url'], quote=True)}' target='_blank' rel='noopener'>Open listing</a></div>"
+        + f"<div class='actions'><a class='buy' href='{e(card['url'], quote=True)}' target='_blank' rel='noopener'>{e(s.get('card_open_listing', 'Open listing'))}</a></div>"
         + "</article>"
     )
 
 
 def render_request_html(payload: dict, lang: str = "en") -> str:
+    s = get_strings(lang)
+    e = html.escape
     req = payload["request"]
     funnel = payload["funnel"]
-    cards = "".join(render_card_html(c) for c in payload["cards"]) or (
-        "<div class='empty'><p><strong>No cards yet.</strong> Nothing matched the filter this run. "
-        "Loosen one characteristic (paint, mileage, budget) and run again.</p></div>"
+    cards = "".join(render_card_html(c, lang) for c in payload["cards"]) or (
+        f"<div class='empty'><p><strong>{e(s.get('req_empty_title', 'No cards yet.'))}</strong> "
+        f"{e(s.get('req_empty_text', 'Nothing matched the filter this run. Loosen one characteristic (paint, mileage, budget) and run again.'))}</p></div>"
     )
     body = (
         _header(lang)
-        + f"<h2>Your request</h2><div class='card'><p class='line'><strong>{html.escape(req['summary'])}</strong></p>"
-          f"<p class='line'>Budget {html.escape(fmt_uzs(req['budget_uzs']))}. "
-          "Savdo checks characteristics, asks the seller about anything missing, "
-          "exits before haggling on a mismatch, and never offers above your budget.</p></div>"
-        + "<h2>Funnel of this run</h2>" + ui.funnel_viz(funnel)
-        + f"<p class='meta'>{html.escape(funnel['note'])}</p>"
-        + "<h2>Result cards</h2>" + cards
-        + "<p><a class='back' href='/'>New request</a> · <a class='back' href='/demo'>Guided demo</a> · "
-          "<a class='back' href='/watch'>Watch a new post arrive</a></p>"
+        + f"<h2>{e(s.get('req_title', 'Your request'))}</h2><div class='card'><p class='line'><strong>{e(req['summary'])}</strong></p>"
+          f"<p class='line'>{e(s.get('req_budget', 'Budget'))} {e(fmt_uzs(req['budget_uzs']))}. "
+          f"{e(s.get('req_note', 'Savdo checks characteristics, asks the seller about anything missing, exits before haggling on a mismatch, and never offers above your budget.'))}</p></div>"
+        + f"<h2>{e(s.get('req_funnel', 'Funnel of this run'))}</h2>" + ui.funnel_viz(funnel, lang)
+        + f"<p class='meta'>{e(s.get('funnel_note', funnel['note']))}</p>"
+        + f"<h2>{e(s.get('req_cards', 'Result cards'))}</h2>" + cards
+        + f"<p><a class='back' href='/'>{e(s.get('req_new', 'New request'))}</a> · <a class='back' href='/demo'>{e(s.get('req_guided', 'Guided demo'))}</a> · "
+          f"<a class='back' href='/watch'>{e(s.get('req_watch', 'Watch a new post arrive'))}</a></p>"
     )
     return _page("Savdo AI: your request", body, lang=lang, active="search")
 
@@ -521,7 +625,9 @@ def _budget_gap_panel(payload: dict, lang: str) -> str:
     return ui.budget_gap_html(s, payload["query"], float(budget), float(floor), alternatives, None)
 
 
-def _result_cards_html(payload: dict) -> str:
+def _result_cards_html(payload: dict, lang: str = "en") -> str:
+    s = get_strings(lang)
+    e = html.escape
     cards = []
     budget = payload["budget_usd"]
     share_text = quote_plus(f"Savdo AI found this for me: {payload['query']} within ${int(budget) if budget else ''}")
@@ -529,105 +635,109 @@ def _result_cards_html(payload: dict) -> str:
         storage = f" · {r['storage_gb']} GB" if r["storage_gb"] else ""
         price_usd = fmt_usd(r["price_usd"])
         price_uzs = fmt_uzs(r["price_uzs"])
-        badge = ("<span class='badge in'>In budget</span>" if r["within_budget"]
-                 else f"<span class='badge over'>Above budget · haggle target {html.escape(fmt_usd(budget))}</span>")
+        badge = (f"<span class='badge in'>{e(s.get('res_in_budget', 'In budget'))}</span>" if r["within_budget"]
+                 else f"<span class='badge over'>{e(s.get('res_above_budget', 'Above budget · haggle target'))} {e(fmt_usd(budget))}</span>")
         notes = "".join(
-            f"<span class='{_note_class(n)}'>{html.escape(n)}</span>" for n in r["condition_notes"]
+            f"<span class='{_note_class(n)}'>{e(_t_note(n, s))}</span>" for n in r["condition_notes"]
         )
-        notes_plain = ", ".join(r["condition_notes"]) or "No damage mentioned"
+        notes_plain = ", ".join(_t_note(n, s) for n in r["condition_notes"]) or s.get("note_no_damage", "No damage mentioned")
         clean = 0 if (r.get("damage_flags") or _DAMAGE_NOTES & set(r["condition_notes"])) else 1
         haggle_url = (
             f"/haggle?title={quote_plus(r['title'])}"
-            f"&price={r['price_usd'] or ''}&budget={budget or ''}"
+            f"&price={r['price_usd'] or ''}&budget={budget or ''}&lang={lang}"
         )
-        battery = f"{r['battery_pct']}%" if r.get("battery_pct") else "not stated"
-        storage_v = f"{r['storage_gb']} GB" if r.get("storage_gb") else "not stated"
+        battery = f"{r['battery_pct']}%" if r.get("battery_pct") else s.get("res_not_stated", "not stated")
+        storage_v = f"{r['storage_gb']} GB" if r.get("storage_gb") else s.get("res_not_stated", "not stated")
         under = ""
         if budget and r["price_usd"] is not None:
             if r["within_budget"] and not clean:
-                under = f"<p class='line reason' style='color:#9a6700'>Under budget by {html.escape(fmt_usd(budget - r['price_usd']))}, but condition is flagged below</p>"
+                under = f"<p class='line reason' style='color:#9a6700'>{e(s.get('res_under_flagged', 'Under budget by {x}, but condition is flagged below').format(x=fmt_usd(budget - r['price_usd'])))}</p>"
             elif r["within_budget"]:
-                under = f"<p class='line reason' style='color:#0a5c3b'>Under your budget by {html.escape(fmt_usd(budget - r['price_usd']))}</p>"
+                under = f"<p class='line reason' style='color:#0a5c3b'>{e(s.get('res_under', 'Under your budget by {x}').format(x=fmt_usd(budget - r['price_usd'])))}</p>"
             else:
-                under = f"<p class='line reason' style='color:#9a6700'>Savdo will haggle toward {html.escape(fmt_usd(budget))}</p>"
+                under = f"<p class='line reason' style='color:#9a6700'>{e(s.get('res_haggle_toward', 'Savdo will haggle toward {x}').format(x=fmt_usd(budget)))}</p>"
+        reason_txt = _t_reason(r["reason"], s)
         cards.append(
             f"<article class='rcard' data-price-usd='{r['price_usd'] or ''}' data-score='{r.get('score') or 0}' "
             f"data-mileage='{_mileage_of(r)}' data-clean='{clean}' data-inbudget='{1 if r['within_budget'] else 0}' "
-            f"data-url='{html.escape(r['url'], quote=True)}' data-title='{html.escape(r['title'], quote=True)}' "
-            f"data-notes='{html.escape(notes_plain, quote=True)}' data-location='{html.escape(r['location'] or '', quote=True)}' "
-            f"data-source='{html.escape(r['source'], quote=True)}' data-reason='{html.escape(r['reason'], quote=True)}' "
-            f"data-price-label='{html.escape(price_usd, quote=True)}'>"
+            f"data-url='{e(r['url'], quote=True)}' data-title='{e(r['title'], quote=True)}' "
+            f"data-notes='{e(notes_plain, quote=True)}' data-location='{e(r['location'] or '', quote=True)}' "
+            f"data-source='{e(r['source'], quote=True)}' data-reason='{e(reason_txt, quote=True)}' "
+            f"data-price-label='{e(price_usd, quote=True)}'>"
             + ui.card_art("", r["title"])
-            + f"<span class='rank'>#{i} · {html.escape(r['source'])}</span>"
-            + f"<button type='button' class='fav' data-url='{html.escape(r['url'], quote=True)}' aria-label='Save to favorites'>"
+            + f"<span class='rank'>#{i} · {e(r['source'])}</span>"
+            + f"<button type='button' class='fav' data-url='{e(r['url'], quote=True)}' aria-label='{e(s.get('res_fav', 'Save to favorites'), quote=True)}'>"
               "<svg width='19' height='19' viewBox='0 0 24 24'><path d='M12 20.5C7 16.5 3.5 13.3 3.5 9.6 3.5 7 5.5 5 8 5c1.6 0 3.1.8 4 2.1C12.9 5.8 14.4 5 16 5c2.5 0 4.5 2 4.5 4.6 0 3.7-3.5 6.9-8.5 10.9z'/></svg></button>"
             + "<div class='body'>"
-            + f"<h3>{i}. {html.escape(r['title'])}{storage}</h3>"
-            + f"<div class='pricerow'><span class='price price-main' data-usd='{html.escape(price_usd, quote=True)}' data-uzs='{html.escape(price_uzs, quote=True)}'>{html.escape(price_usd)}</span>"
-              f"<span class='uzs price-alt' data-usd='{html.escape(price_usd, quote=True)}' data-uzs='{html.escape(price_uzs, quote=True)}'>({html.escape(price_uzs)})</span> {badge}</div>"
+            + f"<h3>{i}. {e(r['title'])}{storage}</h3>"
+            + f"<div class='pricerow'><span class='price price-main' data-usd='{e(price_usd, quote=True)}' data-uzs='{e(price_uzs, quote=True)}'>{e(price_usd)}</span>"
+              f"<span class='uzs price-alt' data-usd='{e(price_usd, quote=True)}' data-uzs='{e(price_uzs, quote=True)}'>({e(price_uzs)})</span> {badge}</div>"
             + under
             + f"<div class='notes'>{notes}</div>"
-            + f"<p class='line reason'>{html.escape(r['reason'])}</p>"
+            + f"<p class='line reason'>{e(reason_txt)}</p>"
             + "<div class='specgrid'>"
-              f"<div>Storage<b>{html.escape(storage_v)}</b></div>"
-              f"<div>Battery<b>{html.escape(battery)}</b></div>"
-              f"<div>Location<b>{html.escape(r['location'] or 'Not listed')}</b></div>"
-              f"<div>Source<b>{html.escape(r['source'])}</b></div></div>"
+              f"<div>{e(s.get('res_storage', 'Storage'))}<b>{e(storage_v)}</b></div>"
+              f"<div>{e(s.get('res_battery', 'Battery'))}<b>{e(battery)}</b></div>"
+              f"<div>{e(s.get('res_location', 'Location'))}<b>{e(r['location'] or s.get('res_not_listed', 'Not listed'))}</b></div>"
+              f"<div>{e(s.get('res_source', 'Source'))}<b>{e(r['source'])}</b></div></div>"
             + "<div class='actions'>"
-            + f"<a class='haggle' href='{html.escape(haggle_url, quote=True)}'>Haggle for me</a>"
-            + f"<a class='buy' href='{html.escape(r['url'], quote=True)}' target='_blank' rel='noopener' data-recent='{html.escape(r['url'], quote=True)}' data-title='{html.escape(r['title'], quote=True)}' data-price='{html.escape(price_usd, quote=True)}'>Open listing</a>"
-            + f"<button type='button' class='share copy-link' data-url='{html.escape(r['url'], quote=True)}'>Copy link</button>"
-            + f"<a class='share' href='https://t.me/share/url?url={quote_plus(r['url'])}&amp;text={share_text}' target='_blank' rel='noopener'>Share to Telegram</a>"
-            + f"<button type='button' class='share share-card' data-title='{html.escape(r['title'], quote=True)}' data-price='{html.escape(price_usd, quote=True)}' data-reason='{html.escape(r['reason'], quote=True)}' data-notes='{html.escape(notes_plain, quote=True)}'>Share card</button>"
-            + f"<label class='cmp'><input type='checkbox' aria-label='Compare this listing'> Compare</label>"
+            + f"<a class='haggle' href='{e(haggle_url, quote=True)}'>{e(s.get('res_haggle_me', 'Haggle for me'))}</a>"
+            + f"<a class='buy' href='{e(r['url'], quote=True)}' target='_blank' rel='noopener' data-recent='{e(r['url'], quote=True)}' data-title='{e(r['title'], quote=True)}' data-price='{e(price_usd, quote=True)}'>{e(s.get('card_open_listing', 'Open listing'))}</a>"
+            + f"<button type='button' class='share copy-link' data-url='{e(r['url'], quote=True)}'>{e(s.get('res_copy', 'Copy link'))}</button>"
+            + f"<a class='share' href='https://t.me/share/url?url={quote_plus(r['url'])}&amp;text={share_text}' target='_blank' rel='noopener'>{e(s.get('res_share_tg', 'Share to Telegram'))}</a>"
+            + f"<button type='button' class='share share-card' data-title='{e(r['title'], quote=True)}' data-price='{e(price_usd, quote=True)}' data-reason='{e(reason_txt, quote=True)}' data-notes='{e(notes_plain, quote=True)}'>{e(s.get('res_share_card', 'Share card'))}</button>"
+            + f"<label class='cmp'><input type='checkbox' aria-label='{e(s.get('res_compare', 'Compare'), quote=True)}'> {e(s.get('res_compare', 'Compare'))}</label>"
             + "</div></div></article>"
         )
     if not cards:
-        cards = ["<div class='empty'><p><strong>No listings found.</strong> Try a shorter name "
-                 "(for example: iPhone 15 Pro), a higher budget, or one of the examples above.</p></div>"]
+        cards = [f"<div class='empty'><p><strong>{e(s.get('res_empty_title', 'No listings found.'))}</strong> "
+                 f"{e(s.get('res_empty_text', 'Try a shorter name (for example: iPhone 15 Pro), a higher budget, or one of the examples above.'))}</p></div>"]
     return "".join(cards)
 
 
 def _results_grid_html(payload: dict, lang: str = "en") -> str:
+    s = get_strings(lang)
+    e = html.escape
     toolbar = (
         "<div class='toolbar'><div class='fchips' role='group' aria-label='Filter results'>"
-        "<button type='button' class='fchip on' data-filter='all'>All</button>"
-        "<button type='button' class='fchip' data-filter='inbudget'>In budget</button>"
-        "<button type='button' class='fchip' data-filter='clean'>Clean only</button>"
-        "<button type='button' class='fchip' data-filter='fav'>Favorites</button></div>"
+        f"<button type='button' class='fchip on' data-filter='all'>{e(s.get('tb_all', 'All'))}</button>"
+        f"<button type='button' class='fchip' data-filter='inbudget'>{e(s.get('res_in_budget', 'In budget'))}</button>"
+        f"<button type='button' class='fchip' data-filter='clean'>{e(s.get('tb_clean', 'Clean only'))}</button>"
+        f"<button type='button' class='fchip' data-filter='fav'>{e(s.get('tb_fav', 'Favorites'))}</button></div>"
         "<span class='spacer'></span>"
         "<div class='cur-toggle' role='group' aria-label='Currency'>"
         "<button type='button' data-cur-btn='usd' class='on'>USD</button>"
         "<button type='button' data-cur-btn='uzs'>UZS</button></div>"
-        "<label style='font-size:13px;color:var(--muted);font-weight:650'>Sort "
+        f"<label style='font-size:13px;color:var(--muted);font-weight:650'>{e(s.get('tb_sort', 'Sort'))} "
         "<select class='sortsel' id='sort-sel' aria-label='Sort results'>"
-        "<option value='value'>Best value</option><option value='cheap'>Cheapest first</option>"
-        "<option value='mileage'>Lowest mileage</option></select></label></div>"
+        f"<option value='value'>{e(s.get('tb_value', 'Best value'))}</option><option value='cheap'>{e(s.get('tb_cheap', 'Cheapest first'))}</option>"
+        f"<option value='mileage'>{e(s.get('tb_mileage', 'Lowest mileage'))}</option></select></label></div>"
     )
     return (
         toolbar
-        + "<div class='results' id='results-grid'>" + _result_cards_html(payload) + "</div>"
-        + "<div class='comparebar' id='comparebar'><span id='compare-count'>0 selected</span>"
-          "<button type='button' id='compare-open'>Compare</button></div>"
+        + "<div class='results' id='results-grid'>" + _result_cards_html(payload, lang) + "</div>"
+        + f"<div class='comparebar' id='comparebar'><span id='compare-count'>0 {e(s.get('cmp_selected', 'selected'))}</span>"
+          f"<button type='button' id='compare-open'>{e(s.get('res_compare', 'Compare'))}</button></div>"
         + "<div class='modal' id='compare-modal' role='dialog' aria-label='Compare listings'><div class='sheet'>"
-          "<div style='display:flex;justify-content:space-between;align-items:center'><h2 style='margin:0'>Compare</h2>"
-          "<button type='button' class='ghostbtn' id='compare-close'>Close</button></div>"
+          f"<div style='display:flex;justify-content:space-between;align-items:center'><h2 style='margin:0'>{e(s.get('res_compare', 'Compare'))}</h2>"
+          f"<button type='button' class='ghostbtn' id='compare-close'>{e(s.get('cmp_close', 'Close'))}</button></div>"
           "<div id='compare-body' style='margin-top:14px'></div></div></div>"
     )
 
 
 def render_results_html(payload: dict, lang: str = "en") -> str:
     sources = " · ".join(f"{k}: {v}" for k, v in payload["sources"].items())
+    s = get_strings(lang)
     if payload.get("cached"):
         mins = max(1, round(payload.get("cached_age_s", 0) / 60))
-        freshness = f"Cached results, refreshed {mins} min ago (cache keeps repeat searches stay instant; re-search after 10 min for fresh listings)."
+        freshness = s.get("res_cached", "Cached results, refreshed {n} min ago (the cache keeps repeat searches instant; re-search after 10 min for fresh listings).").format(n=mins)
     else:
-        freshness = "Live results, fetched just now."
+        freshness = s.get("res_live", "Live results, fetched just now.")
     budget = payload["budget_usd"]
     body = (
         _header(lang)
         + _search_form(payload["query"], str(int(budget)) if budget else "", payload.get("location", ""), lang, compact=True)
-        + f"<p class='meta'>{len(payload['results'])} option(s) · Budget {html.escape(fmt_usd(budget))} · Sources checked: {html.escape(sources)} · {html.escape(freshness)}</p>"
+        + f"<p class='meta'>{len(payload['results'])} {html.escape(s.get('res_options', 'option(s)'))} · {html.escape(s.get('res_budget', 'Budget'))} {html.escape(fmt_usd(budget))} · {html.escape(s.get('res_sources', 'Sources checked'))}: {html.escape(sources)} · {html.escape(freshness)}</p>"
         + _budget_gap_panel(payload, lang)
         + "<div class='skel' id='skeleton' aria-hidden='true'><div class='s'></div><div class='s'></div></div>"
         + _results_grid_html(payload, lang)
@@ -645,7 +755,9 @@ def _agent_results_fragment(run: dict, lang: str = "en") -> str:
         "results": search.get("results", []), "cached": False, "cached_age_s": 0,
     }
     funnel = result.get("funnel") or {}
-    cards_html = "".join(render_card_html(c) for c in (result.get("cards") or []))
+    cards_html = "".join(render_card_html(c, lang) for c in (result.get("cards") or []))
+    s = get_strings(lang)
+    e = html.escape
     band = result.get("price_band") or {}
     band_html = ""
     if band.get("count"):
@@ -661,29 +773,28 @@ def _agent_results_fragment(run: dict, lang: str = "en") -> str:
             if budget_x is not None else ""
         )
         band_html = (
-            "<h3>Market price band (this run)</h3>"
+            f"<h3>{e(s.get('band_title', 'Market price band (this run)'))}</h3>"
             "<svg viewBox='0 0 100 24' width='100%' height='36' role='img' "
             "aria-label='Market price band'>"
             f"<rect x='{_x(band['p25_usd'])}' y='8' width='{max(2.0, _x(band['p75_usd']) - _x(band['p25_usd']))}' height='8' fill='#f3c1a8' rx='2'/>"
             f"<line x1='{_x(band['median_usd'])}' y1='5' x2='{_x(band['median_usd'])}' y2='19' stroke='#7c2d12' stroke-width='2'/>"
             f"<line x1='{_x(lo)}' y1='12' x2='{_x(hi)}' y2='12' stroke='#a8a29e' stroke-width='1'/>"
             + budget_mark + "</svg>"
-            f"<p class='line'>Credible listings: {int(band['count'])} · floor {fmt_usd(lo)} · "
-            f"median {fmt_usd(band['median_usd'])} · top {fmt_usd(hi)}"
-            + (f" · your budget {fmt_usd(band['budget_usd'])} (red line)" if band.get("budget_usd") else "")
-            + ". Bait prices excluded.</p>"
+            f"<p class='line'>{e(s.get('band_credible', 'Credible listings'))}: {int(band['count'])} · {e(s.get('band_floor', 'floor'))} {fmt_usd(lo)} · "
+            f"{e(s.get('band_median', 'median'))} {fmt_usd(band['median_usd'])} · {e(s.get('band_top', 'top'))} {fmt_usd(hi)}"
+            + (f" · {e(s.get('band_your_budget', 'your budget'))} {fmt_usd(band['budget_usd'])} ({e(s.get('band_red_line', 'red line'))})" if band.get("budget_usd") else "")
+            + f". {e(s.get('band_bait', 'Bait prices excluded.'))}</p>"
         )
-    s = get_strings(lang)
     return (
-        "<h2 class='big'>Agent results</h2>"
-        f"<p class='lede'>{html.escape(s.get('result_best', ''))} "
-        f"{html.escape(s.get('result_nodeal', ''))} "
-        f"{html.escape(s.get('result_flagged', ''))}</p>"
-        + ui.funnel_viz(funnel)
+        f"<h2 class='big'>{e(s.get('agent_results', 'Agent results'))}</h2>"
+        f"<p class='lede'>{e(s.get('result_best', ''))} "
+        f"{e(s.get('result_nodeal', ''))} "
+        f"{e(s.get('result_flagged', ''))}</p>"
+        + ui.funnel_viz(funnel, lang)
         + band_html
         + _budget_gap_panel(payload, lang)
-        + ("<h3>Your cards</h3>" + cards_html if cards_html else "")
-        + "<h3>Marketplace options</h3>"
+        + (f"<h3>{e(s.get('agent_cards', 'Your cards'))}</h3>" + cards_html if cards_html else "")
+        + f"<h3>{e(s.get('agent_market', 'Marketplace options'))}</h3>"
         + _results_grid_html(payload, lang)
     )
 
@@ -784,7 +895,7 @@ def _ex_rows(s: dict, ask: str, agreed: str, saved: str, fee: str, keep: str) ->
         f"<div class='r'><span>{html.escape(s.get('price_ask', 'Seller asking price'))}</span><b>{html.escape(ask)}</b></div>"
         f"<div class='r'><span>{html.escape(s.get('price_agreed', 'Agreed price'))}</span><b>{html.escape(agreed)}</b></div>"
         f"<div class='r save'><span>{html.escape(s.get('price_saved', 'You save'))}</span><b>{html.escape(saved)}</b></div>"
-        f"<div class='r fee'><span>{html.escape(s.get('price_fee', 'Savdo fee (10%)'))}</span><b>{html.escape(fee)}</b></div>"
+        f"<div class='r fee'><span>{html.escape(s.get('price_fee', 'Savdo commission (10%)'))}</span><b>{html.escape(fee)}</b></div>"
         f"<div class='r'><span>{html.escape(s.get('price_keep', 'You keep'))}</span><b>{html.escape(keep)}</b></div>"
         "</div>"
     )
@@ -837,7 +948,7 @@ def _pricing_section(s: dict) -> str:
         "<input id='calc-agreed' type='number' min='0' step='1' value='8750' inputmode='decimal'></label>"
         "<div class='calc-out'>"
         f"<div class='cell save'><b id='calc-saved'>$0</b><span>{html.escape(s.get('price_saved', 'You save'))}</span></div>"
-        f"<div class='cell fee'><b id='calc-fee'>$0</b><span>{html.escape(s.get('price_fee', 'Savdo fee (10%)'))}</span></div>"
+        f"<div class='cell fee'><b id='calc-fee'>$0</b><span>{html.escape(s.get('price_fee', 'Savdo commission (10%)'))}</span></div>"
         f"<div class='cell'><b id='calc-keep'>$0</b><span>{html.escape(s.get('price_keep', 'You keep'))}</span></div>"
         "</div><p class='calc-uzs' id='calc-uzs'></p>"
         "</div></div></section>"
@@ -897,19 +1008,20 @@ def _result_explain_section(s: dict) -> str:
     )
 
 
-def _replay_rows(transcript: list) -> str:
+def _replay_rows(transcript: list, lang: str = "en") -> str:
+    s = get_strings(lang)
     rows = []
     for line in transcript or []:
         if line.startswith("BOT:"):
             rows.append(
                 "<div class='msgrow buyer'><div class='bubble buyer'>"
-                f"<span class='who'>Savdo (for you)</span>{html.escape(_clean_line(line[4:]))}</div>"
+                f"<span class='who'>{html.escape(s.get('card_who_savdo', 'Savdo (for you)'))}</span>{html.escape(_clean_line(line[4:]))}</div>"
                 "<div class='avatar' aria-hidden='true'>S</div></div>"
             )
         elif line.startswith("SELLER:"):
             rows.append(
                 "<div class='msgrow seller-row'><div class='avatar seller' aria-hidden='true'>?</div>"
-                f"<div class='bubble seller'><span class='who'>Seller</span>{html.escape(_clean_line(line[7:]))}</div></div>"
+                f"<div class='bubble seller'><span class='who'>{html.escape(s.get('card_who_seller', 'Seller'))}</span>{html.escape(_clean_line(line[7:]))}</div></div>"
             )
         elif line.startswith("PING:"):
             rows.append(f"<div class='bubble system'>{html.escape(_clean_line(line[5:]))}</div>")
@@ -997,7 +1109,7 @@ def render_home_html(lang: str = "en", joined: bool | None = None) -> str:
         for who, text in (_best.transcript if _best else []):
             tag = {"bot": "BOT", "seller": "SELLER", "system": "PING"}.get(who, "PING")
             _lines.append(f"{tag}: {text}")
-        replay_rows = _replay_rows(_lines)
+        replay_rows = _replay_rows(_lines, lang)
     except Exception:
         replay_rows = ""
     watch = (
@@ -1008,7 +1120,7 @@ def render_home_html(lang: str = "en", joined: bool | None = None) -> str:
         "<div class='watch-grid'>"
         "<div class='replay-panel'><div class='chathead'>"
         "<div class='avatar seller' aria-hidden='true'>?</div>"
-        "<div><div class='t'>Cobalt 2021 seller</div><div class='s'>Savdo asks, checks, then haggles</div></div>"
+        f"<div><div class='t'>{html.escape(s.get('watch_seller', 'Cobalt 2021 seller'))}</div><div class='s'>{html.escape(s.get('watch_seller_sub', 'Savdo asks, checks, then haggles'))}</div></div>"
         "<span class='badge in' style='margin-left:auto'>125 → 112 mln</span></div>"
         f"<div class='chat' id='replay-chat'>{replay_rows}</div>"
         f"<div class='chatbtns'><button type='button' class='ghostbtn' id='replay-play'>{html.escape(s.get('watch_play', 'Replay the chat'))}</button></div></div>"
@@ -1206,67 +1318,69 @@ def _clean_line(text: str) -> str:
 
 
 def render_haggle_html(payload: dict) -> str:
+    lang = payload.get("language") if payload.get("language") in ("en", "uz", "ru") else "en"
+    s = get_strings(lang)
+    e = html.escape
     rows = []
     for line in payload["transcript"]:
         if line.startswith("BOT:"):
             rows.append(
                 "<div class='msgrow buyer'><div class='bubble buyer'>"
-                f"<span class='who'>Savdo (for you)</span>{html.escape(_clean_line(line[4:]))}</div>"
+                f"<span class='who'>{e(s.get('card_who_savdo', 'Savdo (for you)'))}</span>{e(_clean_line(line[4:]))}</div>"
                 "<div class='avatar' aria-hidden='true'>S</div></div>"
             )
         elif line.startswith("SELLER:"):
             rows.append(
                 "<div class='msgrow seller-row'><div class='avatar seller' aria-hidden='true'>?</div>"
-                f"<div class='bubble seller'><span class='who'>Seller</span>{html.escape(_clean_line(line[7:]))}</div></div>"
+                f"<div class='bubble seller'><span class='who'>{e(s.get('card_who_seller', 'Seller'))}</span>{e(_clean_line(line[7:]))}</div></div>"
             )
         elif line.startswith("PING:"):
-            rows.append(f"<div class='bubble system'>{html.escape(_clean_line(line[5:]))}</div>")
+            rows.append(f"<div class='bubble system'>{e(_clean_line(line[5:]))}</div>")
     outcome = payload["outcome"]
     agreed = payload["agreed_price_usd"]
     seller_usd = payload["seller_price_usd"]
     budget_usd = payload["budget_usd"]
     if agreed:
-        banner_cls, banner_text = "deal", f"Deal at {fmt_usd(agreed)}"
+        banner_cls, banner_text = "deal", s.get("hag_deal_at", "Deal at {x}").format(x=fmt_usd(agreed))
         savings = max(0.0, seller_usd - agreed)
-        third = f"<div class='cell'><b>{html.escape(fmt_usd(savings))}</b><span>You save vs asking price</span></div>"
+        third = f"<div class='cell'><b>{e(fmt_usd(savings))}</b><span>{e(s.get('hag_you_save', 'You save vs asking price'))}</span></div>"
     elif outcome == "WALK_AWAY":
-        banner_cls, banner_text = "walk", "Walked away: seller stayed above your budget"
-        third = "<div class='cell'><b>$0</b><span>You pay nothing. No deal, no fee</span></div>"
+        banner_cls, banner_text = "walk", s.get("hag_walk", "Walked away: seller stayed above your budget")
+        third = f"<div class='cell'><b>$0</b><span>{e(s.get('hag_pay_nothing', 'You pay nothing. No deal, no commission'))}</span></div>"
     elif outcome == "HANDOFF":
-        banner_cls, banner_text = "needs", "Needs you: the seller asked something only you can answer"
-        third = "<div class='cell'><b>You</b><span>One question only you can answer</span></div>"
+        banner_cls, banner_text = "needs", s.get("hag_needs", "Needs you: the seller asked something only you can answer")
+        third = f"<div class='cell'><b>{e(s.get('hag_you', 'You'))}</b><span>{e(s.get('hag_one_question', 'One question only you can answer'))}</span></div>"
     else:
-        banner_cls, banner_text = "walk", f"Outcome: {outcome}"
-        third = "<div class='cell'><b>—</b><span>Outcome</span></div>"
-    back_url = f"/search?q={quote_plus(payload['title'])}&budget={payload['budget_usd'] or ''}"
+        banner_cls, banner_text = "walk", f"{s.get('hag_outcome', 'Outcome')}: {outcome}"
+        third = f"<div class='cell'><b>—</b><span>{e(s.get('hag_outcome', 'Outcome'))}</span></div>"
+    back_url = f"/search?q={quote_plus(payload['title'])}&budget={payload['budget_usd'] or ''}&lang={lang}"
     body = (
-        _header()
-        + f"<h2>Haggle demo: {html.escape(payload['title'])}</h2>"
-        + f"<p class='meta'>Seller asks {html.escape(fmt_usd(seller_usd))} · "
-          f"Your budget {html.escape(fmt_usd(budget_usd))} · Language: {html.escape(payload['language'])}</p>"
-        + f"<div class='outcome {banner_cls}'>{html.escape(banner_text)}</div>"
+        _header(lang)
+        + f"<h2>{e(s.get('hag_title', 'Haggle demo:'))} {e(payload['title'])}</h2>"
+        + f"<p class='meta'>{e(s.get('hag_seller_asks', 'Seller asks'))} {e(fmt_usd(seller_usd))} · "
+          f"{e(s.get('hag_your_budget', 'Your budget'))} {e(fmt_usd(budget_usd))} · {e(s.get('hag_language', 'Language'))}: {e(payload['language'])}</p>"
+        + f"<div class='outcome {banner_cls}'>{e(banner_text)}</div>"
         + "<div class='savecard'>"
-          f"<div class='cell'><b>{html.escape(fmt_usd(seller_usd))}</b><span>Seller asking price</span></div>"
-          f"<div class='cell'><b>{html.escape(fmt_usd(budget_usd))}</b><span>Your max, enforced in code</span></div>"
+          f"<div class='cell'><b>{e(fmt_usd(seller_usd))}</b><span>{e(s.get('hag_asking_price', 'Seller asking price'))}</span></div>"
+          f"<div class='cell'><b>{e(fmt_usd(budget_usd))}</b><span>{e(s.get('hag_max_code', 'Your max, enforced in code'))}</span></div>"
           + third + "</div>"
-        + "<p class='demo-note'>Demo simulation with a simulated seller. Savdo never offers above "
-          "your budget. Live haggling with the real seller runs in Telegram once your account is connected.</p>"
+        + f"<p class='demo-note'>{e(s.get('hag_demo_note', 'Demo simulation with a simulated seller. Savdo never offers above your budget. Live haggling with the real seller runs in Telegram once your account is connected.'))}</p>"
         + "<div class='chatwrap'><div class='chathead'>"
           "<div class='avatar seller' aria-hidden='true'>?</div>"
-          "<div><div class='t'>Seller</div><div class='s'>simulated seller · Savdo negotiates for you</div></div>"
-          "<span class='badge in' style='margin-left:auto'>Savdo active</span></div>"
+          f"<div><div class='t'>{e(s.get('card_who_seller', 'Seller'))}</div><div class='s'>{e(s.get('hag_sim_seller', 'simulated seller · Savdo negotiates for you'))}</div></div>"
+          f"<span class='badge in' style='margin-left:auto'>{e(s.get('hag_active', 'Savdo active'))}</span></div>"
         + "<div class='chat' id='haggle-chat'>" + "".join(rows)
         + "<div class='typing' id='typing' aria-hidden='true'><i></i><i></i><i></i></div></div>"
-        + "<div class='chatbtns'><button type='button' class='ghostbtn' id='chat-replay'>Replay chat</button>"
-          "<button type='button' class='ghostbtn' id='chat-showall'>Show all</button></div></div>"
-        + "<div class='card'><h3>Next steps</h3>"
-          "<p class='line'>1. Savdo pings you only at your price. You inspect the item and check documents yourself.</p>"
-          "<p class='line'>2. You pay Savdo 10% of savings through Click or Payme in the bot, only on success.</p>"
-          "<p class='line'>3. The seller contact opens after payment. No savings, commission 0.</p></div>"
-        + f"<p><a class='back' href='{html.escape(back_url, quote=True)}'>&larr; Back to results</a> · "
-          "<a class='back' href='/'>New search</a></p>"
+        + f"<div class='chatbtns'><button type='button' class='ghostbtn' id='chat-replay'>{e(s.get('hag_replay', 'Replay chat'))}</button>"
+          f"<button type='button' class='ghostbtn' id='chat-showall'>{e(s.get('hag_show_all', 'Show all'))}</button></div></div>"
+        + f"<div class='card'><h3>{e(s.get('hag_next', 'Next steps'))}</h3>"
+          f"<p class='line'>{e(s.get('hag_next1', '1. Savdo pings you only at your price. You inspect the item and check documents yourself.'))}</p>"
+          f"<p class='line'>{e(s.get('hag_next2', '2. You pay Savdo 10% of savings through Click or Payme in the bot, only on success.'))}</p>"
+          f"<p class='line'>{e(s.get('hag_next3', '3. The seller contact opens after payment. No savings, commission 0.'))}</p></div>"
+        + f"<p><a class='back' href='{e(back_url, quote=True)}'>&larr; {e(s.get('hag_back', 'Back to results'))}</a> · "
+          f"<a class='back' href='/'>{e(s.get('hag_new_search', 'New search'))}</a></p>"
     )
-    return _page(f"Savdo AI haggle: {payload['title']}", body)
+    return _page(f"Savdo AI haggle: {payload['title']}", body, lang=lang)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -1567,25 +1681,29 @@ class Handler(BaseHTTPRequestHandler):
                                  "invoice": receipt["invoice"], "receipt": receipt,
                                  "proof_card": {"text": proof["text"], "html": proof["html"]}})
                 return
+            pay_lang = form.get("lang") or "en"
+            if pay_lang not in ("en", "uz", "ru"):
+                pay_lang = "en"
+            s = get_strings(pay_lang)
+            e = html.escape
             body = (
-                _header()
-                + "<h2>Demo payment successful</h2>"
-                + "<p class='paid-note'>Click/Payme simulation: no real money moved. "
-                  "In the bot this payment happens inside Telegram, and the contact opens right after.</p>"
-                + render_card_html(card_dict)
-                + "<h3>Demo invoice</h3>"
-                + f"<div class='kv'><span>Invoice</span><b>{html.escape(receipt['invoice']['id'])}</b></div>"
-                + f"<div class='kv'><span>Receipt</span><b>{html.escape(receipt['id'])}</b></div>"
-                + f"<div class='kv'><span>Fee paid (demo)</span><b>{html.escape(fmt_uzs(receipt['invoice']['total_due_uzs']))}</b></div>"
-                + f"<p class='line'>{html.escape(receipt['note']['en'])}</p>"
-                + "<h3>Your savings proof card</h3>"
+                _header(pay_lang)
+                + f"<h2>{e(s.get('pay_title', 'Demo payment successful'))}</h2>"
+                + f"<p class='paid-note'>{e(s.get('pay_note', 'Click/Payme simulation: no real money moved. In the bot this payment happens inside Telegram, and the contact opens right after.'))}</p>"
+                + render_card_html(card_dict, pay_lang)
+                + f"<h3>{e(s.get('pay_invoice', 'Demo invoice'))}</h3>"
+                + f"<div class='kv'><span>{e(s.get('pay_invoice_id', 'Invoice'))}</span><b>{e(receipt['invoice']['id'])}</b></div>"
+                + f"<div class='kv'><span>{e(s.get('pay_receipt', 'Receipt'))}</span><b>{e(receipt['id'])}</b></div>"
+                + f"<div class='kv'><span>{e(s.get('pay_fee', 'Commission paid (demo)'))}</span><b>{e(fmt_uzs(receipt['invoice']['total_due_uzs']))}</b></div>"
+                + f"<p class='line'>{e(receipt['note'].get(pay_lang) or receipt['note']['en'])}</p>"
+                + f"<h3>{e(s.get('pay_proof_card', 'Your savings proof card'))}</h3>"
                 + proof["html"]
-                + f"<p class='line'>{html.escape(proof['text']['en'])}</p>"
-                + "<h3>Refund policy</h3>"
-                + f"<p class='line'>{html.escape(policy['en'])}</p>"
-                + "<p><a class='back' href='/'>New request</a> · <a class='back' href='/demo'>Guided demo</a></p>"
+                + f"<p class='line'>{e(proof['text'].get(pay_lang) or proof['text']['en'])}</p>"
+                + f"<h3>{e(s.get('pay_refund', 'Refund policy'))}</h3>"
+                + f"<p class='line'>{e(policy.get(pay_lang) or policy['en'])}</p>"
+                + f"<p><a class='back' href='/'>{e(s.get('req_new', 'New request'))}</a> · <a class='back' href='/demo'>{e(s.get('req_guided', 'Guided demo'))}</a></p>"
             )
-            self._send(_page("Savdo AI: contact revealed", body), "text/html; charset=utf-8")
+            self._send(_page("Savdo AI: contact revealed", body, lang=pay_lang), "text/html; charset=utf-8")
             return
         if parsed.path == "/watch/simulate":
             result = pages.run_watch_simulation()
