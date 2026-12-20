@@ -101,3 +101,15 @@ Bugun boshqa xabar yubormaymiz. Holatni tekshirib, keyingi qadamni shu yerda yoz
 
 EN: Telegram sent a limit warning, so we stopped everything at once. No more messages today. We will check the state and post the next step here.
 ```
+
+## (f) Overnight build update, post after (a)
+
+```
+Tunda Savdo kuchaydi.
+Endi agent sotuvchiga odamdek yozadi: o'zbekcha slang, ruscha va inglizcha ham bor.
+Qidiruv aniqroq: noto'g'ri model, aksessuar va arzon bait endi "best" bo'lmaydi.
+Narx sahifasi tayyor: tejashning 10 foizi, tejash bo'lmasa 0.
+265 test o'tdi. Sayt jonli: savdo-ai-production.up.railway.app
+
+EN: Overnight build update. Savdo now writes like a person (Uzbek slang, Russian, English), filters wrong models/accessories/bait strictly, and the pricing page is live: 10% of savings, 0 if no savings. 265 tests passing. Live at savdo-ai-production.up.railway.app
+```
