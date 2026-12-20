@@ -166,7 +166,9 @@ def _category_of(query: str, params: dict) -> str:
     # silently stop applying.
     if re.search(r"\d\s*(?:xonali|комнат\w*|rooms?)\b", q) or any(
             w in q for w in ("rent", "ijara", "arenda", "kvartira", "квартир",
-                             "аренд", "xonali", "uy ijaraga", "xona ijaraga")):
+                             "аренд", "xonali", "uy ijaraga", "xona ijaraga",
+                             "sherik", "xona", "yotoqxona", "комната",
+                             "roommate", "shared")):
         return "rent"
     car_words = ("cobalt", "nexia", "lacetti", "spark", "malibu", "bmw", "chevrolet",
                  "toyota", "kia", "hyundai", "gentra", "damas", "matiz", "tahoe",

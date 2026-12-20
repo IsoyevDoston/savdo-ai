@@ -352,7 +352,7 @@ class BuyerRequest:
                 req.repair = "never_opened"
             return req
 
-        if rent_m or re.search(r"\b(arenda|ijara|аренд\w*|kvartira|квартир\w*)\b", low):
+        if rent_m or re.search(r"\b(arenda|ijara|аренд\w*|kvartira|квартир\w*|xona|sherik\w*|yotoqxona|комнат\w*|roommate|shared)\b", low):
             req.category = "rent"
             if rent_m:
                 req.rooms = int(rent_m.group(1))

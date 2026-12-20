@@ -36,7 +36,7 @@ Part 2 of the demo runs the Gemini wording layer with a mocked Gemini transport 
 
 ```bash
 pip install -r requirements.txt
-pytest tests/          # 368 tests (proof.json, generated 2026-12-20)
+pytest tests/          # 370 tests (proof.json, generated 2026-12-20)
 ```
 
 Covers: closes under max, walks away at max, never offers above max, delivery/payment questions trigger handoff, Uzbek/Russian/English flows and language mirroring, price parsing (`3 500 000`, `3.5 mln`, `500 ming`), task store, seller-conversation logic, and the Gemini writer guardrails (above-max wording rejected, wrong offer rejected, no-key and API-error fallback to templates, mocked HTTP, no network).

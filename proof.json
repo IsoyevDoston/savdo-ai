@@ -1,5 +1,5 @@
 {
- "tests_total": 368,
+ "tests_total": 370,
  "tests_per_file": {
   "test_agent_run.py": 5,
   "test_agentic_e2e.py": 12,
@@ -16,7 +16,7 @@
   "test_outreach_readiness.py": 13,
   "test_pipeline100.py": 15,
   "test_reliability.py": 11,
-  "test_resilience2.py": 13,
+  "test_resilience2.py": 15,
   "test_search.py": 20,
   "test_sellable.py": 9,
   "test_seller_fsm.py": 32,

@@ -195,6 +195,23 @@ def test_battery_minimum_without_percent_sign():
     assert req.budget_uzs == 6_400_000, req.budget_uzs
 
 
+def test_shared_room_request_is_rent_with_shared_ok():
+    req = agent_run.build_request({"q": "sheriklikka xona Toshkent 2 mln", "lang": "uz"})
+    assert req.category == "rent", req.category
+    assert req.shared_ok is True, req
+    assert req.budget_uzs == 2_000_000, req.budget_uzs
+
+
+def test_storage_slash_does_not_merge_into_usd_budget():
+    from search.normalize import parse_price_text
+
+    usd, uzs = parse_price_text("Samsung Galaxy S23 12/256 400$")
+    assert usd == 400.0, usd
+    req = agent_run.build_request({"q": "Samsung Galaxy S23 12/256 400$", "lang": "en"})
+    assert req.category == "phone" and req.budget_uzs == 5_120_000, req.budget_uzs
+    assert req.storage_gb == 256 and req.ram_gb == 12, req
+
+
 def test_run_store_bounded():
     for _ in range(agent_run._MAX_RUNS + 5):
         agent_run.start_run(_params(), sources=_sources(), sync=True)

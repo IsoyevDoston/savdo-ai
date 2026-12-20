@@ -120,11 +120,14 @@ def parse_price_text(text: str) -> tuple[float | None, int | None]:
     if m:
         token = m.group(1) or m.group(2)
         # "iPhone 15 500$": the greedy token spans model + price and
-        # would read 15,500 USD. When a phone model word precedes a
-        # two-part token whose head is a small model number, the
-        # price is the last part.
+        # would read 15,500 USD. "Samsung S23 12/256 400$": the token
+        # spans storage + price and would read 256,400 USD. When a
+        # phone model word precedes a multi-part token whose head is
+        # a model number or a storage size, the price is the last part.
         parts = token.strip().split()
-        if (len(parts) > 1 and parts[0].isdigit() and int(parts[0]) < 100
+        _storage_heads = {"32", "64", "128", "256", "512", "1024"}
+        if (len(parts) > 1 and parts[0].isdigit()
+                and (int(parts[0]) < 100 or parts[0] in _storage_heads)
                 and any(w in low for w in ("iphone", "galaxy", "samsung",
                                            "redmi", "pixel", "pro max", "айфон"))):
             token = parts[-1]
