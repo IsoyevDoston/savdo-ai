@@ -81,7 +81,7 @@ class SellerConversation:
         self.writer = writer if writer is not None else GeminiWriter()
         lang = task.lang if task.lang in SUPPORTED_LANGS else "uz"
         self.engine = HaggleEngine(item=task.item, max_price=task.max_price, lang=lang)
-        self._lang_locked = task.lang in SUPPORTED_LANGS
+        self._lang_locked = False  # task lang is a default; seller's first message decides
         # Deck flow: clarify characteristics before haggling.
         self.request = BuyerRequest.from_dict(task.request) if task.request else None
         self.chars = extract_characteristics(task.listing_text or task.item)
@@ -137,10 +137,16 @@ class SellerConversation:
             # fail): never write again, whatever arrives later.
             return SellerAction(reply_to_seller=None, ping_buyer=None,
                                 state=self.engine.state)
+        # Mirror the seller's language: detect on the first real
+        # message even when the task preset a language (queue tasks
+        # always do), and use the current message's language for
+        # closing lines, so an English opt-out on an Uzbek task gets
+        # an English goodbye (round-3 deepening).
+        _detected = detect_lang(text, default=self.engine.lang)
         if not self._lang_locked:
-            # Mirror the seller's language from their first real message.
-            self.engine.lang = detect_lang(text, default=self.engine.lang)
+            self.engine.lang = _detected
             self._lang_locked = True
+        _reply_lang = _detected if _detected in SUPPORTED_LANGS else self.engine.lang
 
         # Opt-out guard (round 2 seller FSM): a stop word in any language
         # closes the conversation at once with one polite line.
@@ -152,11 +158,11 @@ class SellerConversation:
             self.task.transcript.append(("seller", text))
             closing = humanize_message(
                 "Tushunarli, rahmat! Bezovta qilmaymiz. Yaxshi kun tilaymiz."
-                if self.engine.lang == "uz" else
+                if _reply_lang == "uz" else
                 "Понял, спасибо! Больше не беспокоим. Хорошего дня!"
-                if self.engine.lang == "ru" else
+                if _reply_lang == "ru" else
                 "Understood, thank you! We will not message again. Have a good day!",
-                language=self.engine.lang)
+                language=_reply_lang)
             self.task.transcript.append(("bot", closing))
             self.engine.state = State.WALK_AWAY
             self.task.status = TaskStatus.WALKED_AWAY
@@ -170,11 +176,11 @@ class SellerConversation:
             self.task.transcript.append(("seller", text))
             refusal = humanize_message(
                 "Kechirasiz, oldindan to'lov qilmayman. Pulni faqat uchrashuvda, tovarni tekshirgandan keyin beraman."
-                if self.engine.lang == "uz" else
+                if _reply_lang == "uz" else
                 "Извините, предоплату не делаю. Плачу только при встрече, после проверки товара."
-                if self.engine.lang == "ru" else
+                if _reply_lang == "ru" else
                 "Sorry, I don't do prepayment. I pay only at the meeting, after checking the item.",
-                language=self.engine.lang)
+                language=_reply_lang)
             self.task.transcript.append(("bot", refusal))
             self.engine.state = State.HANDOFF
             self.task.status = TaskStatus.HANDOFF
@@ -195,9 +201,9 @@ class SellerConversation:
             self.task.transcript.append(("seller", text))
             closing = humanize_message(
                 "Tushundim, rahmat. Omad tilayman!"
-                if self.engine.lang == "uz" else
+                if _reply_lang == "uz" else
                 "Понял, спасибо. Удачи с продажей!"
-                if self.engine.lang == "ru" else
+                if _reply_lang == "ru" else
                 "Understood, thanks. Good luck with the sale!",
                 language=self.engine.lang)
             self.task.transcript.append(("bot", closing))

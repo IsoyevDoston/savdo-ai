@@ -1,7 +1,7 @@
 {
- "tests_total": 433,
+ "tests_total": 434,
  "tests_per_file": {
-  "test_adversarial.py": 22,
+  "test_adversarial.py": 23,
   "test_agent_run.py": 5,
   "test_agentic_e2e.py": 12,
   "test_bot_logic.py": 7,

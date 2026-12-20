@@ -264,3 +264,18 @@ def test_clarify_phase_firm_price_above_max_walks_away():
     conv.on_seller_message("95 000 000")
     assert task.status == TaskStatus.WALKED_AWAY
     assert task.agreed_price is None
+
+
+def test_optout_closing_mirrors_seller_language():
+    """English opt-out on an Uzbek task gets an English goodbye."""
+    from bot.seller import SellerConversation
+    from bot.store import HaggleTask, TaskStatus
+    task = HaggleTask(buyer_id=0, seller="olx:test", item="iPhone 15 Pro Max",
+                      max_price=6_400_000, lang="uz",
+                      listing_text="iPhone 15 Pro Max 256 GB",
+                      request={"category": "phone", "model": "iPhone 15 Pro Max",
+                               "storage_gb": 256})
+    conv = SellerConversation(task)
+    act = conv.on_seller_message("STOP. Do not message me again please")
+    assert task.status == TaskStatus.WALKED_AWAY
+    assert act.reply_to_seller and "thank you" in act.reply_to_seller.lower()
