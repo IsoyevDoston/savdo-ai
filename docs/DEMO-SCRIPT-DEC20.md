@@ -52,7 +52,7 @@ Verified at 05:36 +05 today: static/demo-video.mp4 is 66.0 seconds, 1280x720, h2
 
 Narrate the streaming stages as they appear: Understanding, Searching, Filtering, Asking sellers, Haggling, Best card.
 
-Point at the best card and read its numbers off the screen. Expected shape from the proof run: a real listing at $569 (about 6.94 mln so'm), simulated agreement at 6.25 mln so'm inside the 6.4 mln budget, saved about 694 ming so'm, commission 69 ming so'm (10% of savings).
+Point at the best card and read its numbers off the screen. Expected shape (verified live Dec 20, 2026, about 06:40 +05): a real listing at 6.3 mln so'm, simulated agreement at 5.67 mln so'm inside the 6.4 mln budget, saved 630 ming so'm, commission 63 ming so'm (10% of savings). Backup card: 6.9 mln down to 6.21 mln, saved 690 ming, commission 69 ming. All haggles are simulated on real listings; say so. If the numbers differ, read the screen, not this script.
 
 Say the honest line: "The listing is real. This negotiation is a simulation through the real engine, and the card says so."
 
@@ -60,7 +60,7 @@ Say the honest line: "The listing is real. This negotiation is a simulation thro
 
 "This is where the filter earns its keep. Year, mileage, gearbox, paint. If the listing does not say, Savdo asks first: Probegi qancha, kraska bormi? A painted or over-mileage car exits before any haggling."
 
-Numbers, read off the card on screen. Proof card: Cobalt 2022 listed at 113 mln so'm, simulated agreement 101.7 mln so'm, saved 11.3 mln so'm. Deck case on the home page: 125 mln down to 112 mln, saved 13 mln, commission 1.3 mln. Both are labeled simulations through the same pipeline.
+Numbers, read off the card on screen. Proof card: Cobalt 2022 listed at 113 mln so'm, simulated agreement 101.7 mln so'm, saved 11.3 mln so'm. Deck case on the home page: 125 mln down to 112 mln, saved 13 mln, commission 1.3 mln. Also verified live Dec 20 (agent run, about 06:40 +05): a real Cobalt listing at 124.5 mln so'm simulated to 112.0 mln, saving 12.4 mln, commission 1.245 mln. All are labeled simulations through the same pipeline.
 
 ### 1:20-1:40 Budget-gap case (click the iPhone 17 Pro Max $500 example)
 
@@ -132,4 +132,4 @@ If a run fails mid-demo, exact lines + verified numbers: docs/BACKUP-NUMBERS-CAR
 - **Market price band**: credible pool floor/median/top with the buyer's budget line; bait prices excluded.
 - **Money flow**: after demo payment the buyer gets a demo invoice (SAV- id), receipt, shareable savings proof card, and the refund policy (no savings = no fee; seller no-show = fee refunded). Demo-labeled, no real money.
 - **MCP now 7 tools**: search_listings, haggle_simulate, buyer_request_search, listing_condition, price_floor, risk_check, commission_quote. Live-tested against production.
-- **Numbers**: 364 tests green. Agent end-to-end p50 about 4s live. Mentor Q&A sheet: docs/MENTOR-QA-DEC20.md.
+- **Numbers**: 429 tests green. Agent end-to-end p50 about 4s live. Mentor Q&A sheet: docs/MENTOR-QA-DEC20.md.

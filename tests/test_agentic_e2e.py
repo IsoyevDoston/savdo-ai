@@ -215,7 +215,8 @@ def test_iphone15_strict_filter_commission_and_gate():
     # Contact gated until the demo commission step.
     assert best["seller_contact"] is None and best["contact_gated"] is True
     assert best["haggle_mode"] == "simulated" and "simulation" in best["haggle_label"]
-    assert "simulated sellers on real listings" in _step(run, "haggling")["detail"]
+    # Step text follows the run language (uz by default).
+    assert "simulyatsiya qilingan sotuvchilar" in _step(run, "haggling")["detail"]
     paid = demo_pay(best["id"])
     assert paid is not None and paid.to_dict()["seller_contact"] == "@seller_clean"
     assert paid.to_dict()["contact_gated"] is False
@@ -317,7 +318,7 @@ def test_iphone17_gap_no_fake_deal_accessory_excluded():
     gap = run["result"]["budget_gap"]
     assert gap and gap["floor_usd"] == 1280 and gap["gap_usd"] == 780, gap
     assert _step(run, "card")["data"]["budget_gap"] == gap
-    assert "Market floor $1,280" in _step(run, "card")["detail"]
+    assert "Bozor chegarasi $1,280" in _step(run, "card")["detail"]
     assert _step(run, "haggling")["data"]["over_budget_offers"] == 0
     filt = _step(run, "filtering")
     verdicts = {v["title"]: v for v in filt["data"]["verdicts"]}
@@ -540,7 +541,7 @@ def test_agent_console_streaming_counts_and_source_failure():
     searching = [s for s in run["steps"] if s["kind"] == "searching"]
     slow_step = next(s for s in searching if s["data"].get("source") == "telegram"
                      and s["data"].get("timed_out"))
-    assert "slow" in slow_step["title"]
+    assert "sekin" in slow_step["title"]  # uz step title: source slow
     birbir_step = next(s for s in searching if s["data"].get("source") == "birbir")
     assert birbir_step["data"]["count"] == 0  # honest zero after retries
 

@@ -625,6 +625,8 @@ JS = """
 "use strict";
 document.documentElement.classList.add('anim');
 var RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var SAVDO_T = window.SAVDO_T || {};
+function T(k, d){ return SAVDO_T[k] || d; }
 function toast(msg){
   var box=document.getElementById('toasts'); if(!box) return;
   var t=document.createElement('div'); t.className='toast'; t.textContent=msg;
@@ -684,7 +686,7 @@ var histBox=document.getElementById('history-chips');
 if(histBox){
   var hist=store('savdo_history')||[];
   if(hist.length){
-    histBox.innerHTML='<span class="lbl">Recent:</span>'+hist.slice(0,4).map(function(h){
+    histBox.innerHTML='<span class="lbl">'+T('js_recent','Recent:')+'</span>'+hist.slice(0,4).map(function(h){
       return '<button type="button" class="chip hist" data-q="'+h.q.replace(/"/g,'&quot;')+'" data-budget="'+(h.b||'')+'">'+h.q.replace(/</g,'&lt;')+'</button>';
     }).join('');
     bindChips();
@@ -727,7 +729,7 @@ setCurrency(store('savdo_currency')||'usd');
 document.querySelectorAll('.copy-link').forEach(function(b){
   b.addEventListener('click',function(){
     var url=b.dataset.url||location.href;
-    function done(){ b.textContent='Copied!'; toast('Link copied'); setTimeout(function(){ b.textContent='Copy link'; },1600); }
+    function done(){ b.textContent=T('js_copied','Copied!'); toast(T('js_link_copied','Link copied')); setTimeout(function(){ b.textContent=T('res_copy','Copy link'); },1600); }
     if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(done,function(){ window.prompt('Copy this link:',url); }); }
     else window.prompt('Copy this link:',url);
   });
@@ -740,8 +742,8 @@ function paintFavs(){
 document.querySelectorAll('.fav').forEach(function(b){
   b.addEventListener('click',function(){
     var u=b.dataset.url, i=favs.indexOf(u);
-    if(i>-1){ favs.splice(i,1); toast('Removed from favorites'); }
-    else { favs.push(u); toast('Saved to favorites'); }
+    if(i>-1){ favs.splice(i,1); toast(T('js_fav_removed','Removed from favorites')); }
+    else { favs.push(u); toast(T('js_fav_saved','Saved to favorites')); }
     store('savdo_favs', favs); paintFavs(); applyFilters();
   });
 });
@@ -758,7 +760,7 @@ var recBox=document.getElementById('recent-box');
 if(recBox){
   var rec=store('savdo_recent')||[];
   if(rec.length){
-    recBox.innerHTML='<h2>Recently viewed</h2><div class="recent">'+rec.slice(0,3).map(function(r){
+    recBox.innerHTML='<h2>'+T('js_recently_viewed','Recently viewed')+'</h2><div class="recent">'+rec.slice(0,3).map(function(r){
       return '<a href="'+r.url.replace(/"/g,'&quot;')+'" target="_blank" rel="noopener"><b>'+r.title.replace(/</g,'&lt;')+'</b><span>'+r.price.replace(/</g,'&lt;')+' · open listing</span></a>';
     }).join('')+'</div>';
   }
@@ -794,7 +796,7 @@ if(sortSel&&grid){
       return (parseFloat(b.dataset.score)||0)-(parseFloat(a.dataset.score)||0);
     });
     cards.forEach(function(c){ grid.appendChild(c); });
-    toast('Sorted: '+sortSel.options[sortSel.selectedIndex].text);
+    toast(T('js_sorted','Sorted:')+' '+sortSel.options[sortSel.selectedIndex].text);
   });
 }
 /* compare */
@@ -803,11 +805,11 @@ function cmpSelected(){ return Array.prototype.slice.call(document.querySelector
 document.querySelectorAll('.cmp input').forEach(function(cb){
   cb.addEventListener('change',function(){
     var sel=cmpSelected();
-    if(sel.length>3){ cb.checked=false; toast('Compare up to 3 listings'); return; }
+    if(sel.length>3){ cb.checked=false; toast(T('js_compare_max','Compare up to 3 listings')); return; }
     if(cmpBar){
       cmpBar.classList.toggle('on', sel.length>=2);
       var lbl=document.getElementById('compare-count');
-      if(lbl) lbl.textContent=sel.length+' selected';
+      if(lbl) lbl.textContent=sel.length+' '+T('cmp_selected','selected');
     }
   });
 });
@@ -815,12 +817,12 @@ var cmpOpen=document.getElementById('compare-open');
 if(cmpOpen&&cmpModal){
   cmpOpen.addEventListener('click',function(){
     var sel=cmpSelected().map(function(cb){ return cb.closest('.rcard'); });
-    var rows=[['Price',function(c){return c.dataset.priceLabel;}],
-              ['Budget fit',function(c){return c.dataset.inbudget==='1'?'In budget':'Above budget';}],
-              ['Condition',function(c){return c.dataset.notes||'No damage mentioned';}],
-              ['Location',function(c){return c.dataset.location||'Not listed';}],
-              ['Source',function(c){return c.dataset.source||'';}],
-              ['Why Savdo picked it',function(c){return c.dataset.reason||'';}]];
+    var rows=[[T('cmp_price','Price'),function(c){return c.dataset.priceLabel;}],
+              [T('cmp_fit','Budget fit'),function(c){return c.dataset.inbudget==='1'?T('res_in_budget','In budget'):T('res_above_budget','Above budget');}],
+              [T('cmp_condition','Condition'),function(c){return c.dataset.notes||T('note_no_damage','No damage mentioned');}],
+              [T('res_location','Location'),function(c){return c.dataset.location||T('res_not_listed','Not listed');}],
+              [T('res_source','Source'),function(c){return c.dataset.source||'';}],
+              [T('cmp_why','Why Savdo picked it'),function(c){return c.dataset.reason||'';}]];
     var t='<table><tr><th></th>'+sel.map(function(c){ return '<th>'+c.dataset.title.replace(/</g,'&lt;')+'</th>'; }).join('')+'</tr>';
     rows.forEach(function(r){ t+='<tr><th>'+r[0]+'</th>'+sel.map(function(c){ return '<td>'+String(r[1](c)).replace(/</g,'&lt;')+'</td>'; }).join('')+'</tr>'; });
     t+='</table>';
@@ -848,7 +850,7 @@ document.querySelectorAll('.share-card').forEach(function(b){
     var blob=new Blob([svg],{type:'image/svg+xml'});
     var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='savdo-card.svg';
     document.body.appendChild(a); a.click(); a.remove();
-    toast('Share card downloaded');
+    toast(T('js_share_downloaded','Share card downloaded'));
   });
 });
 /* haggle chat replay */
@@ -933,7 +935,7 @@ function paintCoins(){
     el.style.width=Math.max(4,Math.min(100,pct))+'%';
   });
   document.querySelectorAll('[data-coins-next]').forEach(function(el){
-    el.textContent=lv.next?((lv.next[0]-b)+' coins to '+lv.next[1]):'Top level reached';
+    el.textContent=lv.next?((lv.next[0]-b)+' '+T('js_coins_to','coins to')+' '+lv.next[1]):T('js_top_level','Top level reached');
   });
 }
 function earnCoins(n, why, onceKey){
@@ -943,7 +945,8 @@ function earnCoins(n, why, onceKey){
     done.push(onceKey); store('savdo_coins_done', done);
   }
   var b=coinBalance()+n; store('savdo_coins', b); paintCoins();
-  toast('+'+n+' Savdo Coins · '+why);
+  var whyTxt={'search':T('js_why_search','search'),'haggle':T('js_why_haggle','haggle'),'early access':T('js_why_early','early access'),'bonus':T('js_why_bonus','bonus'),'feedback':T('js_why_feedback','feedback')}[why]||why;
+  toast('+'+n+' Savdo Coins · '+whyTxt);
 }
 paintCoins();
 /* earn: search submit (+5), haggle view (+10 once per listing) */
@@ -998,7 +1001,7 @@ document.querySelectorAll('.gap').forEach(function(gap){
     b.addEventListener('click',function(){
       goal.saved=Math.min(floor, goal.saved+(parseFloat(b.dataset.goalAdd)||0));
       store(gkey, goal); paintGoal();
-      if(goal.saved>=floor) toast('Savings goal reached');
+      if(goal.saved>=floor) toast(T('js_goal_reached','Savings goal reached'));
     });
   });
   var weeklySel=gap.querySelector('[data-goal-weekly]');
@@ -1076,14 +1079,14 @@ if(agentForm){
     }
     if(step.kind==='filtering'){
       var seen=Math.max(1,d.seen||0);
-      var rows=[['Seen',d.seen||0],['Match',d.text_match||0]];
+      var rows=[[T('js_seen','Seen'),d.seen||0],[T('js_match','Match'),d.text_match||0]];
       box.innerHTML='<div class="fbars">'+rows.map(function(r){
         return '<div class="fbar-row"><span>'+r[0]+'</span><div class="fbar-track"><div class="fbar-fill" style="width:'+Math.round(r[1]/seen*100)+'%"></div></div><b>'+r[1]+'</b></div>';
       }).join('')+'</div>';
     }
     if(step.kind==='asking'&&(d.questions||[]).length){
       box.innerHTML='<div class="tchat">'+d.questions.slice(0,2).map(function(q){
-        return '<div class="tbub bot"><span class="who">Savdo asks</span>'+esc(q)+'</div>';
+        return '<div class="tbub bot"><span class="who">'+T('js_savdo_asks','Savdo asks')+'</span>'+esc(q)+'</div>';
       }).join('')+'</div>';
       setTimeout(function(){ box.querySelectorAll('.tbub').forEach(function(b){b.classList.add('in');}); },60);
     }
@@ -1092,7 +1095,7 @@ if(agentForm){
       if(h&&h.transcript){
         var lines=h.transcript.filter(function(l){return l[0]==='bot'||l[0]==='seller';}).slice(-6);
         box.innerHTML='<div class="tchat">'+lines.map(function(l){
-          return '<div class="tbub '+(l[0]==='bot'?'bot':'seller')+'"><span class="who">'+(l[0]==='bot'?'Savdo':'Seller')+'</span>'+esc(l[1])+'</div>';
+          return '<div class="tbub '+(l[0]==='bot'?'bot':'seller')+'"><span class="who">'+(l[0]==='bot'?'Savdo':T('js_seller','Seller'))+'</span>'+esc(l[1])+'</div>';
         }).join('')+'</div>';
         box.querySelectorAll('.tbub').forEach(function(b,i){ setTimeout(function(){b.classList.add('in');}, 180*i+60); });
       }
@@ -1100,11 +1103,11 @@ if(agentForm){
     if(step.kind==='card'&&d.best){
       var c=d.best;
       box.innerHTML='<div class="bestcard"><div style="font-weight:800">'+esc(c.title)+'</div>'
-        +'<div class="bp">'+esc(c.agreed_price||'')+' <span class="bsave">saves '+esc(c.savings||'')+'</span></div>'
-        +'<div style="color:#57544e;font-size:13.5px">Seller asked '+esc(c.seller_price||'')+' · commission '+esc(c.commission||'')+' only on success</div>'
-        +(c.risk?'<div style="color:#57544e;font-size:13.5px">Risk check: '+esc(c.risk.level||'low')+' ('+esc(c.risk.score||0)+'/100)</div>':'')
+        +'<div class="bp">'+esc(c.agreed_price||'')+' <span class="bsave">'+T('js_saves','saves')+' '+esc(c.savings||'')+'</span></div>'
+        +'<div style="color:#57544e;font-size:13.5px">'+T('js_seller_asked','Seller asked')+' '+esc(c.seller_price||'')+' · '+T('js_commission','commission')+' '+esc(c.commission||'')+' '+T('js_only_success','only on success')+'</div>'
+        +(c.risk?'<div style="color:#57544e;font-size:13.5px">'+T('js_risk','Risk check:')+' '+esc(c.risk.level||'low')+' ('+esc(c.risk.score||0)+'/100)</div>':'')
         +((c.why_best||[]).length?'<ul style="margin:6px 0 0 16px;color:#57544e;font-size:13.5px">'+c.why_best.map(function(l){return '<li>'+esc(l)+'</li>';}).join('')+'</ul>':'')
-        +(c.url?' <a href="'+esc(c.url)+'" target="_blank" rel="noopener">Open the real listing</a>':'')+'</div>';
+        +(c.url?' <a href="'+esc(c.url)+'" target="_blank" rel="noopener">'+T('proof_open','Open the real listing')+'</a>':'')+'</div>';
       setTimeout(function(){ var b=box.querySelector('.bestcard'); if(b) b.classList.add('in'); },60);
     }
   }
@@ -1119,7 +1122,7 @@ if(agentForm){
       if(run.status==='done'||run.status==='error'){
         var last=tl.querySelector('.tstep.active'); if(last){ last.classList.remove('active'); last.classList.add('done'); }
         goBtn.disabled=false; goBtn.textContent=goBtn.dataset.label||'Start the agent';
-        if(run.status==='error'){ toast('Agent run hit a problem. Try again.'); return; }
+        if(run.status==='error'){ toast(T('js_agent_problem','Agent run hit a problem. Try again.')); return; }
         earnCoins(5,'search');
         fetch('/agent/results?run='+runId).then(function(r){return r.text();}).then(function(htmlText){
           resBox.innerHTML=htmlText;
@@ -1151,16 +1154,16 @@ if(agentForm){
     ev.preventDefault();
     var q=document.getElementById('agent-q').value.trim();
     var budget=document.getElementById('agent-budget').value.trim();
-    if(!q){ toast('Tell Savdo what to buy first'); return; }
+    if(!q){ toast(T('js_agent_tell','Tell Savdo what to buy first')); return; }
     tl.innerHTML=''; resBox.innerHTML=''; shownSteps=0;
-    goBtn.disabled=true; goBtn.dataset.label=goBtn.textContent; goBtn.textContent='Agent working…';
+    goBtn.disabled=true; goBtn.dataset.label=goBtn.textContent; goBtn.textContent=T('js_agent_working','Agent working…');
     var mustEl=document.getElementById('agent-must');
     var offlineDemo=new URLSearchParams(location.search).get('demo')==='offline';
     fetch('/api/agent/run',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({q:q,budget_usd:budget,category:agentCat,must_haves:mustEl?mustEl.value.trim():'',demo:offlineDemo?'offline':''})})
+      body:JSON.stringify({q:q,budget_usd:budget,category:agentCat,must_haves:mustEl?mustEl.value.trim():'',lang:window.SAVDO_LANG||'en',demo:offlineDemo?'offline':''})})
       .then(function(r){return r.json();})
       .then(function(run){ poll(run.id); })
-      .catch(function(){ goBtn.disabled=false; toast('Could not start the agent. Try again.'); });
+      .catch(function(){ goBtn.disabled=false; toast(T('js_agent_start_fail','Could not start the agent. Try again.')); });
   });
 }
 /* ---- pricing calculator: 10% of savings, 0 if no savings ---- */
@@ -1179,7 +1182,7 @@ if(agentForm){
     if(s) s.textContent=fmtUsd(saved);
     if(f) f.textContent=fmtUsd(fee);
     if(k) k.textContent=fmtUsd(keep);
-    if(u) u.textContent='In so\u2019m: saved '+fmtUzs(saved*rate)+' · Savdo fee '+fmtUzs(feeUzs)+' · you keep '+fmtUzs(keep*rate)+(saved<=0?' · no savings, fee 0':'');
+    if(u) u.textContent=T('calc_uzs_in',"In so'm: saved {saved} · Savdo commission {fee} · you keep {keep}").replace('{saved}',fmtUzs(saved*rate)).replace('{fee}',fmtUzs(feeUzs)).replace('{keep}',fmtUzs(keep*rate))+(saved<=0?' · '+T('calc_no_sav','no savings, commission 0'):'');
   }
   ask.addEventListener('input',upd); agr.addEventListener('input',upd); upd();
 })();
@@ -1196,21 +1199,21 @@ if(agentForm){
     fetch('/api/waitlist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
       .then(function(r){ return r.json().then(function(j){ return {ok:r.ok,j:j}; }); })
       .then(function(res){
-        if(btn){ btn.disabled=false; btn.textContent=btn.dataset.label||'Join the list'; }
+        if(btn){ btn.disabled=false; btn.textContent=btn.dataset.label||T('join_btn','Join the list'); }
         if(!msg) return;
         msg.className='form-msg on '+(res.ok?'ok':'err');
         if(res.ok){
-          msg.textContent=res.j.added?('You are on the list. Thank you! +50 Savdo Coins added. '+(res.j.invite_code?('Your invite code: '+res.j.invite_code+'. '):'')+(res.j.stored||'')+' stored.'):('That contact is already on the list. '+(res.j.stored||'')+' stored.');
+          msg.textContent=res.j.added?(T('joined','You are on the list. Thank you! +50 Savdo Coins added.')+' '+(res.j.invite_code?(T('js_invite_code','Your invite code:')+' '+res.j.invite_code+'. '):'')+(res.j.stored||'')+' '+T('js_stored','stored.')):(T('already','That contact is already on the list.')+' '+(res.j.stored||'')+' '+T('js_stored','stored.'));
           if(cnt&&res.j.stored!=null) cnt.textContent=res.j.stored;
           if(res.j.added) earnCoins(50,'early access','waitlist');
           form.reset();
         }else{
-          msg.textContent=(res.j&&res.j.error)||'That contact did not validate. Use a Telegram @username, an email, or a phone like +998901234567.';
+          msg.textContent=(res.j&&res.j.error)||T('wl_invalid','That contact did not validate. Use a Telegram @username, an email, or a phone like +998901234567.');
         }
       })
       .catch(function(){
-        if(btn){ btn.disabled=false; btn.textContent=btn.dataset.label||'Join the list'; }
-        if(msg){ msg.className='form-msg on err'; msg.textContent='Could not reach the server. Please try again.'; }
+        if(btn){ btn.disabled=false; btn.textContent=btn.dataset.label||T('join_btn','Join the list'); }
+        if(msg){ msg.className='form-msg on err'; msg.textContent=T('js_server_fail','Could not reach the server. Please try again.'); }
       });
   });
 })();
@@ -1220,10 +1223,10 @@ if(actStrip){
   function actEsc(t){ var d=document.createElement('div'); d.textContent=(t==null?'':String(t)); return d.innerHTML; }
   function actRel(age){
     if(age==null) return '';
-    if(age<60) return 'just now';
-    if(age<3600) return Math.floor(age/60)+' min ago';
-    if(age<86400) return Math.floor(age/3600)+' h ago';
-    return Math.floor(age/86400)+' d ago';
+    if(age<60) return T('js_act_just_now','just now');
+    if(age<3600) return T('js_act_min_ago','{n} min ago').replace('{n}',Math.floor(age/60));
+    if(age<86400) return T('js_act_h_ago','{n} h ago').replace('{n}',Math.floor(age/3600));
+    return T('js_act_d_ago','{n} d ago').replace('{n}',Math.floor(age/86400));
   }
   function actMoney(n){ return '$'+Math.round(n||0).toLocaleString('en-US'); }
   function renderActivity(data){
@@ -1231,24 +1234,24 @@ if(actStrip){
     var pipe=data&&data.pipeline;
     if(pipe){
       rows.push('<div class="act-row act-pipe"><span class="act-dot" aria-hidden="true"></span><div>'
-        +'<strong>'+actEsc(pipe.analyzed)+' real listings analyzed</strong> · '
-        +actMoney(pipe.total_savings_usd)+' simulated savings · outreach queue ready ('
+        +'<strong>'+actEsc(pipe.analyzed)+' '+T('js_act_listings','real listings analyzed')+'</strong> · '
+        +actMoney(pipe.total_savings_usd)+' '+T('js_act_sim_savings','simulated savings')+' · '+T('js_act_queue','outreach queue ready')+' ('
         +actEsc(pipe.queue_ready)+')'
-        +'<span class="act-when">pipeline run '+actEsc(pipe.generated_label||pipe.generated_at||'')+'</span></div></div>');
+        +'<span class="act-when">'+T('js_act_pipeline','pipeline run')+' '+actEsc(pipe.generated_label||pipe.generated_at||'')+'</span></div></div>');
     }
     ((data&&data.runs)||[]).forEach(function(run){
       var f=run.funnel||{};
-      var savings=run.best_savings_usd?(' · best saving '+actMoney(run.best_savings_usd)):'';
+      var savings=run.best_savings_usd?(' · '+T('js_act_best_saving','best saving')+' '+actMoney(run.best_savings_usd)):'';
       var age=(run.finished_at)?Math.max(0,Math.round(Date.now()/1000-run.finished_at)):run.age_s;
       rows.push('<div class="act-row"><span class="act-dot" aria-hidden="true"></span><div>'
-        +'<strong>'+actEsc(run.summary||run.query||'Agent run')+'</strong> · '
-        +actEsc(f.seen||0)+' seen → '+actEsc(f.text_match||0)+' matched → '
-        +actEsc(f.agreed||0)+' deals'+savings
+        +'<strong>'+actEsc(run.summary||run.query||T('js_act_agent_run','Agent run'))+'</strong> · '
+        +actEsc(f.seen||0)+' '+T('js_act_seen','seen')+' → '+actEsc(f.text_match||0)+' '+T('js_act_matched','matched')+' → '
+        +actEsc(f.agreed||0)+' '+T('js_act_deals','deals')+savings
         +'<span class="act-when">'+actEsc(actRel(age))+'</span></div></div>');
     });
     if(!rows.length){
       rows.push('<div class="act-row act-empty"><span class="act-dot" aria-hidden="true"></span>'
-        +'<div>Run the agent to see live activity here. Every run above is a real run on real listings.</div></div>');
+        +'<div>'+T('js_act_empty','Run the agent to see live activity here. Every run above is a real run on real listings.')+'</div></div>');
     }
     actStrip.innerHTML=rows.join('');
   }
@@ -1406,7 +1409,7 @@ def budget_gap_html(s: dict, query: str, budget_usd: float, floor_usd: float,
     alt_rows = ""
     for r in alternatives[:3]:
         caution = (
-            " <span class='note warn' style='font-size:11px'>verify full price</span>"
+            f" <span class='note warn' style='font-size:11px'>{html.escape(s.get('gap_verify', 'verify full price'))}</span>"
             if r.get("caution") else ""
         )
         alt_rows += (
@@ -1415,7 +1418,7 @@ def budget_gap_html(s: dict, query: str, budget_usd: float, floor_usd: float,
             f"<b>${r['price_usd']:,.0f}</b>{caution}</div>"
         )
     if not alt_rows:
-        alt_rows = "<p>No close options right now. Try the similar model below.</p>"
+        alt_rows = f"<p>{html.escape(s.get('gap_no_close', 'No close options right now. Try the similar model below.'))}</p>"
     downgrade = _downgrade_query(query)
     downgrade_html = ""
     if downgrade and downgrade.lower() != query.lower():
@@ -1476,12 +1479,15 @@ def _downgrade_query(query: str) -> str:
     return ""
 
 
-def funnel_viz(funnel: dict) -> str:
+def funnel_viz(funnel: dict, lang: str = "en") -> str:
+    from i18n import get_strings
+
+    s = get_strings(lang)
     steps = [
-        ("seen", "New listings seen"),
-        ("text_match", "Match by text"),
-        ("confirmed", "Confirmed with seller"),
-        ("agreed", "Agreed within budget"),
+        ("seen", s.get("fun_seen", "New listings seen")),
+        ("text_match", s.get("fun_match", "Match by text")),
+        ("confirmed", s.get("fun_confirmed", "Confirmed with seller")),
+        ("agreed", s.get("fun_agreed", "Agreed within budget")),
     ]
     seen = max(1, int(funnel.get("seen", 0) or 0))
     out = "<div class='funnel' role='img' aria-label='Request funnel'>"

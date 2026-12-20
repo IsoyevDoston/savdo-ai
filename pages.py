@@ -228,15 +228,21 @@ def fmt_generated(value) -> str:
 _SIM_LABEL = "Engine simulation on a real listing · live outreach queued"
 
 
-def _pipeline_card(it: dict, pool: dict | None = None) -> str:
-    from search.risk import risk_score
+def _pipeline_card(it: dict, pool: dict | None = None, lang: str = "en") -> str:
+    from i18n import get_strings
+    from search.risk import explain_risk, risk_score
 
+    s = get_strings(lang)
+    e = html.escape
     risk = risk_score(it, pool)
+    reasons = risk.get("reasons") or []
+    explained = explain_risk(reasons, lang) if reasons else []
+    shown = explained if explained else [str(r).replace("_", " ") for r in reasons]
+    level_txt = s.get("risk_" + str(risk.get("level", "low")), str(risk.get("level", "low")))
     risk_html = (
-        f"<p class='line'>Risk check: <strong>{html.escape(str(risk.get('level', 'low')))} "
+        f"<p class='line'>{e(s.get('card_risk', 'Risk check'))}: <strong>{e(level_txt)} "
         f"({int(risk.get('score', 0))}/100)</strong>"
-        + (" · " + html.escape(", ".join(str(r).replace("_", " ") for r in risk.get("reasons") or []))
-           if risk.get("reasons") else "")
+        + (" · " + e("; ".join(shown)) if shown else "")
         + "</p>"
     )
     sim = it.get("simulation") or {}
@@ -244,30 +250,30 @@ def _pipeline_card(it: dict, pool: dict | None = None) -> str:
     savings_uzs = sim.get("savings_uzs") or 0
     outcome_raw = str(sim.get("outcome") or it.get("verdict") or "")
     outcome = {
-        "agreed": "Deal agreed in simulation",
-        "accept": "Deal agreed in simulation",
-        "deal": "Deal agreed in simulation",
-        "walk_away": "Walked away (above budget)",
-        "walked_away": "Walked away (above budget)",
-        "handoff": "Handed to buyer",
-        "unconfirmed": "Waiting for seller confirmation",
-    }.get(outcome_raw.lower(), outcome_raw.replace("_", " ").strip().capitalize() or "Simulated")
-    after = _fmt_uzs_compact(agreed_uzs) if agreed_uzs else "no deal"
+        "agreed": s.get("outcome_agreed", "Deal agreed in simulation"),
+        "accept": s.get("outcome_agreed", "Deal agreed in simulation"),
+        "deal": s.get("outcome_agreed", "Deal agreed in simulation"),
+        "walk_away": s.get("outcome_walk", "Walked away (above budget)"),
+        "walked_away": s.get("outcome_walk", "Walked away (above budget)"),
+        "handoff": s.get("outcome_handoff", "Handed to buyer"),
+        "unconfirmed": s.get("outcome_unconfirmed", "Waiting for seller confirmation"),
+    }.get(outcome_raw.lower(), outcome_raw.replace("_", " ").strip().capitalize() or s.get("outcome_simulated", "Simulated"))
+    after = _fmt_uzs_compact(agreed_uzs) if agreed_uzs else s.get("card_no_deal", "no deal")
     saved_txt = _fmt_uzs_compact(savings_uzs) if savings_uzs else "0 so'm"
-    chars = it.get("chars_line") or ", ".join(it.get("condition_notes") or []) or "not stated in listing"
+    chars = it.get("chars_line") or ", ".join(it.get("condition_notes") or []) or s.get("proof_not_stated", "not stated in listing")
     flags = it.get("damage_flags") or []
     flags_html = ""
     if flags:
-        flags_html = ("<p class='line'><span class='badge over'>Flagged: "
-                      + html.escape(", ".join(str(f) for f in flags)) + "</span></p>")
+        flags_html = (f"<p class='line'><span class='badge over'>{e(s.get('proof_flagged', 'Flagged'))}: "
+                      + e(", ".join(str(f) for f in flags)) + "</span></p>")
     missing = it.get("missing_fields") or []
     missing_html = ""
     if missing:
-        missing_html = ("<p class='line'>Savdo will ask the seller about: "
-                        + html.escape(", ".join(str(m) for m in missing)) + "</p>")
+        missing_html = (f"<p class='line'>{e(s.get('proof_will_ask', 'Savdo will ask the seller about:'))} "
+                        + e(", ".join(str(m) for m in missing)) + "</p>")
     phone = it.get("phone_masked")
-    phone_html = (f"<p class='line'>Seller phone: <strong>{html.escape(str(phone))}</strong> "
-                  "(full number opens after payment)</p>") if phone else ""
+    phone_html = (f"<p class='line'>{e(s.get('proof_phone', 'Seller phone:'))} <strong>{e(str(phone))}</strong> "
+                  f"{e(s.get('proof_phone_note', '(full number opens after payment)'))}</p>") if phone else ""
     # Show the exact casual wording Savdo sends (human voice layer);
     # seller lines stay as the simulated seller wrote them.
     from engine.humanizer import detect_language, humanize_message
@@ -275,7 +281,7 @@ def _pipeline_card(it: dict, pool: dict | None = None) -> str:
     _src = it.get(f"first_message_{_lang}") or it.get("first_message_uz") or ""
     first_msg = humanize_message(_src, language=_lang,
                                  listing_text=it.get("title") or "").strip()
-    first_html = (f"<p class='line'>First message ready: “{html.escape(first_msg[:160])}”</p>"
+    first_html = (f"<p class='line'>{e(s.get('proof_first_msg', 'First message ready:'))} “{e(first_msg[:160])}”</p>"
                   if first_msg else "")
     transcript = sim.get("transcript") or []
     chat = ""
@@ -283,55 +289,77 @@ def _pipeline_card(it: dict, pool: dict | None = None) -> str:
         humanized = [[str(w), humanize_message(str(t),
                                                listing_text=it.get("title") or "")
                       if str(w) == "bot" else str(t)] for w, t in transcript]
-        chat = ("<details><summary>See the simulated negotiation</summary>"
-                + _transcript_bubbles(humanized)
+        chat = (f"<details><summary>{e(s.get('proof_see_sim', 'See the simulated negotiation'))}</summary>"
+                + _transcript_bubbles(humanized, lang)
                 + "</details>")
     kind = it.get("request_label") or it.get("verdict") or "listing"
     rank = it.get("priority_rank")
-    rank_html = f"<span class='proof-kind'>#{html.escape(str(rank))} outreach priority</span> " if rank else ""
+    rank_html = f"<span class='proof-kind'>#{e(str(rank))} {e(s.get('proof_priority', 'outreach priority'))}</span> " if rank else ""
     return (
         "<article class='proof-card'>"
         + rank_html
-        + f"<span class='proof-kind'>{html.escape(str(kind))}</span>"
-        + f"<p class='demo-note' style='margin:10px 0'>{html.escape(_SIM_LABEL)}</p>"
-        + f"<h3>{html.escape(it.get('title') or '')}</h3>"
-        + f"<p class='meta' style='margin:0'>{html.escape(it.get('location') or '')} · {html.escape(it.get('source') or '')}</p>"
-        + f"<p class='line'>{html.escape(str(chars))}</p>"
+        + f"<span class='proof-kind'>{e(str(kind))}</span>"
+        + f"<p class='demo-note' style='margin:10px 0'>{e(s.get('proof_sim_label', _SIM_LABEL))}</p>"
+        + f"<h3>{e(it.get('title') or '')}</h3>"
+        + f"<p class='meta' style='margin:0'>{e(it.get('location') or '')} · {e(it.get('source') or '')}</p>"
+        + f"<p class='line'>{e(str(chars))}</p>"
         + flags_html
         + "<div class='proof-nums'>"
-        + f"<div class='cell'><b>{_fmt_usd0(it.get('price_usd'))}</b><span>Seller price</span></div>"
-        + f"<div class='cell'><b>{after}</b><span>After haggle</span></div>"
-        + f"<div class='cell saved'><b>{saved_txt}</b><span>Saved</span></div>"
+        + f"<div class='cell'><b>{_fmt_usd0(it.get('price_usd'))}</b><span>{e(s.get('proof_seller_price', 'Seller price'))}</span></div>"
+        + f"<div class='cell'><b>{after}</b><span>{e(s.get('proof_after', 'After haggle'))}</span></div>"
+        + f"<div class='cell saved'><b>{saved_txt}</b><span>{e(s.get('proof_saved', 'Saved'))}</span></div>"
         + "</div>"
-        + f"<p class='line'><strong>{html.escape(outcome)}</strong> · budget {_fmt_uzs_compact(it.get('max_offer_uzs'))}</p>"
+        + f"<p class='line'><strong>{e(outcome)}</strong> · {e(s.get('card_budget', 'budget'))} {_fmt_uzs_compact(it.get('max_offer_uzs'))}</p>"
         + risk_html
         + missing_html + phone_html + first_html
         + chat
-        + f"<div class='actions'><a class='buy' href='{html.escape(it.get('url') or '#', quote=True)}' target='_blank' rel='noopener'>Open the real listing</a></div>"
+        + f"<div class='actions'><a class='buy' href='{e(it.get('url') or '#', quote=True)}' target='_blank' rel='noopener'>{e(s.get('proof_open', 'Open the real listing'))}</a></div>"
         + "</article>"
     )
 
 
-def _pipeline_band(pipe: dict) -> str:
+def _pipeline_band(pipe: dict, lang: str = "en") -> str:
+    from i18n import get_strings
+
+    s = get_strings(lang)
+    e = html.escape
     totals = pipe.get("totals") or {}
     generated = fmt_generated(pipe.get("generated_at"))
     return (
         "<div class='total-band'>"
-        f"<div><b>{html.escape(str(totals.get('analyzed', 0)))}</b><br><span>real listings analyzed</span></div>"
-        f"<div><b>{html.escape(str(totals.get('deals', 0)))}</b><br><span>deals simulated</span></div>"
-        f"<div><b>{_fmt_usd0(totals.get('total_savings_usd'))}</b><br><span>simulated savings</span></div>"
-        f"<div><b>{html.escape(str(totals.get('queue_ready', 0)))}</b><br><span>in the outreach queue</span></div>"
-        f"<div><span>Pipeline run generated<br>{html.escape(str(generated))}</span></div>"
+        f"<div><b>{e(str(totals.get('analyzed', 0)))}</b><br><span>{e(s.get('proof_band_analyzed', 'real listings analyzed'))}</span></div>"
+        f"<div><b>{e(str(totals.get('deals', 0)))}</b><br><span>{e(s.get('proof_band_deals', 'deals simulated'))}</span></div>"
+        f"<div><b>{_fmt_usd0(totals.get('total_savings_usd'))}</b><br><span>{e(s.get('proof_band_saved', 'simulated savings'))}</span></div>"
+        f"<div><b>{e(str(totals.get('queue_ready', 0)))}</b><br><span>{e(s.get('proof_band_queue', 'in the outreach queue'))}</span></div>"
+        f"<div><span>{e(s.get('proof_band_generated', 'Pipeline run generated'))}<br>{e(str(generated))}</span></div>"
         "</div>"
-        f"<p class='meta'>{html.escape(_SIM_LABEL)}. Every card below is a real listing run "
-        "through the Savdo engine with a simulated seller; live outreach is queued, "
-        "no real seller has been messaged yet.</p>"
+        f"<p class='meta'>{e(s.get('proof_sim_label', _SIM_LABEL))}. "
+        f"{e(s.get('proof_band_note', 'Every card below is a real listing run through the Savdo engine with a simulated seller; live outreach is queued, no real seller has been messaged yet.'))}</p>"
     )
 
 
+def _page_for(page, title: str, body: str, lang: str) -> str:
+    """Call page(title, body, lang); tolerate legacy two-arg page callables."""
+    try:
+        return page(title, body, lang)
+    except TypeError:
+        return page(title, body)
+
+
+def _header_for(header, lang: str) -> str:
+    """Call header(lang); tolerate legacy zero-arg header callables."""
+    try:
+        return header(lang)
+    except TypeError:
+        return header()
+
+
 def render_proof_pipeline(page, header, pipe: dict, lang: str = "en") -> str:
+    from i18n import get_strings
     from search.risk import pool_stats_from_listings
 
+    s = get_strings(lang)
+    e = html.escape
     all_items = pipe.get("items") or []
     pools: dict = {}
     for it in all_items:
@@ -339,21 +367,20 @@ def render_proof_pipeline(page, header, pipe: dict, lang: str = "en") -> str:
     pool_by_req = {k: pool_stats_from_listings(v) for k, v in pools.items()}
     items = sorted(all_items,
                    key=lambda i: i.get("priority_rank") or 10**9)[:12]
-    cards = "".join(_pipeline_card(it, pool_by_req.get(it.get("request_id") or ""))
+    cards = "".join(_pipeline_card(it, pool_by_req.get(it.get("request_id") or ""), lang)
                     for it in items)
     if not cards:
-        cards = ("<div class='empty'><p><strong>Pipeline run is being refreshed.</strong> "
-                 "Real listings will appear here shortly.</p></div>")
+        cards = (f"<div class='empty'><p><strong>{e(s.get('proof_refreshing', 'Pipeline run is being refreshed.'))}</strong> "
+                 f"{e(s.get('proof_refreshing_text', 'Real listings will appear here shortly.'))}</p></div>")
     body = (
-        header()
-        + "<h2>Proof: 100 real listings, engine simulations, outreach queue ready</h2>"
-        + "<p class='sec-sub'>Savdo analyzed real marketplace listings, simulated the haggle "
-          "on each one, and ranked the outreach queue by priority.</p>"
-        + _pipeline_band(pipe)
+        _header_for(header, lang)
+        + f"<h2>{e(s.get('proof_pipe_title', 'Proof: 100 real listings, engine simulations, outreach queue ready'))}</h2>"
+        + f"<p class='sec-sub'>{e(s.get('proof_pipe_sub', 'Savdo analyzed real marketplace listings, simulated the haggle on each one, and ranked the outreach queue by priority.'))}</p>"
+        + _pipeline_band(pipe, lang)
         + "<div class='proof-grid'>" + cards + "</div>"
-        + "<p><a class='back' href='/'>Try your own search</a> · <a class='back' href='/demo'>Watch the demo</a></p>"
+        + f"<p><a class='back' href='/'>{e(s.get('proof_try_search', 'Try your own search'))}</a> · <a class='back' href='/demo'>{e(s.get('proof_watch_demo', 'Watch the demo'))}</a></p>"
     )
-    return page("Savdo AI proof", body)
+    return _page_for(page, "Savdo AI proof", body, lang)
 
 
 def render_proof(page, header, lang: str = "en") -> str:
@@ -377,24 +404,24 @@ def render_proof(page, header, lang: str = "en") -> str:
         saved = it.get("savings_usd") or 0
         saved_txt = f"${saved:,.0f}" if saved else "$0"
         outcome = {
-            "ACCEPT": "Deal agreed",
-            "WALK_AWAY": "Walked away (above budget)",
-            "HANDOFF": "Handed to buyer",
+            "ACCEPT": s.get("outcome_deal", "Deal agreed"),
+            "WALK_AWAY": s.get("outcome_walk", "Walked away (above budget)"),
+            "HANDOFF": s.get("outcome_handoff", "Handed to buyer"),
         }.get(it.get("outcome", ""), it.get("outcome", ""))
-        chars = ", ".join(it.get("characteristics") or []) or "not stated in listing"
+        chars = ", ".join(it.get("characteristics") or []) or s.get("proof_not_stated", "not stated in listing")
         transcript = it.get("transcript") or []
         rows = []
         for line in transcript:
             if line.startswith("BOT:"):
                 rows.append(
                     "<div class='msgrow buyer'><div class='bubble buyer'>"
-                    f"<span class='who'>Savdo (for you)</span>{html.escape(_clean(line[4:]))}</div>"
+                    f"<span class='who'>{html.escape(s.get('card_who_savdo', 'Savdo (for you)'))}</span>{html.escape(_clean(line[4:]))}</div>"
                     "<div class='avatar' aria-hidden='true'>S</div></div>"
                 )
             elif line.startswith("SELLER:"):
                 rows.append(
                     "<div class='msgrow seller-row'><div class='avatar seller' aria-hidden='true'>?</div>"
-                    f"<div class='bubble seller'><span class='who'>Seller</span>{html.escape(_clean(line[7:]))}</div></div>"
+                    f"<div class='bubble seller'><span class='who'>{html.escape(s.get('card_who_seller', 'Seller'))}</span>{html.escape(_clean(line[7:]))}</div></div>"
                 )
             elif line.startswith("PING:"):
                 rows.append(f"<div class='bubble system'>{html.escape(_clean(line[5:]))}</div>")
@@ -414,24 +441,24 @@ def render_proof(page, header, lang: str = "en") -> str:
             f"<div class='cell'><b>{after}</b><span>{html.escape(s.get('proof_after', 'After haggle'))}</span></div>"
             f"<div class='cell saved'><b>{saved_txt}</b><span>{html.escape(s.get('proof_saved', 'Saved'))}</span></div>"
             "</div>"
-            f"<p class='line'><strong>{html.escape(outcome)}</strong> · budget ${ (it.get('budget_usd') or 0):,.0f}</p>"
+            f"<p class='line'><strong>{html.escape(outcome)}</strong> · {html.escape(s.get('card_budget', 'budget'))} ${ (it.get('budget_usd') or 0):,.0f}</p>"
             + chat
             + f"<div class='actions'><a class='buy' href='{html.escape(it.get('url') or '#', quote=True)}' target='_blank' rel='noopener'>{html.escape(s.get('proof_open', 'Open the real listing'))}</a></div>"
             + "</article>"
         )
     if not cards:
-        cards = ["<div class='empty'><p><strong>Proof run is being refreshed.</strong> "
-                 "Real listings will appear here shortly.</p></div>"]
+        cards = [f"<div class='empty'><p><strong>{html.escape(s.get('proof_refreshing2', 'Proof run is being refreshed.'))}</strong> "
+                 f"{html.escape(s.get('proof_refreshing_text', 'Real listings will appear here shortly.'))}</p></div>"]
     body = (
-        header()
-        + f"<h2>{html.escape(s.get('proof_title', 'Proof: real listings, real negotiations'))}</h2>"
+        _header_for(header, lang)
+        + f"<h2>{html.escape(s.get('proof_title', 'Proof: real listings, simulated negotiations'))}</h2>"
         + f"<p class='sec-sub'>{html.escape(s.get('proof_sub', ''))}</p>"
         + f"<p class='meta'>{html.escape(s.get('proof_generated', 'Generated from live listings on'))} "
-          f"{html.escape(str(data.get('generated') or 'n/a'))} · {len(items)} listings</p>"
+          f"{html.escape(str(data.get('generated') or 'n/a'))} · {len(items)} {html.escape(s.get('proof_listings_word', 'listings'))}</p>"
         + "<div class='proof-grid'>" + "".join(cards) + "</div>"
-        + "<p><a class='back' href='/'>Try your own search</a> · <a class='back' href='/demo'>Watch the demo</a></p>"
+        + f"<p><a class='back' href='/'>{html.escape(s.get('proof_try_search', 'Try your own search'))}</a> · <a class='back' href='/demo'>{html.escape(s.get('proof_watch_demo', 'Watch the demo'))}</a></p>"
     )
-    return page("Savdo AI proof", body)
+    return _page_for(page, "Savdo AI proof", body, lang)
 
 
 def _clean(text: str) -> str:
@@ -515,19 +542,22 @@ def _funnel_html(funnel: dict) -> str:
     return _ui.funnel_viz(funnel)
 
 
-def _transcript_bubbles(transcript: list) -> str:
+def _transcript_bubbles(transcript: list, lang: str = "en") -> str:
+    from i18n import get_strings
+
+    s = get_strings(lang)
     rows = []
     for who, text in transcript or []:
         if who == "bot":
             rows.append(
                 "<div class='msgrow buyer'><div class='bubble buyer'>"
-                f"<span class='who'>Savdo (for you)</span>{html.escape(text)}</div>"
+                f"<span class='who'>{html.escape(s.get('card_who_savdo', 'Savdo (for you)'))}</span>{html.escape(text)}</div>"
                 "<div class='avatar' aria-hidden='true'>S</div></div>"
             )
         elif who == "seller":
             rows.append(
                 "<div class='msgrow seller-row'><div class='avatar seller' aria-hidden='true'>?</div>"
-                f"<div class='bubble seller'><span class='who'>Seller</span>{html.escape(text)}</div></div>"
+                f"<div class='bubble seller'><span class='who'>{html.escape(s.get('card_who_seller', 'Seller'))}</span>{html.escape(text)}</div></div>"
             )
         else:
             rows.append(f"<div class='bubble system'>{html.escape(text)}</div>")

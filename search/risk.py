@@ -352,7 +352,7 @@ _WHY = {
         "en": "This is the cheapest of the confirmed matches.",
     },
     "matched": {
-        "uz": "Talablaringizdan {x} tasi / {y} tasi tasdiqlangan.",
+        "uz": "Talablaringizning {x} tasi tasdiqlangan (jami {y} ta).",
         "ru": "Подтверждено {x} из {y} ваших требований.",
         "en": "{x} of {y} of your requirements are confirmed.",
     },

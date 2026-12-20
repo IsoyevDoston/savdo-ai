@@ -86,8 +86,9 @@ def _watchdog(run: dict) -> None:
     run["steps"].append({
         "n": len(run["steps"]) + 1,
         "kind": "error",
-        "title": "Run timed out",
-        "detail": "The agent did not finish in time. Nothing was sent to any seller. Please try again.",
+        "title": _t(_run_lang(run), "step_timeout_title", "Run timed out"),
+        "detail": _t(_run_lang(run), "step_timeout_detail",
+                     "The agent did not finish in time. Nothing was sent to any seller. Please try again."),
         "data": {"timed_out": True},
         "at": round(_elapsed(run), 2),
     })
@@ -146,6 +147,19 @@ def _fetch_source(name: str, fn, query: str):
         finally:
             executor.shutdown(wait=False, cancel_futures=True)
     return [], False
+
+
+def _t(lang: str, key: str, default: str, **kw) -> str:
+    """Localized agent-step text from i18n (falls back to English)."""
+    from i18n import get_strings
+
+    text = get_strings(lang).get(key, default)
+    return text.format(**kw) if kw else text
+
+
+def _run_lang(run: dict) -> str:
+    lang = str((run.get("params") or {}).get("lang") or "").strip().lower()
+    return lang if lang in ("en", "uz", "ru") else "uz"
 
 
 def _emit(run: dict, kind: str, title: str, detail: str = "", data: dict | None = None):
@@ -562,7 +576,8 @@ def _execute(run: dict, sources=None, seller_factory=None):
         must_haves = str(params.get("must_haves") or "").strip()[:200]
         if must_haves:
             known["must_haves"] = must_haves
-        _emit(run, "understanding", "Understanding your request",
+        _lang = request.lang if request.lang in ("en", "uz", "ru") else "uz"
+        _emit(run, "understanding", _t(_lang, "step_understanding", "Understanding your request"),
               request.summary(), {"request": known, "category": request.category,
                                   "budget_usd": request.budget_usd(),
                                   "must_haves": must_haves})
@@ -583,21 +598,21 @@ def _execute(run: dict, sources=None, seller_factory=None):
             listings.extend(found)
             _label = {"olx": "OLX", "birbir": "Birbir", "telegram": "Telegram markets"}.get(name, name)
             if timed_out:
-                _emit(run, "searching", f"{_label} source slow, continuing",
-                      f"no answer in {SOURCE_TIMEOUT_S:.0f}s, moving on with the other sources",
+                _emit(run, "searching", _t(_lang, "step_src_slow", "{src} source slow, continuing", src=_label),
+                      _t(_lang, "step_src_slow_detail", "no answer in {s}s, moving on with the other sources", s=f"{SOURCE_TIMEOUT_S:.0f}"),
                       {"source": name, "count": 0, "timed_out": True,
                        "sources": dict(source_counts)})
             else:
-                _emit(run, "searching", f"Searched {_label}",
-                      f"{len(found)} listings", {"source": name, "count": len(found),
+                _emit(run, "searching", _t(_lang, "step_searched", "Searched {src}", src=_label),
+                      _t(_lang, "step_listings", "{n} listings", n=len(found)), {"source": name, "count": len(found),
                                                  "sources": dict(source_counts)})
         listings = dedupe(listings)
         relevant = [l for l in listings if post_matches(l.text, request.query_text())]
         if relevant:
             listings = relevant
         seen = len(listings)
-        _emit(run, "searching", "Search complete",
-              f"{seen} listings to check", {"seen": seen, "sources": source_counts})
+        _emit(run, "searching", _t(_lang, "step_search_done", "Search complete"),
+              _t(_lang, "step_to_check", "{n} listings to check", n=seen), {"seen": seen, "sources": source_counts})
 
         # 3. Filtering ------------------------------------------------------
         for listing in listings:
@@ -621,7 +636,7 @@ def _execute(run: dict, sources=None, seller_factory=None):
                     flows.append(FlowResult(
                         listing=listing, verdict_status="fails", outcome="filter_fail",
                         seller_price_uzs=listing.price_uzs, chars=chars,
-                        transcript=[("system", "Filter: parts/accessory or motorcycle, not a car. No haggle.")]))
+                        transcript=[("system", _t(_lang, "sys_filter_parts", "Filter: parts/accessory or motorcycle, not a car. No haggle."))]))
                     verdict_rows.append({"title": listing.title, "verdict": "fails",
                                          "why": "parts/motorcycle, not a car"})
                     continue
@@ -633,7 +648,7 @@ def _execute(run: dict, sources=None, seller_factory=None):
                 flows.append(FlowResult(
                     listing=listing, verdict_status="fails", outcome="filter_fail",
                     seller_price_uzs=listing.price_uzs, chars=chars,
-                    transcript=[("system", "Filter: accessory/service/part or bait price, not a phone for sale. No haggle.")]))
+                    transcript=[("system", _t(_lang, "sys_filter_accessory", "Filter: accessory/service/part or bait price, not a phone for sale. No haggle."))]))
                 verdict_rows.append({"title": listing.title, "verdict": "fails",
                                      "why": "accessory/service, not a phone"})
                 continue
@@ -641,7 +656,7 @@ def _execute(run: dict, sources=None, seller_factory=None):
                 flows.append(FlowResult(
                     listing=listing, verdict_status="fails", outcome="filter_fail",
                     seller_price_uzs=listing.price_uzs, chars=chars,
-                    transcript=[("system", "Filter: price far below market (likely installment or part payment). Verify the full price with the seller. No haggle.")]))
+                    transcript=[("system", _t(_lang, "sys_filter_bait", "Filter: price far below market (likely installment or part payment). Verify the full price with the seller. No haggle."))]))
                 verdict_rows.append({"title": listing.title, "verdict": "fails",
                                      "why": "far below market, verify full price"})
                 continue
@@ -650,7 +665,7 @@ def _execute(run: dict, sources=None, seller_factory=None):
                 flows.append(FlowResult(
                     listing=listing, verdict_status="fails", outcome="filter_fail",
                     seller_price_uzs=listing.price_uzs, chars=chars,
-                    transcript=[("system", f"Filter: fails ({', '.join(verdict.failed_fields)}). No haggle.")]))
+                    transcript=[("system", _t(_lang, "sys_filter_fails", "Filter: fails ({fields}). No haggle.", fields=", ".join(verdict.failed_fields)))]))
                 verdict_rows.append({"title": listing.title, "verdict": "fails",
                                      "why": ", ".join(verdict.failed_fields)})
                 continue
@@ -658,8 +673,8 @@ def _execute(run: dict, sources=None, seller_factory=None):
             verdict_rows.append({"title": listing.title, "verdict": verdict.status,
                                  "missing": list(verdict.missing_fields)})
             pending.append(listing)
-        _emit(run, "filtering", "Filtering by characteristics",
-              f"{seen} seen · {text_match} match your request",
+        _emit(run, "filtering", _t(_lang, "step_filtering", "Filtering by characteristics"),
+              _t(_lang, "step_filter_detail", "{seen} seen · {match} match your request", seen=seen, match=text_match),
               {"seen": seen, "text_match": text_match, "verdicts": verdict_rows[:12]})
 
         # 4+5. Asking + haggling -------------------------------------------
@@ -689,20 +704,21 @@ def _execute(run: dict, sources=None, seller_factory=None):
                 "transcript": [[w, t] for w, t in flow.transcript],
             })
         if deadline_hit:
-            _emit(run, "haggling", "Time limit reached, finishing with partial results",
-                  f"Stopped after {RUN_DEADLINE_S:.0f}s with {len(haggle_rows)} of "
-                  f"{len(pending)} haggles done. Results below are real but partial.",
+            _emit(run, "haggling", _t(_lang, "step_time_limit", "Time limit reached, finishing with partial results"),
+                  _t(_lang, "step_time_detail",
+                     "Stopped after {s}s with {done} of {total} haggles done. Results below are real but partial.",
+                     s=f"{RUN_DEADLINE_S:.0f}", done=len(haggle_rows), total=len(pending)),
                   {"deadline_s": RUN_DEADLINE_S, "partial": True,
                    "haggles_done": len(haggle_rows), "haggles_total": len(pending)})
-        _emit(run, "asking", "Asking sellers for missing details",
-              f"{confirmed} sellers confirmed the details",
+        _emit(run, "asking", _t(_lang, "step_asking", "Asking sellers for missing details"),
+              _t(_lang, "step_confirmed", "{n} sellers confirmed the details", n=confirmed),
               {"confirmed": confirmed,
                "questions": [h["first_question"] for h in haggle_rows if h["first_question"]][:4]})
         budget_uzs = request.budget_uzs or 0
         over = [h for h in haggle_rows
                 if h["agreed_price_uzs"] and budget_uzs and h["agreed_price_uzs"] > budget_uzs]
-        _emit(run, "haggling", "Haggling, never above your budget",
-              f"{agreed} deals inside budget · simulated sellers on real listings",
+        _emit(run, "haggling", _t(_lang, "step_haggling", "Haggling, never above your budget"),
+              _t(_lang, "step_haggle_detail", "{n} deals inside budget · simulated sellers on real listings", n=agreed),
               {"agreed": agreed, "haggles": haggle_rows[:6],
                "over_budget_offers": len(over), "budget_uzs": budget_uzs})
 
@@ -779,13 +795,14 @@ def _execute(run: dict, sources=None, seller_factory=None):
         # option, and the step must say so honestly.
         best = next((c for c in card_dicts if c["status"] == "best"), None)
         if best:
-            card_detail = f"{best['title']} · saves {best['savings_uzs']:,} so'm"
+            card_detail = f"{best['title']} · " + _t(_lang, "step_saves", "saves {x} so'm", x=f"{best['savings_uzs']:,}")
         elif budget_gap:
-            card_detail = (f"Market floor ${budget_gap['floor_usd']:,.0f} · "
-                           f"gap ${budget_gap['gap_usd']:,.0f} · Savdo keeps watching.")
+            card_detail = _t(_lang, "step_floor_gap",
+                             "Market floor ${floor} · gap ${gap} · Savdo keeps watching.",
+                             floor=f"{budget_gap['floor_usd']:,.0f}", gap=f"{budget_gap['gap_usd']:,.0f}")
         else:
-            card_detail = "Savdo keeps watching and writes first when a match appears."
-        _emit(run, "card", "Your best option is ready" if best else "No deal inside budget yet",
+            card_detail = _t(_lang, "step_watching", "Savdo keeps watching and writes first when a match appears.")
+        _emit(run, "card", _t(_lang, "step_best_ready", "Your best option is ready") if best else _t(_lang, "step_no_deal", "No deal inside budget yet"),
               card_detail,
               {"cards": card_dicts, "best": best, "budget_gap": budget_gap})
 

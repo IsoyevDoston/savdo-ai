@@ -1,5 +1,5 @@
 {
- "tests_total": 419,
+ "tests_total": 429,
  "tests_per_file": {
   "test_adversarial.py": 20,
   "test_agent_run.py": 5,
@@ -10,6 +10,7 @@
   "test_gemini_writer.py": 16,
   "test_growth.py": 12,
   "test_humanizer.py": 26,
+  "test_i18n_parity.py": 10,
   "test_mcp.py": 10,
   "test_mcp_live.py": 6,
   "test_money.py": 25,

@@ -255,3 +255,66 @@ counters count events, reset on redeploy, and are not users. What
 we claim is narrower and checkable: real listings in, labeled
 simulations out, live outreach running today, every figure
 recomputable with one script.
+
+## Pitch claim audit Dec 20
+
+Full audit: docs/PITCH-CLAIM-AUDIT-DEC20.md. 22 claims checked against
+the live product and repo on Dec 20, 2026: 12 BACKED, 8 PARTIAL,
+2 NOT BACKED TODAY. The deck file was not edited. Flags and the exact
+presenter lines:
+
+- **Monitoring, "sees a post in seconds, writes first" (slides 2, 3, 13),
+  PARTIAL.** The watcher polls channel previews every 30s and /watch
+  shows it, but no production daemon runs it today and the automated
+  seller session is still being set up. Say: "The watcher code polls
+  Telegram channel previews every 30 seconds and you can see it on the
+  /watch page. In production today, first contact runs supervised from
+  Telegram Web while we finish the automated session setup. The engine
+  that checks and haggles is the same either way."
+- **Live demo writes to the seller in seconds (slide 7), PARTIAL.** The
+  demo seller is staged; the haggle logic is production code. Say:
+  "This seller is staged so the demo cannot stall. The haggle logic,
+  budget cap, and card math are the production code. Live outreach to
+  real sellers started this morning; results go to our channel log."
+  If a live seller is silent for 60 seconds, switch to the replay and
+  say so. Never present staged as real.
+- **Click/Payme payment (slide 10), PARTIAL.** Today it is a labeled
+  demo simulation: invoice, receipt, and contact unlock are real, money
+  does not move. Say: "Payment today is a labeled demo simulation:
+  invoice, receipt, and contact unlock are real, money does not move
+  yet. Click and Payme integration is the next step after the demo."
+- **"OLX later" (slide 3), PARTIAL, deck understates.** OLX is already
+  the live primary source. Say: "The slide says OLX later; in fact OLX
+  is already our live primary source. The 100-listing proof run today
+  is live OLX data."
+- **Rent as future (slide 11), PARTIAL, deck understates.** Rent works
+  today. Say: "Rent already works in the product: rooms, district, and
+  shared-room rules are handled. The slide lists it as future; we
+  shipped it early."
+- **Problem and competition claims (slides 2, 6, 9), PARTIAL.** Team
+  observations, no external study. Say: "These are our own observations
+  from selling and buying in this market, labeled as such. The numbers
+  we stake the demo on are the recomputable ones: listings, deals,
+  savings, tests."
+- **Pipeline proof and test count (not in deck), PARTIAL.** Add verbally:
+  "100 real listings analyzed, 79 simulated deals, $41,431 of simulated
+  savings. Simulated means a scripted seller with a floor at 90% of
+  asking, so savings land at exactly 10%: an assumption we state, not
+  measured seller behavior. 381 automated tests pass; one script
+  recomputes every number." Re-verify the test count after merge.
+- **Real-estate purchase (slide 11), NOT BACKED TODAY.** Roadmap only.
+  Say: "Real-estate purchase is roadmap. Today the agent buys cars,
+  phones, and handles rent."
+- **"1 in 4 buys online through Telegram" (slide 6), NOT BACKED TODAY.**
+  Do not use the figure; no primary source supports it (closest survey:
+  RGCA Feb 2024 puts Telegram at 14% most-used shopping service). If
+  asked: "We could not verify that number to a primary source, so we
+  dropped it. What is sourced: OLX reports 5.4M monthly users and 2.2M
+  listings in Uzbekistan, and Telegram reaches over 70% of the
+  population."
+- **Case cards (slide 5), BACKED as labeled simulations.** Cobalt
+  125 to 112 and iPhone 13 4.6 to 3.48 run through the real pipeline
+  with scripted seller floors. Do not call the iPhone 13 case a real
+  deal: real iPhone 13 listings were unconfirmed (missing data), not
+  deals. Live near-twin verified Dec 20: Cobalt 124.5 to 112.0 mln,
+  saved 12.4 mln, commission 1.245 mln, simulated on a real listing.

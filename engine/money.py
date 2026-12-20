@@ -299,9 +299,9 @@ def make_invoice(deal, now=None) -> dict:
         },
         {
             "code": "savdo_fee",
-            "label": {"uz": "Savdo xizmati (tejamkorlikning 10%, 1 000 so'mgacha yaxlitlangan)",
+            "label": {"uz": "Savdo komissiyasi (tejamkorlikning 10%i, 1 000 so'mgacha yaxlitlangan)",
                       "ru": "Комиссия Savdo (10% от экономии, округлено до 1 000 сум)",
-                      "en": "Savdo fee (10% of savings, rounded to the nearest 1,000 so'm)"},
+                      "en": "Savdo commission (10% of savings, rounded to the nearest 1,000 so'm)"},
             "amount_uzs": quote.fee,
         },
     ]
@@ -410,7 +410,7 @@ def savings_proof_card(deal, now=None) -> dict:
         "uz": (
             f"DEMO | Savdo AI orqali kelishildi: {item}\n"
             f"E'lon narxi: {before} -> kelishilgan: {after}\n"
-            f"Tejadingiz: {saved} (Savdo xizmati {fee}, sizda qoladi {keep})\n"
+            f"Tejadingiz: {saved} (Savdo komissiyasi {fee}, sizda qoladi {keep})\n"
             f"{labels['uz']}\n"
             f"Demo to'lov: haqiqiy pul o'tkazilmadi."
         ),
@@ -424,7 +424,7 @@ def savings_proof_card(deal, now=None) -> dict:
         "en": (
             f"DEMO | Negotiated by Savdo AI: {item}\n"
             f"Listing price: {before} -> agreed: {after}\n"
-            f"You saved: {saved} (Savdo fee {fee}, you keep {keep})\n"
+            f"You saved: {saved} (Savdo commission {fee}, you keep {keep})\n"
             f"{labels['en']}\n"
             f"Demo payment: no real money moved."
         ),
@@ -443,7 +443,7 @@ def savings_proof_card(deal, now=None) -> dict:
         f"<p style=\"margin:4px 0;font-size:14px\">Listing price: <s>{before}</s>"
         f" &rarr; Agreed: <b>{after}</b></p>"
         f"<p style=\"margin:4px 0;font-size:15px\">You saved: <b>{saved}</b>"
-        f" (Savdo fee {fee}, you keep {keep})</p>"
+        f" (Savdo commission {fee}, you keep {keep})</p>"
         f"<p style=\"margin:8px 0 2px;font-size:12px;color:#57534e\">{mode_en}</p>"
         "<p style=\"margin:2px 0;font-size:12px;color:#57534e\">"
         "Demo payment: no real money moved. Savdo never collects the item price.</p>"
@@ -489,13 +489,13 @@ def refund_policy() -> dict:
         "uz": (
             "Qaytarish qoidalari (DEMO rejim: haqiqiy pul o'tkazilmaydi, "
             "qaytarishlar ham demo):\n"
-            "- Tejamkorlik bo'lmasa, xizmat haqi 0: to'lov yo'q.\n"
-            "- Xizmat haqi to'langandan keyin sotuvchi kelmasa (seller_no_show), "
-            "xizmat haqi to'liq qaytariladi.\n"
+            "- Tejamkorlik bo'lmasa, komissiya 0: to'lov yo'q.\n"
+            "- Komissiya to'langandan keyin sotuvchi kelmasa (seller_no_show), "
+            "komissiya to'liq qaytariladi.\n"
             "- Kelishilgan narx hurmat qilinmasa (price_not_honored) yoki mahsulot "
-            "kelishilgandan boshqacha bo'lsa (wrong_item), xizmat haqi to'liq qaytariladi.\n"
+            "kelishilgandan boshqacha bo'lsa (wrong_item), komissiya to'liq qaytariladi.\n"
             "- Kontakt ochilgandan keyin xaridor fikrini o'zgartirsa "
-            "(buyer_changed_mind), qaytarish yo'q: haq savdo natijasi uchun olingan.\n"
+            "(buyer_changed_mind), qaytarish yo'q: komissiya savdo natijasi uchun olingan.\n"
             f"- Nizo (dispute) {DISPUTE_WINDOW_DAYS} kun ichida ochilishi kerak."
         ),
         "ru": (
@@ -512,13 +512,13 @@ def refund_policy() -> dict:
         ),
         "en": (
             "Refund policy (DEMO mode: no real money moves, refunds are demo too):\n"
-            "- No savings means no fee: there is nothing to pay.\n"
-            "- If the seller does not show up after the fee is paid (seller_no_show), "
-            "the fee is refunded in full.\n"
+            "- No savings means no commission: there is nothing to pay.\n"
+            "- If the seller does not show up after the commission is paid (seller_no_show), "
+            "the commission is refunded in full.\n"
             "- If the agreed price is not honored (price_not_honored) or the item is "
-            "not the negotiated one (wrong_item), the fee is refunded in full.\n"
+            "not the negotiated one (wrong_item), the commission is refunded in full.\n"
             "- If the buyer changes their mind after the contact unlock "
-            "(buyer_changed_mind), there is no refund: the fee paid for the "
+            "(buyer_changed_mind), there is no refund: the commission paid for the "
             "negotiation result.\n"
             f"- A dispute must be opened within {DISPUTE_WINDOW_DAYS} days."
         ),

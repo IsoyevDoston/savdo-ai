@@ -32,7 +32,8 @@ def _fixture_sources(**overrides):
 
 
 def _iphone_params():
-    return {"q": "iPhone 15 Pro Max", "budget_usd": "500", "category": "phone"}
+    return {"q": "iPhone 15 Pro Max", "budget_usd": "500", "category": "phone",
+            "lang": "en"}
 
 
 def test_slow_source_times_out_and_run_continues():
