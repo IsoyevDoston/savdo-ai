@@ -78,6 +78,12 @@
    "event": "session_lost",
    "at": "13:13",
    "note": "Telegram Web authorization error x2 (13:05, 13:10), then QR login screen after reload. No flood/limit warning. Ranks 4-6 not attempted, channel batch-2 post not posted. Needs David QR scan (Settings > Devices > Add Device) on retained tab."
+  },
+  {
+   "ts": "2026-12-20T13:59:36+05:00",
+   "event": "session_lost",
+   "at": "13:49",
+   "note": "13:30 cycle preflight: Telegram Web at QR login screen (web.telegram.org/a/), no signed-in session. No code requested/resent, nothing entered. Ranks 4-6 not attempted, rank 2 resend still pending, no channel post. Browser window retained on QR screen for David scan (Settings > Devices > Add Device). No flood/limit warning."
   }
  ]
 }
