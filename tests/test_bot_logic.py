@@ -51,7 +51,8 @@ def test_seller_conversation_closes_deal():
     store, _ = make_store()
     task = store.create(buyer_id=42, item="iPhone 13", max_price=3_500_000, seller="@seller", lang="uz")
     conv = SellerConversation(task)
-    assert "Assalomu alaykum" in conv.opening_message()
+    # Human voice layer: casual greeting, same opening question.
+    assert "Salom" in conv.opening_message()
     assert task.status is TaskStatus.NEGOTIATING
 
     action = conv.on_seller_message("Narxi 4 600 000")

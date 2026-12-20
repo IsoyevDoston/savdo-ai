@@ -1,7 +1,13 @@
 """Savdo AI haggle engine package."""
 
 from .flow import FlowResult, ScriptedSeller, run_flow
-from .gemini_writer import GeminiWriter, detect_language, extract_prices, validate_wording
+from .gemini_writer import GeminiWriter, extract_prices, validate_wording
+from .humanizer import (
+    HUMANIZER_VERSION,
+    detect_language,
+    humanize_first_message,
+    humanize_message,
+)
 from .haggle import (
     HaggleEngine,
     SimulatedSeller,
@@ -29,4 +35,7 @@ __all__ = [
     "detect_language",
     "extract_prices",
     "validate_wording",
+    "HUMANIZER_VERSION",
+    "humanize_first_message",
+    "humanize_message",
 ]

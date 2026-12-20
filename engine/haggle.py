@@ -25,6 +25,8 @@ import re
 from dataclasses import dataclass, field
 from enum import Enum
 
+from .humanizer import humanize_message
+
 
 class State(Enum):
     ASK_PRICE = "ASK_PRICE"
@@ -175,6 +177,10 @@ class HaggleEngine:
         text = LINES[self.lang][key]
         if x is not None:
             text = text.format(x=fmt(x))
+        # Human voice layer: casual wording only. The offer in `x`
+        # was already clamped by _offer(); the humanizer preserves
+        # numbers exactly, so price decisions never change here.
+        text = humanize_message(text, language=self.lang)
         self.log.append(("bot", text))
         return text
 
@@ -273,8 +279,12 @@ class SimulatedSeller:
     def respond(self, bot_text: str | None):
         if bot_text is None:
             return "", None
-        if any(k in bot_text for k in ("kelishaylik", "сойдёмся", "bersangiz", "Отдадите",
-                                        "Would you take", "would you take", "meet at")):
+        # Offer markers in both template and humanized spellings
+        # (kelishaylik -> keliwaylik, meet at -> can do).
+        if any(k in bot_text for k in ("kelishaylik", "keliwaylik", "сойдёмся",
+                                        "bersangiz", "Отдадите", "отдадите",
+                                        "Would you take", "would you take",
+                                        "meet at", "Can do", "can do")):
             offer = parse_price(bot_text) or 0
             if offer >= self.floor:
                 self.price = offer  # seller takes an offer at or above floor

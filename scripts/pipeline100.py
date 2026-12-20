@@ -41,6 +41,7 @@ sys.path.insert(0, SCRIPTS_DIR)
 
 from bot.phones import SellerContact, extract_seller_contact, mask_phone, normalize_phone  # noqa: E402
 from engine.flow import run_flow  # noqa: E402
+from engine.humanizer import HUMANIZER_VERSION, humanize_first_message  # noqa: E402
 from finalize_outreach_queue import QUEUE_STARTS, enrich_queue  # noqa: E402
 from pick_first3 import opening_offer  # noqa: E402
 from search.characteristics import characteristics_of, clarification_question, classify  # noqa: E402
@@ -631,7 +632,9 @@ def build_outputs(items, specs=None, when: datetime | None = None,
                 and not i["damage_flags"]]
     queue_items = []
     for rank, item in enumerate(eligible[:QUEUE_CAP_TODAY], 1):
-        queue_items.append({
+        # Human voice layer: originals preserved verbatim, casual
+        # humanized variants + detected seller language added.
+        queue_items.append(humanize_first_message({
             "rank": rank,
             "listing_id": item["id"],
             "request_label": item["request_label"],
@@ -643,7 +646,7 @@ def build_outputs(items, specs=None, when: datetime | None = None,
             "opening_offer_uzs": item["opening_offer_uzs"],
             "max_offer_uzs": item["max_offer_uzs"],
             "status": "queued_pending_approval",
-        })
+        }))
     totals["queue_ready"] = len(queue_items)
 
     pipeline = {
@@ -655,6 +658,7 @@ def build_outputs(items, specs=None, when: datetime | None = None,
     }
     queue = {
         "generated_at": generated_at,
+        "humanizer_version": HUMANIZER_VERSION,
         "rules": ANTI_SPAM_RULES,
         "cap_today": QUEUE_CAP_TODAY,
         "spacing_minutes": QUEUE_SPACING_MINUTES,

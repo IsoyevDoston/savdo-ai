@@ -17,6 +17,8 @@ from engine import GeminiWriter, State, detect_language, extract_prices, validat
 MAX = 3_500_000
 OFFER = 2_625_000
 TEMPLATE_COUNTER = "Yaxshi, lekin menga biroz qimmat. 2 625 000 ga bersangiz, hozir olaman."
+# Fallbacks pass through the humanizer: same offer, casual voice.
+HUMANIZED_COUNTER = "Yaxwi, lekin manga biroz qimmat. 2 625 000 ga bersangiz, hozir olaman da."
 
 
 def fake_writer(response_text=None, raises=False):
@@ -112,21 +114,22 @@ def test_writer_falls_back_when_gemini_offers_above_max():
     writer = fake_writer("Mayli, 9 999 999 ga olaman, kelishdik!")
     text, source = write_counter(writer)
     assert source == "template"
-    assert text == TEMPLATE_COUNTER
+    assert text == HUMANIZED_COUNTER
+    assert extract_prices(text) == [OFFER]  # humanizer kept the offer exact
 
 
 def test_writer_falls_back_without_key():
     writer = GeminiWriter(api_key="")
     text, source = write_counter(writer)
     assert source == "template"
-    assert text == TEMPLATE_COUNTER
+    assert text == HUMANIZED_COUNTER
 
 
 def test_writer_falls_back_on_api_error():
     writer = fake_writer(raises=True)
     text, source = write_counter(writer)
     assert source == "template"
-    assert text == TEMPLATE_COUNTER
+    assert text == HUMANIZED_COUNTER
 
 
 def test_writer_never_returns_above_max_sweep():
@@ -159,7 +162,8 @@ def test_conversation_rewords_with_gemini():
     conv = SellerConversation(task, writer=writer)
     conv.opening_message()  # open intent: fake text has a price -> template
     action = conv.on_seller_message("Narxi 4 600 000")
-    assert action.reply_to_seller == "Assalomu alaykum, 2 625 000 ga bersangiz hozir olaman."
+    # Gemini wording passes the humanizer: casual greeting, same offer.
+    assert action.reply_to_seller == "Salom, 2 625 000 ga bersangiz hozir olaman da."
     assert task.transcript[-1] == ("bot", action.reply_to_seller)
     assert conv.engine.my_offer <= MAX
 
@@ -189,7 +193,8 @@ def test_conversation_accept_uses_agreed_price():
     conv.opening_message()
     action = conv.on_seller_message("Mayli, 3 400 000 ga beraman")
     assert action.state is State.ACCEPT
-    assert action.reply_to_seller == "Kelishdik, 3 400 000. Qachon ko'rishamiz?"
+    # Humanized accept: casual letters, agreed price untouched.
+    assert action.reply_to_seller == "Keliwdik, 3 400 000. Qacon koriwamiz?"
 
 
 if __name__ == "__main__":

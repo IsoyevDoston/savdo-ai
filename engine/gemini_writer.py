@@ -35,6 +35,8 @@ import urllib.error
 import urllib.request
 
 from .haggle import fmt
+from .humanizer import detect_language as _humanizer_detect_language
+from .humanizer import humanize_message
 
 logger = logging.getLogger("savdo.gemini")
 
@@ -89,20 +91,12 @@ _EN_MARKERS = [
 
 def detect_language(text: str, default: str = "uz") -> str:
     """Seller language: Cyrillic -> Russian, Uzbek markers -> Uzbek,
-    English markers -> English, otherwise the default."""
-    if not text:
-        return default
-    cyr = sum(1 for ch in text if "\u0400" <= ch <= "\u04ff")
-    if cyr >= 2:
-        return "ru"
-    low = " " + text.lower() + " "
-    uz_hits = sum(1 for m in _UZ_MARKERS if m in low)
-    en_hits = sum(1 for m in _EN_MARKERS if m in low)
-    if uz_hits and uz_hits >= en_hits:
-        return "uz"
-    if en_hits:
-        return "en"
-    return default
+    English markers -> English, otherwise the default.
+
+    Delegates to engine/humanizer.detect_language so seller-language
+    mirroring and the human voice layer share one implementation.
+    """
+    return _humanizer_detect_language(text, default=default)
 
 
 # ---------------------------------------------------------------- price guardrail
@@ -242,11 +236,20 @@ class GeminiWriter:
             "and never reveal any maximum or budget."
         )
         brief = _INTENT_BRIEFS[intent].format(offer=fmt(offer) if offer else "")
+        casual_hints = {
+            "uz": "Casual Uzbek texting letters: sh->w, ch->c, o'->o, g'->g "
+                  "(yaxshi->yaxwi, uchun->ucun). Short direct sentences, "
+                  "polite siz forms, at most one particle like da.",
+            "ru": "Casual short Russian, direct sentences, at most one "
+                  "mild particle (ну/же). No slang overload.",
+            "en": "Simple direct English, contractions, short sentences.",
+        }
         lines = [
             f"Language: write in {LANG_NAMES.get(lang, LANG_NAMES['uz'])}.",
             f"Item: {item}.",
             f"Task: {brief}",
             f"Style: {self.rng.choice(_STYLE_HINTS)}",
+            f"Voice: {casual_hints.get(lang, casual_hints['uz'])}",
         ]
         if offer:
             lines.append(f"Write the offer exactly as: {fmt(offer)}")
@@ -275,29 +278,43 @@ class GeminiWriter:
         """Return (message_text, source) where source is gemini/template.
 
         The template (engine wording) is returned whenever Gemini is
-        unavailable or its text fails validation.
+        unavailable or its text fails validation. Both paths pass
+        through the humanizer (casual voice); prices are re-validated
+        after humanizing, so wording can never move an offer.
         """
+        # Humanized fallback: engine templates usually arrive already
+        # humanized via HaggleEngine.say(); humanizing again is a
+        # no-op for them and covers direct template callers.
+        fallback = humanize_message(template, language=lang)
         if intent not in _INTENT_BRIEFS:
-            return template, "template"
+            return fallback, "template"
         # Engine clamps offers; clamp again here so wording can never
         # be asked to state an above-max price.
         if offer is not None:
             offer = min(offer, max_price)
         if not self.enabled:
             logger.info("writer source=template intent=%s lang=%s reason=no_api_key", intent, lang)
-            return template, "template"
+            return fallback, "template"
         try:
             system, user = self._prompt(intent, item, offer, lang, seller_text, history)
             text = self._call_gemini(system, user)
         except Exception as exc:  # HTTP error, timeout, bad JSON: fall back
             logger.info("writer source=template intent=%s lang=%s reason=api_error:%s",
                         intent, lang, type(exc).__name__)
-            return template, "template"
+            return fallback, "template"
         text = " ".join(text.split())  # one line, no stray whitespace
         ok, reason = validate_wording(text, intent, offer, max_price)
         if not ok:
             logger.info("writer source=template intent=%s lang=%s reason=rejected:%s",
                         intent, lang, reason)
-            return template, "template"
+            return fallback, "template"
+        # Casual voice layer, then the same guardrails again: the
+        # humanizer preserves numbers, and this re-check proves it.
+        text = humanize_message(text, language=lang)
+        ok, reason = validate_wording(text, intent, offer, max_price)
+        if not ok:
+            logger.info("writer source=template intent=%s lang=%s reason=humanized_rejected:%s",
+                        intent, lang, reason)
+            return fallback, "template"
         logger.info("writer source=gemini intent=%s lang=%s", intent, lang)
         return text, "gemini"

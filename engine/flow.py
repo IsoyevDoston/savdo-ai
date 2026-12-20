@@ -32,6 +32,7 @@ from search.normalize import Listing
 from search.requests import BuyerRequest
 
 from .haggle import HaggleEngine, State, TERMINAL_STATES, fmt, parse_price
+from .humanizer import humanize_message
 
 
 @dataclass
@@ -138,7 +139,9 @@ def run_flow(request: BuyerRequest, listing: Listing,
 
     clarified = verdict.status == "matches"
     if verdict.status == "missing":
-        question = clarification_question(verdict.missing_fields, lang)
+        # Human voice layer: casual wording, same questions asked.
+        question = humanize_message(
+            clarification_question(verdict.missing_fields, lang), language=lang)
         transcript.append(("bot", question))
         if seller is None:
             transcript.append(("system", "Waiting for the seller to confirm: "
@@ -149,7 +152,7 @@ def run_flow(request: BuyerRequest, listing: Listing,
             transcript.append(("seller", answer))
         verdict = apply_seller_answer(chars, request, answer)
         if verdict.status == "fails":
-            transcript.append(("bot", polite_exit(lang)))
+            transcript.append(("bot", humanize_message(polite_exit(lang), language=lang)))
             transcript.append(("system", f"Filter after seller answer: fails ({', '.join(verdict.failed_fields)}). Exited before haggle."))
             return result("filter_fail")
         if verdict.status == "missing":

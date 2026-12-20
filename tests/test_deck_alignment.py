@@ -174,7 +174,8 @@ def test_clarification_then_haggle_deck_cobalt():
     assert flow.outcome == "agreed"
     assert flow.agreed_price_uzs == 112 * MLN
     bot_lines = [t for who, t in flow.transcript if who == "bot"]
-    assert "Probegi qancha?" in bot_lines[0]
+    # Human voice layer casualizes the clarification (qancha -> qanca).
+    assert "Probegi qanca?" in bot_lines[0]
 
 
 def test_seller_answer_merges_characteristics():
@@ -427,7 +428,7 @@ def test_seller_conversation_clarifies_then_haggles():
     )
     conv = SellerConversation(task)
     opening = conv.opening_message()
-    assert "Probegi qancha?" in opening
+    assert "Probegi qanca?" in opening  # humanized clarification
     action = conv.on_seller_message("45 ming km, kraska yo'q")
     assert action.reply_to_seller and "sotiladimi" in action.reply_to_seller
     action = conv.on_seller_message("Narxi 125 000 000")

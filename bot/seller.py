@@ -17,7 +17,15 @@ import asyncio
 import re
 from dataclasses import dataclass
 
-from engine import GeminiWriter, HaggleEngine, State, TERMINAL_STATES, detect_lang, fmt
+from engine import (
+    GeminiWriter,
+    HaggleEngine,
+    State,
+    TERMINAL_STATES,
+    detect_lang,
+    fmt,
+    humanize_message,
+)
 from search.characteristics import (
     apply_seller_answer,
     clarification_question,
@@ -107,12 +115,15 @@ class SellerConversation:
         if self._filter_failed:
             # Characteristics already break the request: polite exit,
             # no haggle ever starts (deck slide 3, step 3).
-            text = polite_exit(self.engine.lang)
+            text = humanize_message(polite_exit(self.engine.lang),
+                                    language=self.engine.lang)
             self.task.transcript.append(("bot", text))
             self.task.status = TaskStatus.FILTER_FAIL
             return text
         if self._phase == "clarify":
-            text = clarification_question(self._missing, self.engine.lang)
+            text = humanize_message(
+                clarification_question(self._missing, self.engine.lang),
+                language=self.engine.lang)
             self.task.transcript.append(("bot", text))
             return text
         template = self.engine.start()
@@ -133,7 +144,8 @@ class SellerConversation:
             self.task.transcript.append(("seller", text))
             verdict = apply_seller_answer(self.chars, self.request, text)
             if verdict.status == "fails":
-                reply = polite_exit(self.engine.lang)
+                reply = humanize_message(polite_exit(self.engine.lang),
+                                         language=self.engine.lang)
                 self.task.transcript.append(("bot", reply))
                 self.task.status = TaskStatus.FILTER_FAIL
                 ping = (
@@ -156,7 +168,9 @@ class SellerConversation:
                     self.task.transcript.append(("ping", ping))
                     return SellerAction(reply_to_seller=None, ping_buyer=ping, state=State.HANDOFF)
                 self._missing = verdict.missing_fields
-                reply = clarification_question(self._missing, self.engine.lang, greeting=False)
+                reply = humanize_message(
+                    clarification_question(self._missing, self.engine.lang, greeting=False),
+                    language=self.engine.lang)
                 self.task.transcript.append(("bot", reply))
                 return SellerAction(reply_to_seller=reply, ping_buyer=None, state=State.ASK_PRICE)
             # Confirmed: characteristics fit. Haggle starts now.
