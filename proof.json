@@ -1,17 +1,24 @@
 {
- "tests_total": 162,
+ "tests_total": 264,
  "tests_per_file": {
   "test_agent_run.py": 5,
+  "test_agentic_e2e.py": 11,
   "test_bot_logic.py": 7,
   "test_deck_alignment.py": 28,
   "test_engine.py": 11,
   "test_gemini_writer.py": 16,
+  "test_humanizer.py": 26,
   "test_mcp.py": 10,
   "test_mcp_live.py": 6,
   "test_outreach.py": 32,
+  "test_outreach_readiness.py": 13,
+  "test_pipeline100.py": 15,
+  "test_reliability.py": 11,
   "test_search.py": 20,
+  "test_sellable.py": 9,
+  "test_telegram_golive.py": 17,
   "test_ui.py": 14,
   "test_winpush.py": 13
  },
- "generated": "2026-12-19"
+ "generated": "2026-12-20"
 }

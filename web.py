@@ -93,6 +93,7 @@ _FOOTER = (
     "<div class='flinks'><a href='/'>Search</a><a href='/#pricing'>Pricing</a>"
     "<a href='/#trust'>Trust &amp; safety</a><a href='/#faq'>FAQ</a><a href='/demo'>Demo</a>"
     "<a href='/proof'>Proof</a><a href='/#waitlist'>Early access</a>"
+    "<a href='https://t.me/savdo_ai_test' target='_blank' rel='noopener'>Live channel</a>"
     "<a href='/feedback'>Feedback</a></div></div>"
     "<div class='fsmall'>We find it. We haggle. You save. "
     "You pay 10% of savings, only on success.</div>"
@@ -1129,7 +1130,9 @@ def render_home_html(lang: str = "en", joined: bool | None = None) -> str:
         f"<div class='card' style='margin:0'><h2>{html.escape(s['tg_title'])}</h2><div class='tg'>{qr_html}"
         f"<div><p class='line'>{html.escape(s['tg_text'])}</p>"
         f"<p><a class='buy' style='display:inline-flex;padding:12px 18px;border-radius:11px;text-decoration:none;font-weight:700' "
-        f"href='{html.escape(pages.bot_url(), quote=True)}' target='_blank' rel='noopener'>{html.escape(s['tg_btn'])}: @{html.escape(pages.bot_username())}</a></p></div></div></div>"
+        f"href='{html.escape(pages.bot_url(), quote=True)}' target='_blank' rel='noopener'>{html.escape(s['tg_btn'])}: @{html.escape(pages.bot_username())}</a></p>"
+        "<p class='line'>Live proof channel: <a href='https://t.me/savdo_ai_test' target='_blank' rel='noopener'>t.me/savdo_ai_test</a> "
+        "(buyer requests, negotiation results, demo updates).</p></div></div></div>"
     )
     joined_html = ""
     if joined is True:
