@@ -31,7 +31,7 @@ from __future__ import annotations
 
 import re
 
-HUMANIZER_VERSION = "1.0.0"
+HUMANIZER_VERSION = "1.0.1"
 
 SUPPORTED_LANGUAGES = ("uz", "ru", "en")
 
@@ -285,6 +285,16 @@ def _humanize_uz(text: str) -> str:
         # Cyrillic words pass through the Latin transforms unchanged.
         text = _phrase_replace(text, [("илтимос", ""), ("марҳамат", "")])
         return text
+    # Mixed Uzbek Latin + Cyrillic OLX location detail: write the
+    # place in Latin Uzbek so the message reads like one person.
+    text = _phrase_replace(text, [
+        ("Чиланзарский район", "Chilonzor tumani"),
+        ("Яккасарайский район", "Yakkasaroy tumani"),
+        ("Мирзо Улугбекский район", "Mirzo Ulugbek tumani"),
+        ("Ташкент", "Toshkent"),
+        ("район", "tumani"),
+        ("область", "viloyati"),
+    ])
     text = _phrase_replace(text, [p for p in _UZ_PHRASES if " " in p[0]])
     text = _map_words(text, _uz_word)
     # One neutral particle at most: offer sentences end with "da".

@@ -71,13 +71,14 @@ def test_uzbek_casual_full_messages():
 
 def test_uzbek_mixed_script_location_detail():
     # Uzbek Latin message with a Cyrillic location detail (real queue
-    # shape): Latin casualization still applies, Cyrillic untouched.
+    # shape): Latin casualization applies and the place is written in
+    # Latin Uzbek so the message reads like one person.
     out = humanize_message(
         "Assalomu alaykum! «Iphone 15 pro max» e'loningizni ko'rdim "
         "(Ташкент, Чиланзарский район). Hali sotilyaptimi? "
         "Narxi bo'yicha gaplashsak bo'ladimi?", language="uz")
     assert out.startswith("Salom!")
-    assert "(Ташкент, Чиланзарский район)" in out
+    assert "(Toshkent, Chilonzor tumani)" in out
     assert "boyica gaplawsak boladimi?" in out
 
 
@@ -338,6 +339,15 @@ def test_queue_russian_listing_picks_russian_humanized():
     assert out["language_detected"] == "ru"
     assert out["first_message_humanized"] == out["first_message_humanized_ru"]
     assert out["first_message_humanized"].startswith("Здравствуйте!")
+
+
+def test_uzbek_message_transliterates_cyrillic_location():
+    out = humanize_message(
+        "Assalomu alaykum! «Iphone 15 pro max» e'loningizni ko'rdim "
+        "(Ташкент, Чиланзарский район). Hali sotilyaptimi?",
+        language="uz")
+    assert "Toshkent" in out and "Chilonzor tumani" in out
+    assert not re.search(r"[А-Яа-яЁё]", out)
 
 
 def test_committed_queue_file_is_humanized():
