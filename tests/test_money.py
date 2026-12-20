@@ -231,7 +231,7 @@ def test_refund_policy_covers_all_rules_three_languages():
     assert policy["demo"] is True
     assert policy["dispute_window_days"] == 7
     en = policy["en"]
-    assert "No savings means no fee" in en
+    assert "No savings means no commission" in en
     assert "seller does not show up" in en and "refunded in full" in en
     assert "buyer changes their mind after the contact unlock" in en
     assert "no refund" in en

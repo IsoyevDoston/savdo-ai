@@ -93,9 +93,12 @@ def test_haggle_chat_replay():
     payload = web.haggle_demo_payload("iPhone 15 Pro Max", "520", "500", "uz")
     out = web.render_haggle_html(payload)
     for needle in ("haggle-chat", "chat-replay", "chat-showall", "typing",
-                   "savecard", "Next steps", "msgrow buyer", "seller-row",
-                   "Your max, enforced in code"):
+                   "savecard", "Keyingi qadamlar", "msgrow buyer", "seller-row",
+                   "Maksimalingiz kodda"):
         assert needle in out, needle
+    payload_en = web.haggle_demo_payload("iPhone 15 Pro Max", "520", "500", "en")
+    out_en = web.render_haggle_html(payload_en)
+    assert "Next steps" in out_en and "Your max, enforced in code" in out_en
 
 
 def test_request_page_funnel_and_cards():
