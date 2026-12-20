@@ -118,7 +118,17 @@ def parse_price_text(text: str) -> tuple[float | None, int | None]:
             return round(uzs / rate, 2), uzs
     m = _USD_RE.search(low)
     if m:
-        v = _num_value(m.group(1) or m.group(2))
+        token = m.group(1) or m.group(2)
+        # "iPhone 15 500$": the greedy token spans model + price and
+        # would read 15,500 USD. When a phone model word precedes a
+        # two-part token whose head is a small model number, the
+        # price is the last part.
+        parts = token.strip().split()
+        if (len(parts) > 1 and parts[0].isdigit() and int(parts[0]) < 100
+                and any(w in low for w in ("iphone", "galaxy", "samsung",
+                                           "redmi", "pixel", "pro max", "айфон"))):
+            token = parts[-1]
+        v = _num_value(token)
         if v and v >= 10:
             return float(v), int(round(v * rate))
     m = _UZS_RE.search(low)

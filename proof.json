@@ -1,5 +1,5 @@
 {
- "tests_total": 364,
+ "tests_total": 365,
  "tests_per_file": {
   "test_agent_run.py": 5,
   "test_agentic_e2e.py": 12,
@@ -19,7 +19,7 @@
   "test_resilience2.py": 11,
   "test_search.py": 20,
   "test_sellable.py": 9,
-  "test_seller_fsm.py": 31,
+  "test_seller_fsm.py": 32,
   "test_telegram_golive.py": 17,
   "test_trust_mcp.py": 20,
   "test_ui.py": 14,

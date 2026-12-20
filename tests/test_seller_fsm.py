@@ -460,6 +460,33 @@ def test_seller_content_complete():
     assert "never asks for prepayment" in " ".join(SELLER_LANDING["en"]["safety"])
 
 
+def test_fuzz_random_replies_never_exceed_max_or_write_after_terminal():
+    import random
+
+    replies = [
+        "6 100 000 ga beraman", "oxirgisi 7 000 000", "STOP", "yo'q",
+        "batareya 90%", "qayerda uchrashamiz?", "5 900 000", "roziman",
+        "sotildi", "narxi 6 300 000", "не надо", "ok 6 200 000", "???",
+        "6 400 000 dan kam bermayman", "oldindan 1 mln yuboring",
+    ]
+    random.seed(7)
+    for _trial in range(300):
+        fsm = SellerFSM(buyer_max=6400000, listing_price=6300000,
+                        language="uz", item="iPhone")
+        fsm.opening_message()
+        for _turn in range(6):
+            result = fsm.handle_reply(random.choice(replies))
+            offer = getattr(result, "offer_uzs", None) or getattr(result, "offer", None)
+            assert not offer or offer <= 6400000, f"offer above max: {offer}"
+            agreed = (getattr(result, "agreed_price_uzs", None)
+                      or getattr(result, "agreed", None))
+            assert not agreed or agreed <= 6400000, f"agreed above max: {agreed}"
+            if fsm.is_terminal:
+                again = fsm.handle_reply("6 000 000")
+                assert not again.should_send, "terminal state must never write again"
+                break
+
+
 if __name__ == "__main__":
     tests = [(name, fn) for name, fn in sorted(globals().items()) if name.startswith("test_")]
     failed = 0

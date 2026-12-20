@@ -161,6 +161,11 @@ def test_year_before_mln_is_not_part_of_budget():
     assert uzs == 120_000_000
     usd, uzs = parse_price_text("6.4 mln")
     assert uzs == 6_400_000
+    # Model number before a USD price must not merge into it.
+    usd, uzs = parse_price_text("iPhone 15 500$")
+    assert usd == 500.0, usd
+    usd, uzs = parse_price_text("Samsung S23 400$")
+    assert usd == 400.0, usd
     req = BuyerRequest.from_params({"q": "Malibu 2020 200 mln", "lang": "uz"})
     assert req.budget_uzs in (None, 200_000_000), req.budget_uzs
     run = agent_run.start_run({"q": "Malibu 2020 200 mln", "lang": "uz"},

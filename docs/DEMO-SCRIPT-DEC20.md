@@ -114,3 +114,12 @@ Optional 5-second line: "Searches and haggles earn Savdo Coins. Early access is 
 - Post the demo outcome to t.me/savdo_ai_test (use the batch summary template in data/channel_posts.md)
 - 19:30 check: how the demo went, live counters, any seller replies to continue
 - No new outreach after 23:00. Quiet hours hold even on demo day.
+
+## Round 2 additions (show if time allows)
+
+- **Seller page** (/seller): what a seller sees when Savdo writes: why the agent writes, accept/counter/ask options, one-word STOP opt-out, safety (Savdo never asks prepayment, buyer pays seller directly). One sentence: "Sellers can stop us with one word, and the state machine honors it instantly."
+- **Risk check on every card**: score + plain flags (too cheap vs floor, prepayment language, vague listing). High-risk listings can never become Best. "Why this is the best option" lines explain the pick.
+- **Market price band**: credible pool floor/median/top with the buyer's budget line; bait prices excluded.
+- **Money flow**: after demo payment the buyer gets a demo invoice (SAV- id), receipt, shareable savings proof card, and the refund policy (no savings = no fee; seller no-show = fee refunded). Demo-labeled, no real money.
+- **MCP now 7 tools**: search_listings, haggle_simulate, buyer_request_search, listing_condition, price_floor, risk_check, commission_quote. Live-tested against production.
+- **Numbers**: 364 tests green. Agent end-to-end p50 about 4s live. Mentor Q&A sheet: docs/MENTOR-QA-DEC20.md.

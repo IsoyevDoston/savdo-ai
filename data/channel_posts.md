@@ -113,3 +113,16 @@ Narx sahifasi tayyor: tejashning 10 foizi, tejash bo'lmasa 0.
 
 EN: Overnight build update. Savdo now writes like a person (Uzbek slang, Russian, English), filters wrong models/accessories/bait strictly, and the pricing page is live: 10% of savings, 0 if no savings. 265 tests passing. Live at savdo-ai-production.up.railway.app
 ```
+
+## (g) Round 2 build update
+
+```
+Savdo yana kuchaydi.
+Sotuvchilar uchun alohida sahifa: /seller. STOP deb yozsa, agent darrov to'xtaydi.
+Har bir kartada risk tekshiruvi bor: juda arzon yoki oldindan to'lov so'ragan e'lon "best" bo'lmaydi.
+To'lovdan keyin demo hisob-faktura, chek va tejash kartasi chiqadi. Tejash bo'lmasa to'lov 0.
+Bozor narx oralig'i ham ko'rinadi: eng arzon ishonchli narx, o'rtacha va sizning byudjetingiz.
+364 test o'tdi. Sayt: savdo-ai-production.up.railway.app
+
+EN: Round 2. Seller page at /seller with one-word STOP opt-out. Every card carries a risk check; high-risk listings never become Best. Demo invoice, receipt and savings proof card after payment; no savings means no fee. Market price band shows floor, median and your budget. 364 tests passing.
+```
