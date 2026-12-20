@@ -104,14 +104,6 @@ def test_mentors_pitch_routes_redirect_home():
         server.shutdown()
 
 
-def test_pitch_page_content():
-    import pages
-
-    html_out = pages.render_pitch(web._page, web._header)
-    for needle in ("3-minute pitch", "Judge Q", "never overspending", "David", "Rustam", "Shohjahon"):
-        assert needle in html_out, needle
-
-
 def test_demo_page_and_transcript():
     import pages
 

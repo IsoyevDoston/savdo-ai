@@ -233,6 +233,22 @@ def risk_score(listing, pool_stats: dict | None = None) -> dict:
     return {"score": score, "level": level, "reasons": reasons}
 
 
+def best_eligible(risk: dict | None) -> bool:
+    """May this card be presented as the Best option?
+
+    High-risk cards never become Best, and neither do cards whose
+    seller asks for prepayment: a deposit demand is a scam signal,
+    not a recommendation. Such cards may still appear as backups
+    with their warnings visible.
+    """
+    risk = risk or {}
+    if risk.get("level") == "high":
+        return False
+    if "prepayment_language" in (risk.get("reasons") or []):
+        return False
+    return True
+
+
 # ------------------------------------------------------------------ explanations
 
 _REASON_TEXT = {

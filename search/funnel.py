@@ -367,15 +367,20 @@ def run_request_funnel(request: BuyerRequest, sources: dict | None = None,
             card.risk = risk_score(flow.listing, pool)
     agreed_cards = [c for c in cards if c.outcome == "agreed" and c.status in ("best", "backup")]
     if agreed_cards:
-        safe = [c for c in agreed_cards if (c.risk or {}).get("level") != "high"]
-        chosen = (safe or agreed_cards)[0]
+        from search.risk import best_eligible
+
+        safe = [c for c in agreed_cards if best_eligible(c.risk)]
+        # No safe card -> no Best at all. A high-risk or prepayment
+        # card is never dressed up as the recommendation.
+        chosen = safe[0] if safe else None
         for c in agreed_cards:
             c.status = "best" if c is chosen else "backup"
-        chosen.why_best_lines = why_best(
-            chosen.to_dict(),
-            [c.to_dict() for c in agreed_cards if c is not chosen],
-            lang=request.lang or "uz",
-        )
+        if chosen is not None:
+            chosen.why_best_lines = why_best(
+                chosen.to_dict(),
+                [c.to_dict() for c in agreed_cards if c is not chosen],
+                lang=request.lang or "uz",
+            )
 
     return FunnelResult(
         request=request,

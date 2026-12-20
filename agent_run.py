@@ -167,7 +167,7 @@ def _category_of(query: str, params: dict) -> str:
     # Rent signals first: "2 xonali" (Uzbek rooms) must never fall
     # through to the phone default, or rent filters (shared, district)
     # silently stop applying.
-    if re.search(r"\d\s*(?:xonali|комнат\w*|rooms?)\b", q) or any(
+    if re.search(r"\b\d{1,2}\s*(?:xonali|комнат\w*|rooms?)\b", q) or any(
             w in q for w in ("rent", "ijara", "arenda", "kvartira", "квартир",
                              "аренд", "xonali", "uy ijaraga", "xona ijaraga",
                              "sherik", "xona", "yotoqxona", "комната",
@@ -227,7 +227,7 @@ def parse_must_haves(text: str, category: str) -> dict:
     if m:
         out["year_min"], out["year_max"] = m.group(1), m.group(2)
     if category == "rent":
-        m = re.search(r"(\d)\s*(rooms?|xonali|комнат)", low)
+        m = re.search(r"\b(\d{1,2})\s*(rooms?|xonali|комнат)", low)
         if m:
             out["rooms"] = m.group(1)
     return out
@@ -743,15 +743,20 @@ def _execute(run: dict, sources=None, seller_factory=None):
                 card.risk = risk_score(flow.listing, pool)
         agreed_cards = [c for c in cards if c.outcome == "agreed" and c.status in ("best", "backup")]
         if agreed_cards:
-            safe = [c for c in agreed_cards if (c.risk or {}).get("level") != "high"]
-            chosen = (safe or agreed_cards)[0]
+            from search.risk import best_eligible
+
+            safe = [c for c in agreed_cards if best_eligible(c.risk)]
+            # No safe card -> no Best (high-risk/prepayment cards are
+            # never the recommendation; the card step says so honestly).
+            chosen = safe[0] if safe else None
             for c in agreed_cards:
                 c.status = "best" if c is chosen else "backup"
-            chosen.why_best_lines = why_best(
-                chosen.to_dict(),
-                [c.to_dict() for c in agreed_cards if c is not chosen],
-                lang=request.lang or "uz",
-            )
+            if chosen is not None:
+                chosen.why_best_lines = why_best(
+                    chosen.to_dict(),
+                    [c.to_dict() for c in agreed_cards if c is not chosen],
+                    lang=request.lang or "uz",
+                )
         register_cards(cards)
         card_dicts = [c.to_dict() for c in cards]
         # Search results for the marketplace grid + budget-gap check:

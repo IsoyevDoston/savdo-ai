@@ -15,10 +15,11 @@ from dataclasses import dataclass, field
 DEFAULT_UZS_PER_USD = 12800
 
 # Plausibility ceiling: no car, phone or rent in this market costs
-# five trillion so'm (~$390M). Amounts above it are typos, merges or
-# adversarial input; they parse as "no price" (honest empty state)
-# instead of becoming a budget every deal trivially fits.
-MAX_PLAUSIBLE_UZS = 5_000_000_000_000
+# fifty billion so'm (~$3.9M, far above any real listing here).
+# Amounts above it are typos, merges or adversarial input; they
+# parse as "no price" (honest empty state) instead of becoming a
+# budget every deal trivially fits.
+MAX_PLAUSIBLE_UZS = 50_000_000_000
 
 
 def uzs_per_usd() -> float:
@@ -157,8 +158,12 @@ def parse_price_text(text: str) -> tuple[float | None, int | None]:
                                            "redmi", "pixel", "pro max", "айфон"))):
             token = parts[-1]
         v = _num_value(token)
-        if v and v >= 10 and _sane_uzs(int(round(v * rate))):
-            return float(v), int(round(v * rate))
+        if v and v >= 10:
+            # A matched-but-absurd USD amount must not fall through
+            # to the bare-number path and be reinterpreted as so'm.
+            if _sane_uzs(int(round(v * rate))):
+                return float(v), int(round(v * rate))
+            return None, None
     m = _UZS_RE.search(low)
     if m and not _minus_before(low, m.start(1)):
         v = _num_value(m.group(1))

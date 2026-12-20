@@ -344,7 +344,7 @@ class BuyerRequest:
             r"|redmi\s*(?:note\s*)?\d+(?:\s*(?:pro|plus))?"
             r"|poco\s*[a-z]?\d+(?:\s*(?:pro|ultra))?"
             r"|pixel\s*\d+(?:\s*(?:pro|a))?)\b", low_phone)
-        rent_m = re.search(r"(\d)\s*(?:xonali|комнат\w*|rooms?)\b", low)
+        rent_m = re.search(r"\b(\d{1,2})\s*(?:xonali|комнат\w*|rooms?)\b", low)
         car_model = next((v for k, v in _CAR_MODELS.items() if re.search(rf"\b{re.escape(k)}\b", low)), "")
         car_make = next((v for k, v in _CAR_MAKES.items() if re.search(rf"\b{re.escape(k)}\b", low)), "")
 
@@ -394,7 +394,10 @@ class BuyerRequest:
             # Fallback: first capitalized-ish word that is not a keyword.
             words = re.findall(r"[A-Za-zА-Яа-яЁё]+", raw)
             req.model = words[0] if words else ""
-        years = re.findall(r"\b(19[89]\d|20[0-2]\d)\b", low)
+        # Any 19xx/20xx year is a year requirement, including future
+        # ones ("Cobalt 2030" must honestly match nothing, not drop
+        # the year and deal a 2024 car).
+        years = re.findall(r"\b(19\d\d|20\d\d)\b", low)
         if len(years) >= 2:
             req.year_min, req.year_max = int(years[0]), int(years[1])
         elif len(years) == 1:

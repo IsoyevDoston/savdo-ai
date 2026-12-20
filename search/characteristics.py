@@ -24,7 +24,7 @@ from .condition import extract_battery_pct, extract_ram_gb, extract_storage_gb
 from .normalize import Listing
 from .requests import BuyerRequest
 
-_YEAR_RE = re.compile(r"\b(19[89]\d|20[0-2]\d)\b")
+_YEAR_RE = re.compile(r"\b(19\d\d|20\d\d)\b")
 _MILEAGE_RES = [
     re.compile(r"(?:probeg|пробег|yurgan|пробега)\D{0,12}?(\d[\d\s.,]*)\s*(ming|тыс\w*|тысяч\w*)?\s*(?:km|км)?", re.I),
     re.compile(r"(\d+(?:[.,]\d+)?)\s*(?:ming|тыс\w*\.?|тысяч\w*)\s*\.?\s*(?:km|км)", re.I),
@@ -57,7 +57,7 @@ _OPENED_NO_RE = re.compile(
     r"ochilmagan|вскрывался\s*нет|не\s*вскрывал\w*|never\s*opened|"
     r"remont\s*bo['ʼ’]?lmagan|без\s*ремонта|не\s*ремонтировался|"
     r"ochilmasdan|zavodskoy|заводск\w*", re.I)
-_ROOMS_RE = re.compile(r"(\d)\s*(?:xonali|комнат\w*|rooms?|komnata|комн\.)", re.I)
+_ROOMS_RE = re.compile(r"\b(\d{1,2})\s*(?:xonali|комнат\w*|rooms?|komnata|комн\.)", re.I)
 _AREA_RES = [
     re.compile(r"(\d{2,4}(?:[.,]\d)?)\s*(?:m2|м2|m²|кв\.?\s*м|kv\.?\s*m|kvadrat\w*|квадрат\w*)", re.I),
     re.compile(r"(?:maydon\w*|площад\w*|area)\D{0,10}?(\d{2,4}(?:[.,]\d)?)", re.I),
@@ -490,9 +490,11 @@ def classify(chars: Characteristics, request: BuyerRequest) -> FilterVerdict:
             check("opened", "ok")
 
     else:  # rent
+        # rooms=0 is a stated (nonsense) requirement, not "any rooms":
+        # it must honestly match nothing.
         if chars.rooms is None:
-            check("rooms", "missing" if request.rooms else "ok")
-        elif request.rooms and chars.rooms != request.rooms:
+            check("rooms", "missing" if request.rooms is not None else "ok")
+        elif request.rooms is not None and chars.rooms != request.rooms:
             check("rooms", "fail")
         else:
             check("rooms", "ok")
