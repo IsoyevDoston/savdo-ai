@@ -1,0 +1,329 @@
+{
+ "generated": "2026-12-19",
+ "items": [
+  {
+   "kind": "phone",
+   "query": "iPhone 13",
+   "title": "iPhone 13 mini Идеал состаяна",
+   "url": "https://www.olx.uz/d/obyavlenie/iphone-13-mini-ideal-sostayana-ID4xWdX.html",
+   "source": "OLX",
+   "location": "Ташкент, Шайхантахурский район",
+   "seller_price_usd": 230.0,
+   "seller_price_uzs": 2807242,
+   "budget_usd": 213.9,
+   "outcome": "ACCEPT",
+   "agreed_price_usd": 213.44,
+   "savings_usd": 16.56,
+   "characteristics": [
+    "Like new / ideal condition",
+    "Ташкент, Шайхантахурский район"
+   ],
+   "condition_notes": [
+    "Like new / ideal condition"
+   ],
+   "transcript": [
+    "=== iPhone 13 mini Идеал состаяна | buyer max 2 737 920 | seller ask 2 944 000 | lang ru ===",
+    "BOT:    Здравствуйте, ещё продаётся? Какая цена?",
+    "SELLER: Цена 2 944 000",
+    "BOT:    Хорошо, но для меня дороговато. Отдадите за 2 053 440, заберу сегодня.   [COUNTER]",
+    "SELLER: Цена 2 732 032",
+    "BOT:    Договорились, 2 732 032. Когда можно встретиться?   [ACCEPT]",
+    "PING:   Нашёл: iPhone 13 mini Идеал состаяна договорились за 2 732 032. Свяжитесь с продавцом."
+   ],
+   "negotiation": "simulated by Savdo engine on a real listing"
+  },
+  {
+   "kind": "phone",
+   "query": "iPhone 15 Pro Max",
+   "title": "Iphone 15 pro max",
+   "url": "https://www.olx.uz/d/obyavlenie/iphone-15-pro-max-ID4xWpN.html",
+   "source": "OLX",
+   "location": "Ташкент, Чиланзарский район",
+   "seller_price_usd": 569.0,
+   "seller_price_uzs": 6944873,
+   "budget_usd": 529.17,
+   "outcome": "ACCEPT",
+   "agreed_price_usd": 528.03,
+   "savings_usd": 40.97,
+   "characteristics": [
+    "Like new / ideal condition",
+    "Ташкент, Чиланзарский район"
+   ],
+   "condition_notes": [
+    "Like new / ideal condition"
+   ],
+   "transcript": [
+    "=== Iphone 15 pro max | buyer max 6 773 376 | seller ask 7 283 200 | lang ru ===",
+    "BOT:    Здравствуйте, ещё продаётся? Какая цена?",
+    "SELLER: Цена 7 283 200",
+    "BOT:    Хорошо, но для меня дороговато. Отдадите за 5 080 032, заберу сегодня.   [COUNTER]",
+    "SELLER: Цена 6 758 810",
+    "BOT:    Договорились, 6 758 810. Когда можно встретиться?   [ACCEPT]",
+    "PING:   Нашёл: Iphone 15 pro max договорились за 6 758 810. Свяжитесь с продавцом."
+   ],
+   "negotiation": "simulated by Savdo engine on a real listing"
+  },
+  {
+   "kind": "phone",
+   "query": "iPhone 12",
+   "title": "iPhone 12 Mini Sotiladi",
+   "url": "https://www.olx.uz/d/obyavlenie/iphone-12-mini-sotiladi-ID4xWfn.html",
+   "source": "OLX",
+   "location": "Ташкент, Шайхантахурский район",
+   "seller_price_usd": 150.0,
+   "seller_price_uzs": 1830810,
+   "budget_usd": 126.0,
+   "outcome": "WALK_AWAY",
+   "agreed_price_usd": null,
+   "savings_usd": 0,
+   "characteristics": [
+    "64 GB",
+    "Like new / ideal condition",
+    "Ташкент, Шайхантахурский район"
+   ],
+   "condition_notes": [
+    "Like new / ideal condition"
+   ],
+   "transcript": [
+    "=== iPhone 12 Mini Sotiladi | buyer max 1 612 800 | seller ask 1 920 000 | lang ru ===",
+    "BOT:    Здравствуйте, ещё продаётся? Какая цена?",
+    "SELLER: Цена 1 920 000",
+    "BOT:    Хорошо, но для меня дороговато. Отдадите за 1 209 600, заберу сегодня.   [COUNTER]",
+    "SELLER: Цена 1 781 760",
+    "BOT:    Давайте на 1 411 200 сойдёмся, это моя последняя цена.   [CONCEDE]",
+    "SELLER: Цена 1 726 464",
+    "BOT:    Давайте на 1 512 000 сойдёмся, это моя последняя цена.   [CONCEDE]",
+    "SELLER: Цена 1 704 346",
+    "BOT:    Давайте на 1 612 800 сойдёмся, это моя последняя цена.   [CONCEDE]",
+    "SELLER: Цена 1 695 499",
+    "BOT:    Понял, спасибо. Если цена снизится, напишите.   [WALK_AWAY]",
+    "PING:   No deal. Best seller price 1 695 499, your max 1 612 800. Buyer decides."
+   ],
+   "negotiation": "simulated by Savdo engine on a real listing"
+  },
+  {
+   "kind": "phone",
+   "query": "iPhone 14",
+   "title": "iPhone 14 LL/A ideal",
+   "url": "https://www.olx.uz/d/obyavlenie/iphone-14-ll-a-ideal-ID4oPNs.html",
+   "source": "OLX",
+   "location": "Ташкент, Шайхантахурский район",
+   "seller_price_usd": 310.0,
+   "seller_price_uzs": 3783674,
+   "budget_usd": 288.3,
+   "outcome": "ACCEPT",
+   "agreed_price_usd": 287.68,
+   "savings_usd": 22.32,
+   "characteristics": [
+    "128 GB",
+    "Like new / ideal condition",
+    "Ташкент, Шайхантахурский район"
+   ],
+   "condition_notes": [
+    "Like new / ideal condition"
+   ],
+   "transcript": [
+    "=== iPhone 14 LL/A ideal | buyer max 3 690 240 | seller ask 3 968 000 | lang ru ===",
+    "BOT:    Здравствуйте, ещё продаётся? Какая цена?",
+    "SELLER: Цена 3 968 000",
+    "BOT:    Хорошо, но для меня дороговато. Отдадите за 2 767 680, заберу сегодня.   [COUNTER]",
+    "SELLER: Цена 3 682 304",
+    "BOT:    Договорились, 3 682 304. Когда можно встретиться?   [ACCEPT]",
+    "PING:   Нашёл: iPhone 14 LL/A ideal договорились за 3 682 304. Свяжитесь с продавцом."
+   ],
+   "negotiation": "simulated by Savdo engine on a real listing"
+  },
+  {
+   "kind": "phone",
+   "query": "Samsung Galaxy S23",
+   "title": "Samsung Galaxy S23 Fe",
+   "url": "https://www.olx.uz/d/obyavlenie/samsung-galaxy-s23-fe-ID4xWUQ.html",
+   "source": "OLX",
+   "location": "Ташкент, Сергелийский район",
+   "seller_price_usd": 214.84,
+   "seller_price_uzs": 2750000,
+   "budget_usd": 199.8,
+   "outcome": "ACCEPT",
+   "agreed_price_usd": 199.37,
+   "savings_usd": 15.47,
+   "characteristics": [
+    "No damage mentioned",
+    "Ташкент, Сергелийский район"
+   ],
+   "condition_notes": [
+    "No damage mentioned"
+   ],
+   "transcript": [
+    "=== Samsung Galaxy S23 Fe | buyer max 2 557 440 | seller ask 2 749 952 | lang ru ===",
+    "BOT:    Здравствуйте, ещё продаётся? Какая цена?",
+    "SELLER: Цена 2 749 952",
+    "BOT:    Хорошо, но для меня дороговато. Отдадите за 1 918 080, заберу сегодня.   [COUNTER]",
+    "SELLER: Цена 2 551 956",
+    "BOT:    Договорились, 2 551 956. Когда можно встретиться?   [ACCEPT]",
+    "PING:   Нашёл: Samsung Galaxy S23 Fe договорились за 2 551 956. Свяжитесь с продавцом."
+   ],
+   "negotiation": "simulated by Savdo engine on a real listing"
+  },
+  {
+   "kind": "car",
+   "query": "Cobalt",
+   "title": "Koblt sotiladi 2020",
+   "url": "https://www.olx.uz/d/obyavlenie/koblt-sotiladi-2020-ID4xWm5.html",
+   "source": "OLX",
+   "location": "Ташкент, Алмазарский район",
+   "seller_price_usd": 7800.0,
+   "seller_price_uzs": 95202120,
+   "budget_usd": 7254.0,
+   "outcome": "ACCEPT",
+   "agreed_price_usd": 7238.4,
+   "savings_usd": 561.6,
+   "characteristics": [
+    "No damage mentioned",
+    "Ташкент, Алмазарский район"
+   ],
+   "condition_notes": [
+    "No damage mentioned"
+   ],
+   "transcript": [
+    "=== Koblt sotiladi 2020 | buyer max 92 851 200 | seller ask 99 840 000 | lang uz ===",
+    "BOT:    Assalomu alaykum, bu hali sotiladimi? Narxi qancha?",
+    "SELLER: Narxi 99 840 000",
+    "BOT:    Yaxshi, lekin menga biroz qimmat. 69 638 400 ga bersangiz, hozir olaman.   [COUNTER]",
+    "SELLER: Narxi 92 651 520",
+    "BOT:    Kelishdik, 92 651 520. Qachon ko'rishamiz?   [ACCEPT]",
+    "PING:   Topdim: Koblt sotiladi 2020 92 651 520 ga kelishildi. Sotuvchi bilan bog'laning."
+   ],
+   "negotiation": "simulated by Savdo engine on a real listing"
+  },
+  {
+   "kind": "car",
+   "query": "Nexia",
+   "title": "Нексия 1 сотилади викуб бор",
+   "url": "https://www.olx.uz/d/obyavlenie/neksiya-1-sotiladi-vikub-bor-ID4xVtu.html",
+   "source": "OLX",
+   "location": "Бухара",
+   "seller_price_usd": 1562.5,
+   "seller_price_uzs": 20000000,
+   "budget_usd": 1312.5,
+   "outcome": "WALK_AWAY",
+   "agreed_price_usd": null,
+   "savings_usd": 0,
+   "characteristics": [
+    "No damage mentioned",
+    "Бухара"
+   ],
+   "condition_notes": [
+    "No damage mentioned"
+   ],
+   "transcript": [
+    "=== Нексия 1 сотилади викуб бор | buyer max 16 800 000 | seller ask 20 000 000 | lang uz ===",
+    "BOT:    Assalomu alaykum, bu hali sotiladimi? Narxi qancha?",
+    "SELLER: Narxi 20 000 000",
+    "BOT:    Yaxshi, lekin menga biroz qimmat. 12 600 000 ga bersangiz, hozir olaman.   [COUNTER]",
+    "SELLER: Narxi 18 560 000",
+    "BOT:    Mayli, 14 700 000 ga kelishaylik, oxirgi narx shu.   [CONCEDE]",
+    "SELLER: Narxi 17 984 000",
+    "BOT:    Mayli, 15 750 000 ga kelishaylik, oxirgi narx shu.   [CONCEDE]",
+    "SELLER: Narxi 17 753 600",
+    "BOT:    Mayli, 16 800 000 ga kelishaylik, oxirgi narx shu.   [CONCEDE]",
+    "SELLER: Narxi 17 661 440",
+    "BOT:    Tushundim, rahmat. Agar narx tushsa, yozing.   [WALK_AWAY]",
+    "PING:   No deal. Best seller price 17 661 440, your max 16 800 000. Buyer decides."
+   ],
+   "negotiation": "simulated by Savdo engine on a real listing"
+  },
+  {
+   "kind": "car",
+   "query": "Lacetti",
+   "title": "Srochna sotiladi",
+   "url": "https://www.olx.uz/d/obyavlenie/srochna-sotiladi-ID4xUXX.html",
+   "source": "OLX",
+   "location": "Тайлак",
+   "seller_price_usd": 6242.19,
+   "seller_price_uzs": 79900000,
+   "budget_usd": 5805.24,
+   "outcome": "ACCEPT",
+   "agreed_price_usd": 5792.75,
+   "savings_usd": 449.44,
+   "characteristics": [
+    "Like new / ideal condition",
+    "Тайлак"
+   ],
+   "condition_notes": [
+    "Like new / ideal condition"
+   ],
+   "transcript": [
+    "=== Srochna sotiladi | buyer max 74 307 072 | seller ask 79 900 032 | lang uz ===",
+    "BOT:    Assalomu alaykum, bu hali sotiladimi? Narxi qancha?",
+    "SELLER: Narxi 79 900 032",
+    "BOT:    Yaxshi, lekin menga biroz qimmat. 55 730 304 ga bersangiz, hozir olaman.   [COUNTER]",
+    "SELLER: Narxi 74 147 230",
+    "BOT:    Kelishdik, 74 147 230. Qachon ko'rishamiz?   [ACCEPT]",
+    "PING:   Topdim: Srochna sotiladi 74 147 230 ga kelishildi. Sotuvchi bilan bog'laning."
+   ],
+   "negotiation": "simulated by Savdo engine on a real listing"
+  },
+  {
+   "kind": "car",
+   "query": "Spark",
+   "title": "Spark 2019 Mehanika",
+   "url": "https://www.olx.uz/d/obyavlenie/spark-2019-mehanika-ID4xW3x.html",
+   "source": "OLX",
+   "location": "Ташкент, Бектемирский район",
+   "seller_price_usd": 5200.0,
+   "seller_price_uzs": 63468080,
+   "budget_usd": 4836.0,
+   "outcome": "ACCEPT",
+   "agreed_price_usd": 4825.6,
+   "savings_usd": 374.4,
+   "characteristics": [
+    "Like new / ideal condition",
+    "Ташкент, Бектемирский район"
+   ],
+   "condition_notes": [
+    "Like new / ideal condition"
+   ],
+   "transcript": [
+    "=== Spark 2019 Mehanika | buyer max 61 900 800 | seller ask 66 560 000 | lang uz ===",
+    "BOT:    Assalomu alaykum, bu hali sotiladimi? Narxi qancha?",
+    "SELLER: Narxi 66 560 000",
+    "BOT:    Yaxshi, lekin menga biroz qimmat. 46 425 600 ga bersangiz, hozir olaman.   [COUNTER]",
+    "SELLER: Narxi 61 767 680",
+    "BOT:    Kelishdik, 61 767 680. Qachon ko'rishamiz?   [ACCEPT]",
+    "PING:   Topdim: Spark 2019 Mehanika 61 767 680 ga kelishildi. Sotuvchi bilan bog'laning."
+   ],
+   "negotiation": "simulated by Savdo engine on a real listing"
+  },
+  {
+   "kind": "car",
+   "query": "Malibu",
+   "title": "Malibu 2 premier qora",
+   "url": "https://www.olx.uz/d/obyavlenie/malibu-2-premier-qora-ID4xD8U.html",
+   "source": "OLX",
+   "location": "Ташкент, Мирабадский район",
+   "seller_price_usd": 27000.0,
+   "seller_price_uzs": 329545800,
+   "budget_usd": 25110.0,
+   "outcome": "ACCEPT",
+   "agreed_price_usd": 25056.0,
+   "savings_usd": 1944.0,
+   "characteristics": [
+    "Like new / ideal condition",
+    "Ташкент, Мирабадский район"
+   ],
+   "condition_notes": [
+    "Like new / ideal condition"
+   ],
+   "transcript": [
+    "=== Malibu 2 premier qora | buyer max 321 408 000 | seller ask 345 600 000 | lang uz ===",
+    "BOT:    Assalomu alaykum, bu hali sotiladimi? Narxi qancha?",
+    "SELLER: Narxi 345 600 000",
+    "BOT:    Yaxshi, lekin menga biroz qimmat. 241 056 000 ga bersangiz, hozir olaman.   [COUNTER]",
+    "SELLER: Narxi 320 716 800",
+    "BOT:    Kelishdik, 320 716 800. Qachon ko'rishamiz?   [ACCEPT]",
+    "PING:   Topdim: Malibu 2 premier qora 320 716 800 ga kelishildi. Sotuvchi bilan bog'laning."
+   ],
+   "negotiation": "simulated by Savdo engine on a real listing"
+  }
+ ]
+}

@@ -1,0 +1,58 @@
+{
+ "runs": [
+  {
+   "id": "82ef2172b226",
+   "query": "iPhone 15 Pro Max",
+   "summary": "iPhone 15 Pro Max, 256 GB, ≤6.4 mln",
+   "funnel": {
+    "seen": 26,
+    "text_match": 21,
+    "confirmed": 18,
+    "agreed": 2
+   },
+   "best_savings_uzs": 646886,
+   "best_savings_usd": 50.54,
+   "finished_at": 1797736715.9588537,
+   "age_s": 1
+  },
+  {
+   "id": "e37d8169833a",
+   "query": "iPhone 15 Pro Max",
+   "summary": "iPhone 15 Pro Max, ≤6.4 mln",
+   "funnel": {
+    "seen": 26,
+    "text_match": 22,
+    "confirmed": 22,
+    "agreed": 3
+   },
+   "best_savings_uzs": 690000,
+   "best_savings_usd": 53.91,
+   "finished_at": 1797736578.11127,
+   "age_s": 139
+  },
+  {
+   "id": "b1e0430a3c4a",
+   "query": "iPhone 15 Pro Max",
+   "summary": "iPhone 15 Pro Max, ≤6.4 mln",
+   "funnel": {
+    "seen": 27,
+    "text_match": 23,
+    "confirmed": 23,
+    "agreed": 3
+   },
+   "best_savings_uzs": 690000,
+   "best_savings_usd": 53.91,
+   "finished_at": 1797736574.4179835,
+   "age_s": 142
+  }
+ ],
+ "pipeline": {
+  "generated_at": "2026-12-20T05:23:42.984930+05:00",
+  "generated_label": "20 Dec 2026, 05:23 +05",
+  "analyzed": 100,
+  "deals": 79,
+  "total_savings_usd": 41431.06,
+  "total_savings_uzs": 530317564,
+  "queue_ready": 30
+ }
+}

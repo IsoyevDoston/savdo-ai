@@ -1,0 +1,15 @@
+{
+ "ok": true,
+ "running": true,
+ "interval_s": 60,
+ "channels": [
+  "telefonlar",
+  "telefon_bozor",
+  "bozoruz"
+ ],
+ "polls": 3,
+ "new_posts_seen": 0,
+ "last_poll_at": "2026-12-20T03:18:08+00:00",
+ "last_error": null,
+ "mode": "read-only monitoring; first contact supervised"
+}
