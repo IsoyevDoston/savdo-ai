@@ -173,6 +173,28 @@ def test_year_before_mln_is_not_part_of_budget():
     assert (run["result"]["request"] or {}).get("budget_uzs") == 200_000_000
 
 
+def test_rent_free_text_not_misread_as_phone_and_shared_fails():
+    from search.characteristics import characteristics_of, classify
+    from search.normalize import Listing
+
+    req = agent_run.build_request({"q": "Toshkent Chilonzor 2 xonali 5 mln", "lang": "uz"})
+    assert req.category == "rent", req.category
+    assert req.rooms == 2 and req.district == "Chilonzor" and req.shared_ok is False
+    shared = Listing(
+        source="olx", title="Sheriklikka 2 bola kerak",
+        url="https://example.invalid/shared", price_uzs=3_000_000,
+        location="Toshkent, Chilonzor", description="2 xonali kvartira Chilonzor")
+    shared.fill_prices()
+    verdict = classify(characteristics_of(shared), req)
+    assert verdict.status == "fails" and "shared" in verdict.failed_fields, verdict
+
+
+def test_battery_minimum_without_percent_sign():
+    req = agent_run.build_request({"q": "iPhone 15 Pro Max 256 batareya 90 500$", "lang": "uz"})
+    assert req.category == "phone" and req.battery_min_pct == 90, req
+    assert req.budget_uzs == 6_400_000, req.budget_uzs
+
+
 def test_run_store_bounded():
     for _ in range(agent_run._MAX_RUNS + 5):
         agent_run.start_run(_params(), sources=_sources(), sync=True)

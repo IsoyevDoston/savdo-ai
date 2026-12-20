@@ -342,9 +342,12 @@ class BuyerRequest:
             req.storage_gb = extract_storage_gb(low)
             req.ram_gb = extract_ram_gb(low)
             battery = re.search(r"(?:batareya|battery|батаре\w*|аккумулятор)\D{0,15}?(\d{2,3})\s*%", low) or \
+                re.search(r"(?:batareya|battery|батаре\w*|аккумулятор)\s*(?:≥|>=|dan yuqori|dan ko'p|от)?\s*(\d{2,3})\b", low) or \
                 re.search(r"(\d{2,3})\s*%", low)
             if battery:
-                req.battery_min_pct = int(battery.group(1))
+                _bv = int(battery.group(1))
+                if 50 <= _bv <= 100:
+                    req.battery_min_pct = _bv
             if re.search(r"ochilmagan|не вскрывал\w*|never opened|remont bo['ʼ’]?lmagan|без ремонта", low):
                 req.repair = "never_opened"
             return req

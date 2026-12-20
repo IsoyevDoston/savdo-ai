@@ -12,6 +12,7 @@ session is connected; the same flow code runs the live path.
 from __future__ import annotations
 
 import concurrent.futures
+import re
 import threading
 import time
 import uuid
@@ -159,13 +160,25 @@ def _category_of(query: str, params: dict) -> str:
     cat = (params.get("category") or "").strip().lower()
     if cat in ("car", "phone", "rent"):
         return cat
-    q = query.lower()
+    q = (query or "").lower()
+    # Rent signals first: "2 xonali" (Uzbek rooms) must never fall
+    # through to the phone default, or rent filters (shared, district)
+    # silently stop applying.
+    if re.search(r"\d\s*(?:xonali|комнат\w*|rooms?)\b", q) or any(
+            w in q for w in ("rent", "ijara", "arenda", "kvartira", "квартир",
+                             "аренд", "xonali", "uy ijaraga", "xona ijaraga")):
+        return "rent"
     car_words = ("cobalt", "nexia", "lacetti", "spark", "malibu", "bmw", "chevrolet",
-                 "toyota", "kia", "hyundai", "gentra", "damas", "matiz", "tahoe")
+                 "toyota", "kia", "hyundai", "gentra", "damas", "matiz", "tahoe",
+                 "кoбальт", "кобальт", "нексия", "лачетти", "спарк", "малибу")
     if any(w in q for w in car_words):
         return "car"
-    if any(w in q for w in ("rent", "ijara", "kvartira", "квартир", "аренд")):
-        return "rent"
+    if any(w in q for w in ("iphone", "айфон", "samsung", "самсунг", "galaxy",
+                            "redmi", "poco", "pixel", "telefon", "телефон", "phone")):
+        return "phone"
+    parsed = BuyerRequest.parse_free_text(query) if query else None
+    if parsed and parsed.category in ("rent", "car"):
+        return parsed.category
     return "phone"
 
 
@@ -185,9 +198,11 @@ def parse_must_haves(text: str, category: str) -> dict:
     m = re.search(r"(\d{2,4})\s*(gb|гб)", low)
     if m:
         out["storage_gb"] = m.group(1)
-    m = re.search(r"(?:battery|batareya|батарея|аккум\w*)\s*(?:≥|>=|at least|dan yuqori|от)?\s*(\d{2,3})\s*%|(\d{2,3})\s*%\s*(?:battery|batareya|батарея)", low)
+    m = re.search(r"(?:battery|batareya|батарея|аккум\w*)\s*(?:≥|>=|at least|dan yuqori|от)?\s*(\d{2,3})\s*%|(\d{2,3})\s*%\s*(?:battery|batareya|батарея)|(?:battery|batareya|батарея|аккум\w*)\s*(?:≥|>=|at least|dan yuqori|от)?\s*(\d{2,3})\b", low)
     if m:
-        out["battery_min_pct"] = m.group(1) or m.group(2)
+        _bv = m.group(1) or m.group(2) or m.group(3)
+        if _bv and 50 <= int(_bv) <= 100:
+            out["battery_min_pct"] = _bv
     if any(w in low for w in ("never opened", "not opened", "ochilmagan", "не вскрывался", "не вскрывали", "no repair", "tamirlanmagan")):
         out["repair"] = "never_opened"
     m = re.search(r"(\d{1,3})\s*(ming|тыс\.?|k)\s*(km|км)", low)
