@@ -1,0 +1,4292 @@
+{
+ "version": 1,
+ "captured_at": "2026-12-20T06:30:00+05:00",
+ "captured_from": "https://savdo-ai-production.up.railway.app (live agent runs, Dec 20, 2026 morning)",
+ "note": "Cached demo data: real listings and engine-simulated negotiations captured from live runs. Served only in offline demo mode, always labeled cached demo data on screen. Seller contacts are gated (null) in every snapshot.",
+ "cases": {
+  "iphone15": {
+   "label": "iPhone 15 Pro Max · $500",
+   "params": {
+    "q": "iPhone 15 Pro Max",
+    "budget_usd": "500",
+    "category": "phone",
+    "must_haves": "256GB"
+   },
+   "steps": [
+    {
+     "n": 1,
+     "kind": "understanding",
+     "title": "Understanding your request",
+     "detail": "iPhone 15 Pro Max, 256 GB, ≤6.4 mln",
+     "data": {
+      "request": {
+       "category": "phone",
+       "model": "iPhone 15 Pro Max",
+       "paint": "any",
+       "storage_gb": 256,
+       "repair": "any",
+       "budget_uzs": 6400000,
+       "budget_usd": 500.0,
+       "lang": "uz",
+       "summary": "iPhone 15 Pro Max, 256 GB, ≤6.4 mln",
+       "must_haves": "256GB"
+      },
+      "category": "phone",
+      "budget_usd": 500.0,
+      "must_haves": "256GB"
+     },
+     "at": 0.0
+    },
+    {
+     "n": 2,
+     "kind": "searching",
+     "title": "Searched OLX",
+     "detail": "26 listings",
+     "data": {
+      "source": "olx",
+      "count": 26,
+      "sources": {
+       "olx": 26
+      }
+     },
+     "at": 0.78
+    },
+    {
+     "n": 3,
+     "kind": "searching",
+     "title": "Searched Birbir",
+     "detail": "0 listings",
+     "data": {
+      "source": "birbir",
+      "count": 0,
+      "sources": {
+       "olx": 26,
+       "birbir": 0
+      }
+     },
+     "at": 0.82
+    },
+    {
+     "n": 4,
+     "kind": "searching",
+     "title": "Searched Telegram markets",
+     "detail": "2 listings",
+     "data": {
+      "source": "telegram",
+      "count": 2,
+      "sources": {
+       "olx": 26,
+       "birbir": 0,
+       "telegram": 2
+      }
+     },
+     "at": 3.67
+    },
+    {
+     "n": 5,
+     "kind": "searching",
+     "title": "Search complete",
+     "detail": "27 listings to check",
+     "data": {
+      "seen": 27,
+      "sources": {
+       "olx": 26,
+       "birbir": 0,
+       "telegram": 2
+      }
+     },
+     "at": 3.67
+    },
+    {
+     "n": 6,
+     "kind": "filtering",
+     "title": "Filtering by characteristics",
+     "detail": "27 seen · 21 match your request",
+     "data": {
+      "seen": 27,
+      "text_match": 21,
+      "verdicts": [
+       {
+        "title": "iPhone 15 ProMax 256Gb Blue  | 93% Yomkist",
+        "verdict": "matches",
+        "missing": []
+       },
+       {
+        "title": "iPhone 15 Pro Max 256GB (Natural Titanium)",
+        "verdict": "matches",
+        "missing": []
+       },
+       {
+        "title": "Iphone 15 pro max 256",
+        "verdict": "matches",
+        "missing": []
+       },
+       {
+        "title": "Iphone 15 Pro Max 256 GB",
+        "verdict": "matches",
+        "missing": []
+       },
+       {
+        "title": "Iphone 15 pro max",
+        "verdict": "matches",
+        "missing": []
+       },
+       {
+        "title": "iPhone 15 Pro Max 256gb 90yomks Black Titanium",
+        "verdict": "matches",
+        "missing": []
+       },
+       {
+        "title": "Iphone 15 pro max xolati yaxshi Natural Titanium (seriy)",
+        "verdict": "matches",
+        "missing": []
+       },
+       {
+        "title": "iPhone 15 pro max",
+        "verdict": "matches",
+        "missing": []
+       },
+       {
+        "title": "iPhone 15 Pro Max 512 GB Halol MUDDATLI TO'LOV",
+        "verdict": "fails",
+        "why": "storage_gb"
+       },
+       {
+        "title": "iPhone 15 Pro Max 256GB, Blue Titanium",
+        "verdict": "matches",
+        "missing": []
+       },
+       {
+        "title": "Продаётся iPhone 15 Pro Max 1 ТБ Natural Titanium",
+        "verdict": "fails",
+        "why": "storage_gb"
+       },
+       {
+        "title": "iPhone 15 Pro Max. Black. Bypass",
+        "verdict": "fails",
+        "why": "far below market, verify full price"
+       }
+      ]
+     },
+     "at": 3.69
+    },
+    {
+     "n": 7,
+     "kind": "asking",
+     "title": "Asking sellers for missing details",
+     "detail": "19 sellers confirmed the details",
+     "data": {
+      "confirmed": 19,
+      "questions": [
+       "Salom, bu hali sotiladimi? Narxi qanca?",
+       "Salom, bu hali sotiladimi? Narxi qanca?",
+       "Salom, bu hali sotiladimi? Narxi qanca?",
+       "Salom, bu hali sotiladimi? Narxi qanca?"
+      ]
+     },
+     "at": 3.7
+    },
+    {
+     "n": 8,
+     "kind": "haggling",
+     "title": "Haggling, never above your budget",
+     "detail": "1 deals inside budget · simulated sellers on real listings",
+     "data": {
+      "agreed": 1,
+      "haggles": [
+       {
+        "title": "iPhone 15 ProMax 256Gb Blue  | 93% Yomkist",
+        "outcome": "walked_away",
+        "seller_price_uzs": 8165413,
+        "agreed_price_uzs": null,
+        "first_question": "Salom, bu hali sotiladimi? Narxi qanca?",
+        "transcript": [
+         [
+          "bot",
+          "Salom, bu hali sotiladimi? Narxi qanca?"
+         ],
+         [
+          "seller",
+          "Narxi 8 165 413"
+         ],
+         [
+          "bot",
+          "Yaxwi, lekin manga biroz qimmat. 4 800 000 ga bersangiz, hozir olaman da."
+         ],
+         [
+          "seller",
+          "Narxi 7 675 489"
+         ],
+         [
+          "bot",
+          "Mayli, 5 600 000 ga keliwaylik da, oxirgi narx wu."
+         ],
+         [
+          "seller",
+          "7.34887 mln, oxirgisi"
+         ],
+         [
+          "bot",
+          "Mayli, 6 000 000 ga keliwaylik da, oxirgi narx wu."
+         ],
+         [
+          "seller",
+          "Narxi 7 348 872"
+         ],
+         [
+          "bot",
+          "Mayli, 6 400 000 ga keliwaylik da, oxirgi narx wu."
+         ],
+         [
+          "seller",
+          "Narxi 7 348 872"
+         ],
+         [
+          "bot",
+          "Tuwundim, rahmat. Agar narx tuwsa, yozing."
+         ],
+         [
+          "ping",
+          "No deal. Best seller price 7 348 872, your max 6 400 000. Buyer decides."
+         ]
+        ]
+       },
+       {
+        "title": "iPhone 15 Pro Max 256GB (Natural Titanium)",
+        "outcome": "walked_away",
+        "seller_price_uzs": 9154050,
+        "agreed_price_uzs": null,
+        "first_question": "Salom, bu hali sotiladimi? Narxi qanca?",
+        "transcript": [
+         [
+          "bot",
+          "Salom, bu hali sotiladimi? Narxi qanca?"
+         ],
+         [
+          "seller",
+          "Narxi 9 154 050"
+         ],
+         [
+          "bot",
+          "Yaxwi, lekin manga biroz qimmat. 4 800 000 ga bersangiz, hozir olaman da."
+         ],
+         [
+          "seller",
+          "Narxi 8 604 807"
+         ],
+         [
+          "bot",
+          "Mayli, 5 600 000 ga keliwaylik da, oxirgi narx wu."
+         ],
+         [
+          "seller",
+          "Narxi 8 385 110"
+         ],
+         [
+          "bot",
+          "Mayli, 6 000 000 ga keliwaylik da, oxirgi narx wu."
+         ],
+         [
+          "seller",
+          "Narxi 8 297 231"
+         ],
+         [
+          "bot",
+          "Mayli, 6 400 000 ga keliwaylik da, oxirgi narx wu."
+         ],
+         [
+          "seller",
+          "8.23864 mln, oxirgisi"
+         ],
+         [
+          "bot",
+          "Tuwundim, rahmat. Agar narx tuwsa, yozing."
+         ],
+         [
+          "ping",
+          "No deal. Best seller price 8 238 645, your max 6 400 000. Buyer decides."
+         ]
+        ]
+       },
+       {
+        "title": "Iphone 15 pro max 256",
+        "outcome": "walked_away",
+        "seller_price_uzs": 8543780,
+        "agreed_price_uzs": null,
+        "first_question": "Salom, bu hali sotiladimi? Narxi qanca?",
+        "transcript": [
+         [
+          "bot",
+          "Salom, bu hali sotiladimi? Narxi qanca?"
+         ],
+         [
+          "seller",
+          "Narxi 8 543 780"
+         ],
+         [
+          "bot",
+          "Yaxwi, lekin manga biroz qimmat. 4 800 000 ga bersangiz, hozir olaman da."
+         ],
+         [
+          "seller",
+          "Narxi 8 031 154"
+         ],
+         [
+          "bot",
+          "Mayli, 5 600 000 ga keliwaylik da, oxirgi narx wu."
+         ],
+         [
+          "seller",
+          "Narxi 7 826 103"
+         ],
+         [
+          "bot",
+          "Mayli, 6 000 000 ga keliwaylik da, oxirgi narx wu."
+         ],
+         [
+          "seller",
+          "7.6894 mln, oxirgisi"
+         ],
+         [
+          "bot",
+          "Mayli, 6 400 000 ga keliwaylik da, oxirgi narx wu."
+         ],
+         [
+          "seller",
+          "Narxi 7 689 402"
+         ],
+         [
+          "bot",
+          "Tuwundim, rahmat. Agar narx tuwsa, yozing."
+         ],
+         [
+          "ping",
+          "No deal. Best seller price 7 689 402, your max 6 400 000. Buyer decides."
+         ]
+        ]
+       },
+       {
+        "title": "Iphone 15 Pro Max 256 GB",
+        "outcome": "walked_away",
+        "seller_price_uzs": 8128796,
+        "agreed_price_uzs": null,
+        "first_question": "Salom, bu hali sotiladimi? Narxi qanca?",
+        "transcript": [
+         [
+          "bot",
+          "Salom, bu hali sotiladimi? Narxi qanca?"
+         ],
+         [
+          "seller",
+          "Narxi 8 128 796"
+         ],
+         [
+          "bot",
+          "Yaxwi, lekin manga biroz qimmat. 4 800 000 ga bersangiz, hozir olaman da."
+         ],
+         [
+          "seller",
+          "Narxi 7 641 068"
+         ],
+         [
+          "bot",
+          "Mayli, 5 600 000 ga keliwaylik da, oxirgi narx wu."
+         ],
+         [
+          "seller",
+          "7.31592 mln, oxirgisi"
+         ],
+         [
+          "bot",
+          "Mayli, 6 000 000 ga keliwaylik da, oxirgi narx wu."
+         ],
+         [
+          "seller",
+          "Narxi 7 315 916"
+         ],
+         [
+          "bot",
+          "Mayli, 6 400 000 ga keliwaylik da, oxirgi narx wu."
+         ],
+         [
+          "seller",
+          "Narxi 7 315 916"
+         ],
+         [
+          "bot",
+          "Tuwundim, rahmat. Agar narx tuwsa, yozing."
+         ],
+         [
+          "ping",
+          "No deal. Best seller price 7 315 916, your max 6 400 000. Buyer decides."
+         ]
+        ]
+       },
+       {
+        "title": "Iphone 15 pro max",
+        "outcome": "agreed",
+        "seller_price_uzs": 6300000,
+        "agreed_price_uzs": 5670000,
+        "first_question": "Salom, bu hali sotiladimi? Narxi qanca?",
+        "transcript": [
+         [
+          "bot",
+          "Salom, bu hali sotiladimi? Narxi qanca?"
+         ],
+         [
+          "seller",
+          "Narxi 6 300 000"
+         ],
+         [
+          "bot",
+          "Yaxwi, lekin manga biroz qimmat. 4 488 750 ga bersangiz, hozir olaman da."
+         ],
+         [
+          "seller",
+          "5.67 mln, oxirgisi"
+         ],
+         [
+          "bot",
+          "Keliwdik, 5 670 000. Qacon koriwamiz?"
+         ],
+         [
+          "ping",
+          "Topdim: iPhone 15 Pro Max 5 670 000 ga kelishildi. Sotuvchi bilan bog'laning."
+         ]
+        ]
+       },
+       {
+        "title": "iPhone 15 Pro Max 256gb 90yomks Black Titanium",
+        "outcome": "walked_away",
+        "seller_price_uzs": 8299672,
+        "agreed_price_uzs": null,
+        "first_question": "Salom, bu hali sotiladimi? Narxi qanca?",
+        "transcript": [
+         [
+          "bot",
+          "Salom, bu hali sotiladimi? Narxi qanca?"
+         ],
+         [
+          "seller",
+          "Narxi 8 299 672"
+         ],
+         [
+          "bot",
+          "Yaxwi, lekin manga biroz qimmat. 4 800 000 ga bersangiz, hozir olaman da."
+         ],
+         [
+          "seller",
+          "Narxi 7 801 692"
+         ],
+         [
+          "bot",
+          "Mayli, 5 600 000 ga keliwaylik da, oxirgi narx wu."
+         ],
+         [
+          "seller",
+          "Narxi 7 602 500"
+         ],
+         [
+          "bot",
+          "Mayli, 6 000 000 ga keliwaylik da, oxirgi narx wu."
+         ],
+         [
+          "seller",
+          "7.46971 mln, oxirgisi"
+         ],
+         [
+          "bot",
+          "Mayli, 6 400 000 ga keliwaylik da, oxirgi narx wu."
+         ],
+         [
+          "seller",
+          "Narxi 7 469 705"
+         ],
+         [
+          "bot",
+          "Tuwundim, rahmat. Agar narx tuwsa, yozing."
+         ],
+         [
+          "ping",
+          "No deal. Best seller price 7 469 705, your max 6 400 000. Buyer decides."
+         ]
+        ]
+       }
+      ],
+      "over_budget_offers": 0,
+      "budget_uzs": 6400000
+     },
+     "at": 3.7
+    },
+    {
+     "n": 9,
+     "kind": "card",
+     "title": "Your best option is ready",
+     "detail": "Iphone 15 pro max · saves 630,000 so'm",
+     "data": {
+      "cards": [
+       {
+        "id": "16d7a91b0087",
+        "title": "Iphone 15 pro max",
+        "characteristics": "256 GB · ochilmagan",
+        "seller_price_uzs": 6300000,
+        "seller_price": "6 300 000 so'm",
+        "agreed_price_uzs": 5670000,
+        "agreed_price": "5 670 000 so'm",
+        "seller_contact": null,
+        "contact_gated": true,
+        "paid": false,
+        "savings_uzs": 630000,
+        "savings": "630 000 so'm",
+        "commission_uzs": 63000,
+        "commission": "63 000 so'm",
+        "commission_note": "10% of savings, pay only on success",
+        "status": "best",
+        "outcome": "agreed",
+        "url": "https://www.olx.uz/d/obyavlenie/iphone-15-pro-max-ID4x5Nj.html",
+        "source": "olx",
+        "location": "Учкудук",
+        "simulated_haggle": true,
+        "haggle_mode": "simulated",
+        "haggle_label": "Engine simulation on a real listing (scripted seller)",
+        "missing_fields": [],
+        "transcript": [
+         [
+          "bot",
+          "Salom, bu hali sotiladimi? Narxi qanca?"
+         ],
+         [
+          "seller",
+          "Narxi 6 300 000"
+         ],
+         [
+          "bot",
+          "Yaxwi, lekin manga biroz qimmat. 4 488 750 ga bersangiz, hozir olaman da."
+         ],
+         [
+          "seller",
+          "5.67 mln, oxirgisi"
+         ],
+         [
+          "bot",
+          "Keliwdik, 5 670 000. Qacon koriwamiz?"
+         ],
+         [
+          "ping",
+          "Topdim: iPhone 15 Pro Max 5 670 000 ga kelishildi. Sotuvchi bilan bog'laning."
+         ]
+        ],
+        "risk": {
+         "score": 0,
+         "level": "low",
+         "reasons": []
+        },
+        "why_best": [
+         "Bu tasdiqlangan variantlar ichida eng arzoni.",
+         "E'lon narxiga nisbatan 630 000 so'm tejaysiz.",
+         "Xavf darajasi: past.",
+         "Narx kelishuvi simulyatsiya: jonli savdo sotuvchi bilan Telegramda bo'ladi."
+        ]
+       },
+       {
+        "id": "203cccde8e76",
+        "title": "iPhone 15 ProMax 256Gb Blue  | 93% Yomkist",
+        "characteristics": "256 GB",
+        "seller_price_uzs": 8165413,
+        "seller_price": "8 165 413 so'm",
+        "agreed_price_uzs": null,
+        "agreed_price": "",
+        "seller_contact": null,
+        "contact_gated": true,
+        "paid": false,
+        "savings_uzs": 0,
+        "savings": "",
+        "commission_uzs": 0,
+        "commission": "",
+        "commission_note": "No savings, commission 0",
+        "status": "no_deal",
+        "outcome": "walked_away",
+        "url": "https://www.olx.uz/d/obyavlenie/iphone-15-promax-256gb-blue-93-yomkist-ID4xDPY.html",
+        "source": "olx",
+        "location": "Ташкент, Юнусабадский район",
+        "simulated_haggle": true,
+        "haggle_mode": "simulated",
+        "haggle_label": "Engine simulation on a real listing (scripted seller)",
+        "missing_fields": [],
+        "transcript": [
+         [
+          "bot",
+          "Salom, bu hali sotiladimi? Narxi qanca?"
+         ],
+         [
+          "seller",
+          "Narxi 8 165 413"
+         ],
+         [
+          "bot",
+          "Yaxwi, lekin manga biroz qimmat. 4 800 000 ga bersangiz, hozir olaman da."
+         ],
+         [
+          "seller",
+          "Narxi 7 675 489"
+         ],
+         [
+          "bot",
+          "Mayli, 5 600 000 ga keliwaylik da, oxirgi narx wu."
+         ],
+         [
+          "seller",
+          "7.34887 mln, oxirgisi"
+         ],
+         [
+          "bot",
+          "Mayli, 6 000 000 ga keliwaylik da, oxirgi narx wu."
+         ],
+         [
+          "seller",
+          "Narxi 7 348 872"
+         ],
+         [
+          "bot",
+          "Mayli, 6 400 000 ga keliwaylik da, oxirgi narx wu."
+         ],
+         [
+          "seller",
+          "Narxi 7 348 872"
+         ],
+         [
+          "bot",
+          "Tuwundim, rahmat. Agar narx tuwsa, yozing."
+         ],
+         [
+          "ping",
+          "No deal. Best seller price 7 348 872, your max 6 400 000. Buyer decides."
+         ]
+        ],
+        "risk": {
+         "score": 0,
+         "level": "low",
+         "reasons": []
+        },
+        "why_best": []
+       },
+       {
+        "id": "f80187eac454",
+        "title": "iPhone 15 Pro Max 256GB (Natural Titanium)",
+        "characteristics": "256 GB · batareya 88%",
+        "seller_price_uzs": 9154050,
+        "seller_price": "9 154 050 so'm",
+        "agreed_price_uzs": null,
+        "agreed_price": "",
+        "seller_contact": null,
+        "contact_gated": true,
+        "paid": false,
+        "savings_uzs": 0,
+        "savings": "",
+        "commission_uzs": 0,
+        "commission": "",
+        "commission_note": "No savings, commission 0",
+        "status": "no_deal",
+        "outcome": "walked_away",
+        "url": "https://www.olx.uz/d/obyavlenie/iphone-15-pro-max-256gb-natural-titanium-ID4x5L9.html",
+        "source": "olx",
+        "location": "Фергана",
+        "simulated_haggle": true,
+        "haggle_mode": "simulated",
+        "haggle_label": "Engine simulation on a real listing (scripted seller)",
+        "missing_fields": [],
+        "transcript": [
+         [
+          "bot",
+          "Salom, bu hali sotiladimi? Narxi qanca?"
+         ],
+         [
+          "seller",
+          "Narxi 9 154 050"
+         ],
+         [
+          "bot",
+          "Yaxwi, lekin manga biroz qimmat. 4 800 000 ga bersangiz, hozir olaman da."
+         ],
+         [
+          "seller",
+          "Narxi 8 604 807"
+         ],
+         [
+          "bot",
+          "Mayli, 5 600 000 ga keliwaylik da, oxirgi narx wu."
+         ],
+         [
+          "seller",
+          "Narxi 8 385 110"
+         ],
+         [
+          "bot",
+          "Mayli, 6 000 000 ga keliwaylik da, oxirgi narx wu."
+         ],
+         [
+          "seller",
+          "Narxi 8 297 231"
+         ],
+         [
+          "bot",
+          "Mayli, 6 400 000 ga keliwaylik da, oxirgi narx wu."
+         ],
+         [
+          "seller",
+          "8.23864 mln, oxirgisi"
+         ],
+         [
+          "bot",
+          "Tuwundim, rahmat. Agar narx tuwsa, yozing."
+         ],
+         [
+          "ping",
+          "No deal. Best seller price 8 238 645, your max 6 400 000. Buyer decides."
+         ]
+        ],
+        "risk": {
+         "score": 0,
+         "level": "low",
+         "reasons": []
+        },
+        "why_best": []
+       },
+       {
+        "id": "54ba02b2fb54",
+        "title": "Iphone 15 pro max 256",
+        "characteristics": "256 GB",
+        "seller_price_uzs": 8543780,
+        "seller_price": "8 543 780 so'm",
+        "agreed_price_uzs": null,
+        "agreed_price": "",
+        "seller_contact": null,
+        "contact_gated": true,
+        "paid": false,
+        "savings_uzs": 0,
+        "savings": "",
+        "commission_uzs": 0,
+        "commission": "",
+        "commission_note": "No savings, commission 0",
+        "status": "no_deal",
+        "outcome": "walked_away",
+        "url": "https://www.olx.uz/d/obyavlenie/iphone-15-pro-max-256-ID4xNTv.html",
+        "source": "olx",
+        "location": "Фергана",
+        "simulated_haggle": true,
+        "haggle_mode": "simulated",
+        "haggle_label": "Engine simulation on a real listing (scripted seller)",
+        "missing_fields": [],
+        "transcript": [
+         [
+          "bot",
+          "Salom, bu hali sotiladimi? Narxi qanca?"
+         ],
+         [
+          "seller",
+          "Narxi 8 543 780"
+         ],
+         [
+          "bot",
+          "Yaxwi, lekin manga biroz qimmat. 4 800 000 ga bersangiz, hozir olaman da."
+         ],
+         [
+          "seller",
+          "Narxi 8 031 154"
+         ],
+         [
+          "bot",
+          "Mayli, 5 600 000 ga keliwaylik da, oxirgi narx wu."
+         ],
+         [
+          "seller",
+          "Narxi 7 826 103"
+         ],
+         [
+          "bot",
+          "Mayli, 6 000 000 ga keliwaylik da, oxirgi narx wu."
+         ],
+         [
+          "seller",
+          "7.6894 mln, oxirgisi"
+         ],
+         [
+          "bot",
+          "Mayli, 6 400 000 ga keliwaylik da, oxirgi narx wu."
+         ],
+         [
+          "seller",
+          "Narxi 7 689 402"
+         ],
+         [
+          "bot",
+          "Tuwundim, rahmat. Agar narx tuwsa, yozing."
+         ],
+         [
+          "ping",
+          "No deal. Best seller price 7 689 402, your max 6 400 000. Buyer decides."
+         ]
+        ],
+        "risk": {
+         "score": 0,
+         "level": "low",
+         "reasons": []
+        },
+        "why_best": []
+       },
+       {
+        "id": "d7c507c4521b",
+        "title": "Iphone 15 Pro Max 256 GB",
+        "characteristics": "256 GB",
+        "seller_price_uzs": 8128796,
+        "seller_price": "8 128 796 so'm",
+        "agreed_price_uzs": null,
+        "agreed_price": "",
+        "seller_contact": null,
+        "contact_gated": true,
+        "paid": false,
+        "savings_uzs": 0,
+        "savings": "",
+        "commission_uzs": 0,
+        "commission": "",
+        "commission_note": "No savings, commission 0",
+        "status": "no_deal",
+        "outcome": "walked_away",
+        "url": "https://www.olx.uz/d/obyavlenie/iphone-15-pro-max-256-gb-ID49eGl.html",
+        "source": "olx",
+        "location": "Ташкент, Алмазарский район",
+        "simulated_haggle": true,
+        "haggle_mode": "simulated",
+        "haggle_label": "Engine simulation on a real listing (scripted seller)",
+        "missing_fields": [],
+        "transcript": [
+         [
+          "bot",
+          "Salom, bu hali sotiladimi? Narxi qanca?"
+         ],
+         [
+          "seller",
+          "Narxi 8 128 796"
+         ],
+         [
+          "bot",
+          "Yaxwi, lekin manga biroz qimmat. 4 800 000 ga bersangiz, hozir olaman da."
+         ],
+         [
+          "seller",
+          "Narxi 7 641 068"
+         ],
+         [
+          "bot",
+          "Mayli, 5 600 000 ga keliwaylik da, oxirgi narx wu."
+         ],
+         [
+          "seller",
+          "7.31592 mln, oxirgisi"
+         ],
+         [
+          "bot",
+          "Mayli, 6 000 000 ga keliwaylik da, oxirgi narx wu."
+         ],
+         [
+          "seller",
+          "Narxi 7 315 916"
+         ],
+         [
+          "bot",
+          "Mayli, 6 400 000 ga keliwaylik da, oxirgi narx wu."
+         ],
+         [
+          "seller",
+          "Narxi 7 315 916"
+         ],
+         [
+          "bot",
+          "Tuwundim, rahmat. Agar narx tuwsa, yozing."
+         ],
+         [
+          "ping",
+          "No deal. Best seller price 7 315 916, your max 6 400 000. Buyer decides."
+         ]
+        ],
+        "risk": {
+         "score": 0,
+         "level": "low",
+         "reasons": []
+        },
+        "why_best": []
+       }
+      ],
+      "best": {
+       "id": "16d7a91b0087",
+       "title": "Iphone 15 pro max",
+       "characteristics": "256 GB · ochilmagan",
+       "seller_price_uzs": 6300000,
+       "seller_price": "6 300 000 so'm",
+       "agreed_price_uzs": 5670000,
+       "agreed_price": "5 670 000 so'm",
+       "seller_contact": null,
+       "contact_gated": true,
+       "paid": false,
+       "savings_uzs": 630000,
+       "savings": "630 000 so'm",
+       "commission_uzs": 63000,
+       "commission": "63 000 so'm",
+       "commission_note": "10% of savings, pay only on success",
+       "status": "best",
+       "outcome": "agreed",
+       "url": "https://www.olx.uz/d/obyavlenie/iphone-15-pro-max-ID4x5Nj.html",
+       "source": "olx",
+       "location": "Учкудук",
+       "simulated_haggle": true,
+       "haggle_mode": "simulated",
+       "haggle_label": "Engine simulation on a real listing (scripted seller)",
+       "missing_fields": [],
+       "transcript": [
+        [
+         "bot",
+         "Salom, bu hali sotiladimi? Narxi qanca?"
+        ],
+        [
+         "seller",
+         "Narxi 6 300 000"
+        ],
+        [
+         "bot",
+         "Yaxwi, lekin manga biroz qimmat. 4 488 750 ga bersangiz, hozir olaman da."
+        ],
+        [
+         "seller",
+         "5.67 mln, oxirgisi"
+        ],
+        [
+         "bot",
+         "Keliwdik, 5 670 000. Qacon koriwamiz?"
+        ],
+        [
+         "ping",
+         "Topdim: iPhone 15 Pro Max 5 670 000 ga kelishildi. Sotuvchi bilan bog'laning."
+        ]
+       ],
+       "risk": {
+        "score": 0,
+        "level": "low",
+        "reasons": []
+       },
+       "why_best": [
+        "Bu tasdiqlangan variantlar ichida eng arzoni.",
+        "E'lon narxiga nisbatan 630 000 so'm tejaysiz.",
+        "Xavf darajasi: past.",
+        "Narx kelishuvi simulyatsiya: jonli savdo sotuvchi bilan Telegramda bo'ladi."
+       ]
+      },
+      "budget_gap": null
+     },
+     "at": 3.7
+    }
+   ],
+   "result": {
+    "request": {
+     "category": "phone",
+     "make": "",
+     "model": "iPhone 15 Pro Max",
+     "year_min": null,
+     "year_max": null,
+     "max_mileage_km": null,
+     "transmission": "",
+     "fuel": "",
+     "paint": "any",
+     "storage_gb": 256,
+     "ram_gb": null,
+     "battery_min_pct": null,
+     "repair": "any",
+     "rooms": null,
+     "min_area_sqm": null,
+     "district": "",
+     "furnished": null,
+     "floor": null,
+     "shared_ok": false,
+     "daily_ok": false,
+     "city": "",
+     "budget_uzs": 6400000,
+     "budget_usd": 500.0,
+     "lang": "uz",
+     "summary": "iPhone 15 Pro Max, 256 GB, ≤6.4 mln"
+    },
+    "funnel": {
+     "seen": 27,
+     "text_match": 21,
+     "confirmed": 19,
+     "agreed": 1
+    },
+    "sources": {
+     "olx": 26,
+     "birbir": 0,
+     "telegram": 2
+    },
+    "cards": [
+     {
+      "id": "16d7a91b0087",
+      "title": "Iphone 15 pro max",
+      "characteristics": "256 GB · ochilmagan",
+      "seller_price_uzs": 6300000,
+      "seller_price": "6 300 000 so'm",
+      "agreed_price_uzs": 5670000,
+      "agreed_price": "5 670 000 so'm",
+      "seller_contact": null,
+      "contact_gated": true,
+      "paid": false,
+      "savings_uzs": 630000,
+      "savings": "630 000 so'm",
+      "commission_uzs": 63000,
+      "commission": "63 000 so'm",
+      "commission_note": "10% of savings, pay only on success",
+      "status": "best",
+      "outcome": "agreed",
+      "url": "https://www.olx.uz/d/obyavlenie/iphone-15-pro-max-ID4x5Nj.html",
+      "source": "olx",
+      "location": "Учкудук",
+      "simulated_haggle": true,
+      "haggle_mode": "simulated",
+      "haggle_label": "Engine simulation on a real listing (scripted seller)",
+      "missing_fields": [],
+      "transcript": [
+       [
+        "bot",
+        "Salom, bu hali sotiladimi? Narxi qanca?"
+       ],
+       [
+        "seller",
+        "Narxi 6 300 000"
+       ],
+       [
+        "bot",
+        "Yaxwi, lekin manga biroz qimmat. 4 488 750 ga bersangiz, hozir olaman da."
+       ],
+       [
+        "seller",
+        "5.67 mln, oxirgisi"
+       ],
+       [
+        "bot",
+        "Keliwdik, 5 670 000. Qacon koriwamiz?"
+       ],
+       [
+        "ping",
+        "Topdim: iPhone 15 Pro Max 5 670 000 ga kelishildi. Sotuvchi bilan bog'laning."
+       ]
+      ],
+      "risk": {
+       "score": 0,
+       "level": "low",
+       "reasons": []
+      },
+      "why_best": [
+       "Bu tasdiqlangan variantlar ichida eng arzoni.",
+       "E'lon narxiga nisbatan 630 000 so'm tejaysiz.",
+       "Xavf darajasi: past.",
+       "Narx kelishuvi simulyatsiya: jonli savdo sotuvchi bilan Telegramda bo'ladi."
+      ]
+     },
+     {
+      "id": "203cccde8e76",
+      "title": "iPhone 15 ProMax 256Gb Blue  | 93% Yomkist",
+      "characteristics": "256 GB",
+      "seller_price_uzs": 8165413,
+      "seller_price": "8 165 413 so'm",
+      "agreed_price_uzs": null,
+      "agreed_price": "",
+      "seller_contact": null,
+      "contact_gated": true,
+      "paid": false,
+      "savings_uzs": 0,
+      "savings": "",
+      "commission_uzs": 0,
+      "commission": "",
+      "commission_note": "No savings, commission 0",
+      "status": "no_deal",
+      "outcome": "walked_away",
+      "url": "https://www.olx.uz/d/obyavlenie/iphone-15-promax-256gb-blue-93-yomkist-ID4xDPY.html",
+      "source": "olx",
+      "location": "Ташкент, Юнусабадский район",
+      "simulated_haggle": true,
+      "haggle_mode": "simulated",
+      "haggle_label": "Engine simulation on a real listing (scripted seller)",
+      "missing_fields": [],
+      "transcript": [
+       [
+        "bot",
+        "Salom, bu hali sotiladimi? Narxi qanca?"
+       ],
+       [
+        "seller",
+        "Narxi 8 165 413"
+       ],
+       [
+        "bot",
+        "Yaxwi, lekin manga biroz qimmat. 4 800 000 ga bersangiz, hozir olaman da."
+       ],
+       [
+        "seller",
+        "Narxi 7 675 489"
+       ],
+       [
+        "bot",
+        "Mayli, 5 600 000 ga keliwaylik da, oxirgi narx wu."
+       ],
+       [
+        "seller",
+        "7.34887 mln, oxirgisi"
+       ],
+       [
+        "bot",
+        "Mayli, 6 000 000 ga keliwaylik da, oxirgi narx wu."
+       ],
+       [
+        "seller",
+        "Narxi 7 348 872"
+       ],
+       [
+        "bot",
+        "Mayli, 6 400 000 ga keliwaylik da, oxirgi narx wu."
+       ],
+       [
+        "seller",
+        "Narxi 7 348 872"
+       ],
+       [
+        "bot",
+        "Tuwundim, rahmat. Agar narx tuwsa, yozing."
+       ],
+       [
+        "ping",
+        "No deal. Best seller price 7 348 872, your max 6 400 000. Buyer decides."
+       ]
+      ],
+      "risk": {
+       "score": 0,
+       "level": "low",
+       "reasons": []
+      },
+      "why_best": []
+     },
+     {
+      "id": "f80187eac454",
+      "title": "iPhone 15 Pro Max 256GB (Natural Titanium)",
+      "characteristics": "256 GB · batareya 88%",
+      "seller_price_uzs": 9154050,
+      "seller_price": "9 154 050 so'm",
+      "agreed_price_uzs": null,
+      "agreed_price": "",
+      "seller_contact": null,
+      "contact_gated": true,
+      "paid": false,
+      "savings_uzs": 0,
+      "savings": "",
+      "commission_uzs": 0,
+      "commission": "",
+      "commission_note": "No savings, commission 0",
+      "status": "no_deal",
+      "outcome": "walked_away",
+      "url": "https://www.olx.uz/d/obyavlenie/iphone-15-pro-max-256gb-natural-titanium-ID4x5L9.html",
+      "source": "olx",
+      "location": "Фергана",
+      "simulated_haggle": true,
+      "haggle_mode": "simulated",
+      "haggle_label": "Engine simulation on a real listing (scripted seller)",
+      "missing_fields": [],
+      "transcript": [
+       [
+        "bot",
+        "Salom, bu hali sotiladimi? Narxi qanca?"
+       ],
+       [
+        "seller",
+        "Narxi 9 154 050"
+       ],
+       [
+        "bot",
+        "Yaxwi, lekin manga biroz qimmat. 4 800 000 ga bersangiz, hozir olaman da."
+       ],
+       [
+        "seller",
+        "Narxi 8 604 807"
+       ],
+       [
+        "bot",
+        "Mayli, 5 600 000 ga keliwaylik da, oxirgi narx wu."
+       ],
+       [
+        "seller",
+        "Narxi 8 385 110"
+       ],
+       [
+        "bot",
+        "Mayli, 6 000 000 ga keliwaylik da, oxirgi narx wu."
+       ],
+       [
+        "seller",
+        "Narxi 8 297 231"
+       ],
+       [
+        "bot",
+        "Mayli, 6 400 000 ga keliwaylik da, oxirgi narx wu."
+       ],
+       [
+        "seller",
+        "8.23864 mln, oxirgisi"
+       ],
+       [
+        "bot",
+        "Tuwundim, rahmat. Agar narx tuwsa, yozing."
+       ],
+       [
+        "ping",
+        "No deal. Best seller price 8 238 645, your max 6 400 000. Buyer decides."
+       ]
+      ],
+      "risk": {
+       "score": 0,
+       "level": "low",
+       "reasons": []
+      },
+      "why_best": []
+     },
+     {
+      "id": "54ba02b2fb54",
+      "title": "Iphone 15 pro max 256",
+      "characteristics": "256 GB",
+      "seller_price_uzs": 8543780,
+      "seller_price": "8 543 780 so'm",
+      "agreed_price_uzs": null,
+      "agreed_price": "",
+      "seller_contact": null,
+      "contact_gated": true,
+      "paid": false,
+      "savings_uzs": 0,
+      "savings": "",
+      "commission_uzs": 0,
+      "commission": "",
+      "commission_note": "No savings, commission 0",
+      "status": "no_deal",
+      "outcome": "walked_away",
+      "url": "https://www.olx.uz/d/obyavlenie/iphone-15-pro-max-256-ID4xNTv.html",
+      "source": "olx",
+      "location": "Фергана",
+      "simulated_haggle": true,
+      "haggle_mode": "simulated",
+      "haggle_label": "Engine simulation on a real listing (scripted seller)",
+      "missing_fields": [],
+      "transcript": [
+       [
+        "bot",
+        "Salom, bu hali sotiladimi? Narxi qanca?"
+       ],
+       [
+        "seller",
+        "Narxi 8 543 780"
+       ],
+       [
+        "bot",
+        "Yaxwi, lekin manga biroz qimmat. 4 800 000 ga bersangiz, hozir olaman da."
+       ],
+       [
+        "seller",
+        "Narxi 8 031 154"
+       ],
+       [
+        "bot",
+        "Mayli, 5 600 000 ga keliwaylik da, oxirgi narx wu."
+       ],
+       [
+        "seller",
+        "Narxi 7 826 103"
+       ],
+       [
+        "bot",
+        "Mayli, 6 000 000 ga keliwaylik da, oxirgi narx wu."
+       ],
+       [
+        "seller",
+        "7.6894 mln, oxirgisi"
+       ],
+       [
+        "bot",
+        "Mayli, 6 400 000 ga keliwaylik da, oxirgi narx wu."
+       ],
+       [
+        "seller",
+        "Narxi 7 689 402"
+       ],
+       [
+        "bot",
+        "Tuwundim, rahmat. Agar narx tuwsa, yozing."
+       ],
+       [
+        "ping",
+        "No deal. Best seller price 7 689 402, your max 6 400 000. Buyer decides."
+       ]
+      ],
+      "risk": {
+       "score": 0,
+       "level": "low",
+       "reasons": []
+      },
+      "why_best": []
+     },
+     {
+      "id": "d7c507c4521b",
+      "title": "Iphone 15 Pro Max 256 GB",
+      "characteristics": "256 GB",
+      "seller_price_uzs": 8128796,
+      "seller_price": "8 128 796 so'm",
+      "agreed_price_uzs": null,
+      "agreed_price": "",
+      "seller_contact": null,
+      "contact_gated": true,
+      "paid": false,
+      "savings_uzs": 0,
+      "savings": "",
+      "commission_uzs": 0,
+      "commission": "",
+      "commission_note": "No savings, commission 0",
+      "status": "no_deal",
+      "outcome": "walked_away",
+      "url": "https://www.olx.uz/d/obyavlenie/iphone-15-pro-max-256-gb-ID49eGl.html",
+      "source": "olx",
+      "location": "Ташкент, Алмазарский район",
+      "simulated_haggle": true,
+      "haggle_mode": "simulated",
+      "haggle_label": "Engine simulation on a real listing (scripted seller)",
+      "missing_fields": [],
+      "transcript": [
+       [
+        "bot",
+        "Salom, bu hali sotiladimi? Narxi qanca?"
+       ],
+       [
+        "seller",
+        "Narxi 8 128 796"
+       ],
+       [
+        "bot",
+        "Yaxwi, lekin manga biroz qimmat. 4 800 000 ga bersangiz, hozir olaman da."
+       ],
+       [
+        "seller",
+        "Narxi 7 641 068"
+       ],
+       [
+        "bot",
+        "Mayli, 5 600 000 ga keliwaylik da, oxirgi narx wu."
+       ],
+       [
+        "seller",
+        "7.31592 mln, oxirgisi"
+       ],
+       [
+        "bot",
+        "Mayli, 6 000 000 ga keliwaylik da, oxirgi narx wu."
+       ],
+       [
+        "seller",
+        "Narxi 7 315 916"
+       ],
+       [
+        "bot",
+        "Mayli, 6 400 000 ga keliwaylik da, oxirgi narx wu."
+       ],
+       [
+        "seller",
+        "Narxi 7 315 916"
+       ],
+       [
+        "bot",
+        "Tuwundim, rahmat. Agar narx tuwsa, yozing."
+       ],
+       [
+        "ping",
+        "No deal. Best seller price 7 315 916, your max 6 400 000. Buyer decides."
+       ]
+      ],
+      "risk": {
+       "score": 0,
+       "level": "low",
+       "reasons": []
+      },
+      "why_best": []
+     }
+    ],
+    "search": {
+     "query": "iPhone 15 Pro Max",
+     "budget_usd": 500.0,
+     "sources": {
+      "olx": 26,
+      "birbir": 0,
+      "telegram": 2
+     },
+     "results": [
+      {
+       "title": "Iphone 15 pro max",
+       "price_usd": 492.19,
+       "price_uzs": 6300000,
+       "url": "https://www.olx.uz/d/obyavlenie/iphone-15-pro-max-ID4x5Nj.html",
+       "source": "OLX",
+       "location": "Учкудук",
+       "condition_notes": [
+        "Like new / ideal condition"
+       ],
+       "damage_flags": [],
+       "battery_pct": null,
+       "storage_gb": 256,
+       "seller_contact": null,
+       "contact_gated": true,
+       "within_budget": true,
+       "score": 106.6,
+       "reason": "Cheapest clean option"
+      },
+      {
+       "title": "iPhone 15 Pro Max. Black. Bypass",
+       "price_usd": 312.5,
+       "price_uzs": 4000000,
+       "url": "https://www.olx.uz/d/obyavlenie/iphone-15-pro-max-black-bypass-ID4v9UK.html",
+       "source": "OLX",
+       "location": "Бухара",
+       "condition_notes": [
+        "iCloud bypass (locked-device risk)",
+        "Battery 100%"
+       ],
+       "damage_flags": [
+        "bypass"
+       ],
+       "battery_pct": 100,
+       "storage_gb": 256,
+       "seller_contact": null,
+       "contact_gated": true,
+       "within_budget": true,
+       "score": 29.0,
+       "reason": "iCloud bypass, locked-device risk"
+      },
+      {
+       "title": "#Sotiladi ❗ 📱 Tel Iphone 15 pro max 256 gb 🛠 Holati: Oldi oyna shishasi sinib qogan qogan",
+       "price_usd": 31.25,
+       "price_uzs": 400000,
+       "url": "https://t.me/telefon_bozor/27610",
+       "source": "Telegram @telefon_bozor",
+       "location": "",
+       "condition_notes": [
+        "Display damage",
+        "Like new / ideal condition"
+       ],
+       "damage_flags": [
+        "display"
+       ],
+       "battery_pct": null,
+       "storage_gb": 256,
+       "seller_contact": null,
+       "contact_gated": true,
+       "within_budget": true,
+       "score": -2.0,
+       "reason": "Price looks too low, verify with seller"
+      },
+      {
+       "title": "Iphone 15 pro max",
+       "price_usd": 539.06,
+       "price_uzs": 6900000,
+       "url": "https://www.olx.uz/d/obyavlenie/iphone-15-pro-max-ID4xVwB.html",
+       "source": "OLX",
+       "location": "Ташкент, Сергелийский район",
+       "condition_notes": [
+        "No damage mentioned"
+       ],
+       "damage_flags": [],
+       "battery_pct": null,
+       "storage_gb": null,
+       "seller_contact": null,
+       "contact_gated": true,
+       "within_budget": false,
+       "score": 100.6,
+       "reason": "Above budget, haggle target"
+      },
+      {
+       "title": "Iphone 15pro max 256",
+       "price_usd": 530.0,
+       "price_uzs": 6468862,
+       "url": "https://www.olx.uz/d/obyavlenie/iphone-15pro-max-256-ID4vmMU.html",
+       "source": "OLX",
+       "location": "Ташкент, Яккасарайский район",
+       "condition_notes": [
+        "No damage mentioned"
+       ],
+       "damage_flags": [],
+       "battery_pct": null,
+       "storage_gb": 256,
+       "seller_contact": null,
+       "contact_gated": true,
+       "within_budget": false,
+       "score": 96.8,
+       "reason": "Above budget, haggle target"
+      },
+      {
+       "title": "Iphone 15 pro max",
+       "price_usd": 639.0,
+       "price_uzs": 7799251,
+       "url": "https://www.olx.uz/d/obyavlenie/iphone-15-pro-max-ID4xWTL.html",
+       "source": "OLX",
+       "location": "Ташкент, Сергелийский район",
+       "condition_notes": [
+        "Like new / ideal condition"
+       ],
+       "damage_flags": [],
+       "battery_pct": null,
+       "storage_gb": 256,
+       "seller_contact": null,
+       "contact_gated": true,
+       "within_budget": false,
+       "score": 81.6,
+       "reason": "Above budget, haggle target"
+      },
+      {
+       "title": "Iphone 15 Pro Max sotiyapman",
+       "price_usd": 625.0,
+       "price_uzs": 8000000,
+       "url": "https://www.olx.uz/d/obyavlenie/iphone-15-pro-max-sotiyapman-ID4xTkV.html",
+       "source": "OLX",
+       "location": "Самарканд",
+       "condition_notes": [
+        "Like new / ideal condition"
+       ],
+       "damage_flags": [],
+       "battery_pct": null,
+       "storage_gb": 256,
+       "seller_contact": null,
+       "contact_gated": true,
+       "within_budget": false,
+       "score": 81.0,
+       "reason": "Above budget, haggle target"
+      },
+      {
+       "title": "iPhone 15 pro max",
+       "price_usd": 680.0,
+       "price_uzs": 8299672,
+       "url": "https://www.olx.uz/d/obyavlenie/iphone-15-pro-max-ID4xVl4.html",
+       "source": "OLX",
+       "location": "Ташкент, Алмазарский район",
+       "condition_notes": [
+        "Like new / ideal condition"
+       ],
+       "damage_flags": [],
+       "battery_pct": null,
+       "storage_gb": 256,
+       "seller_contact": null,
+       "contact_gated": true,
+       "within_budget": false,
+       "score": 71.8,
+       "reason": "Above budget, haggle target"
+      },
+      {
+       "title": "Iphone 15 pro max 256",
+       "price_usd": 660.0,
+       "price_uzs": 8055564,
+       "url": "https://www.olx.uz/d/obyavlenie/iphone-15-pro-max-256-ID4xVg3.html",
+       "source": "OLX",
+       "location": "Ташкент, Учтепинский район",
+       "condition_notes": [
+        "No damage mentioned"
+       ],
+       "damage_flags": [],
+       "battery_pct": null,
+       "storage_gb": 256,
+       "seller_contact": null,
+       "contact_gated": true,
+       "within_budget": false,
+       "score": 71.6,
+       "reason": "Above budget, haggle target"
+      },
+      {
+       "title": "iPhone 15 Pro Max 256gb 90yomks Black Titanium",
+       "price_usd": 680.0,
+       "price_uzs": 8299672,
+       "url": "https://www.olx.uz/d/obyavlenie/iphone-15-pro-max-256gb-90yomks-black-titanium-ID4xara.html",
+       "source": "OLX",
+       "location": "Ташкент, Яккасарайский район",
+       "condition_notes": [
+        "Like new / ideal condition"
+       ],
+       "damage_flags": [],
+       "battery_pct": null,
+       "storage_gb": 256,
+       "seller_contact": null,
+       "contact_gated": true,
+       "within_budget": false,
+       "score": 66.8,
+       "reason": "Above budget, haggle target"
+      },
+      {
+       "title": "iPhone 15 ProMax 256Gb Blue  | 93% Yomkist",
+       "price_usd": 669.0,
+       "price_uzs": 8165413,
+       "url": "https://www.olx.uz/d/obyavlenie/iphone-15-promax-256gb-blue-93-yomkist-ID4xDPY.html",
+       "source": "OLX",
+       "location": "Ташкент, Юнусабадский район",
+       "condition_notes": [
+        "No damage mentioned"
+       ],
+       "damage_flags": [],
+       "battery_pct": null,
+       "storage_gb": 256,
+       "seller_contact": null,
+       "contact_gated": true,
+       "within_budget": false,
+       "score": 66.4,
+       "reason": "Above budget, haggle target"
+      },
+      {
+       "title": "Iphone 15 Pro Max 256 GB",
+       "price_usd": 666.0,
+       "price_uzs": 8128796,
+       "url": "https://www.olx.uz/d/obyavlenie/iphone-15-pro-max-256-gb-ID49eGl.html",
+       "source": "OLX",
+       "location": "Ташкент, Алмазарский район",
+       "condition_notes": [
+        "No damage mentioned"
+       ],
+       "damage_flags": [],
+       "battery_pct": null,
+       "storage_gb": 256,
+       "seller_contact": null,
+       "contact_gated": true,
+       "within_budget": false,
+       "score": 64.2,
+       "reason": "Above budget, haggle target"
+      }
+     ]
+    },
+    "budget_gap": null,
+    "price_band": {
+     "min_usd": 492.19,
+     "p25_usd": 539.06,
+     "median_usd": 639.0,
+     "p75_usd": 669.0,
+     "max_usd": 680.0,
+     "count": 10,
+     "budget_usd": 500.0,
+     "note": "Credible listings from this run only; bait prices excluded."
+    }
+   }
+  },
+  "cobalt": {
+   "label": "Cobalt · 120 mln",
+   "params": {
+    "q": "Cobalt",
+    "budget_usd": "9400",
+    "category": "car",
+    "must_haves": "automatic, under 80 ming km, no paint"
+   },
+   "steps": [
+    {
+     "n": 1,
+     "kind": "understanding",
+     "title": "Understanding your request",
+     "detail": "Chevrolet Cobalt, ≤80 ming km, avtomat, kraska yo'q, ≤120.32 mln",
+     "data": {
+      "request": {
+       "category": "car",
+       "make": "Chevrolet",
+       "model": "Cobalt",
+       "max_mileage_km": 80000,
+       "transmission": "automatic",
+       "paint": "no_paint",
+       "repair": "any",
+       "budget_uzs": 120320000,
+       "budget_usd": 9400.0,
+       "lang": "uz",
+       "summary": "Chevrolet Cobalt, ≤80 ming km, avtomat, kraska yo'q, ≤120.32 mln",
+       "must_haves": "automatic, under 80 ming km, no paint"
+      },
+      "category": "car",
+      "budget_usd": 9400.0,
+      "must_haves": "automatic, under 80 ming km, no paint"
+     },
+     "at": 0.0
+    },
+    {
+     "n": 2,
+     "kind": "searching",
+     "title": "Searched OLX",
+     "detail": "25 listings",
+     "data": {
+      "source": "olx",
+      "count": 25,
+      "sources": {
+       "olx": 25
+      }
+     },
+     "at": 0.46
+    },
+    {
+     "n": 3,
+     "kind": "searching",
+     "title": "Searched Birbir",
+     "detail": "0 listings",
+     "data": {
+      "source": "birbir",
+      "count": 0,
+      "sources": {
+       "olx": 25,
+       "birbir": 0
+      }
+     },
+     "at": 0.49
+    },
+    {
+     "n": 4,
+     "kind": "searching",
+     "title": "Searched Telegram markets",
+     "detail": "0 listings",
+     "data": {
+      "source": "telegram",
+      "count": 0,
+      "sources": {
+       "olx": 25,
+       "birbir": 0,
+       "telegram": 0
+      }
+     },
+     "at": 3.47
+    },
+    {
+     "n": 5,
+     "kind": "searching",
+     "title": "Search complete",
+     "detail": "25 listings to check",
+     "data": {
+      "seen": 25,
+      "sources": {
+       "olx": 25,
+       "birbir": 0,
+       "telegram": 0
+      }
+     },
+     "at": 3.47
+    },
+    {
+     "n": 6,
+     "kind": "filtering",
+     "title": "Filtering by characteristics",
+     "detail": "25 seen · 15 match your request",
+     "data": {
+      "seen": 25,
+      "text_match": 15,
+      "verdicts": [
+       {
+        "title": "Cobalt 2024 avtomat",
+        "verdict": "missing",
+        "missing": [
+         "paint"
+        ]
+       },
+       {
+        "title": "Cobalt 2025 AT Кобальт",
+        "verdict": "missing",
+        "missing": [
+         "paint"
+        ]
+       },
+       {
+        "title": "Cobalt 2026 Yangi",
+        "verdict": "missing",
+        "missing": [
+         "paint"
+        ]
+       },
+       {
+        "title": "Cobalt sotiladi 2014",
+        "verdict": "fails",
+        "why": "far below market, verify full price"
+       },
+       {
+        "title": "Cobalt 2024 yil.OQ ARENDA",
+        "verdict": "missing",
+        "missing": [
+         "paint"
+        ]
+       },
+       {
+        "title": "Chevrolet cobalt midnight mcm--sotiladi!",
+        "verdict": "missing",
+        "missing": [
+         "paint"
+        ]
+       },
+       {
+        "title": "Коболт2023/24 краска тозза",
+        "verdict": "missing",
+        "missing": [
+         "paint"
+        ]
+       },
+       {
+        "title": "COBALT  NEW 2026 YIL , holati idial , 4 pok yaxshi gazi bor, top toza",
+        "verdict": "missing",
+        "missing": [
+         "paint"
+        ]
+       },
+       {
+        "title": "Амортизаторы  Chevrolet Cobalt Кобальт амортизатор amortizator\nКобальт",
+        "verdict": "fails",
+        "why": "parts/motorcycle, not a car"
+       },
+       {
+        "title": "Cobalt midnight 2025",
+        "verdict": "missing",
+        "missing": [
+         "paint"
+        ]
+       },
+       {
+        "title": "Кобальт автомат",
+        "verdict": "fails",
+        "why": "mileage_km"
+       },
+       {
+        "title": "Кобальт сотилади",
+        "verdict": "missing",
+        "missing": [
+         "paint"
+        ]
+       }
+      ]
+     },
+     "at": 3.55
+    },
+    {
+     "n": 7,
+     "kind": "asking",
+     "title": "Asking sellers for missing details",
+     "detail": "1 sellers confirmed the details",
+     "data": {
+      "confirmed": 1,
+      "questions": [
+       "Salom! Elonizni kordim. Kraska bormi?",
+       "Salom! Elonizni kordim. Kraska bormi?",
+       "Salom! Elonizni kordim. Kraska bormi?",
+       "Salom! Elonizni kordim. Kraska bormi?"
+      ]
+     },
+     "at": 3.56
+    },
+    {
+     "n": 8,
+     "kind": "haggling",
+     "title": "Haggling, never above your budget",
+     "detail": "1 deals inside budget · simulated sellers on real listings",
+     "data": {
+      "agreed": 1,
+      "haggles": [
+       {
+        "title": "Cobalt 2024 avtomat",
+        "outcome": "unconfirmed",
+        "seller_price_uzs": 131818320,
+        "agreed_price_uzs": null,
+        "first_question": "Salom! Elonizni kordim. Kraska bormi?",
+        "transcript": [
+         [
+          "bot",
+          "Salom! Elonizni kordim. Kraska bormi?"
+         ],
+         [
+          "system",
+          "Seller did not confirm: paint"
+         ]
+        ]
+       },
+       {
+        "title": "Cobalt 2025 AT Кобальт",
+        "outcome": "unconfirmed",
+        "seller_price_uzs": 133038860,
+        "agreed_price_uzs": null,
+        "first_question": "Salom! Elonizni kordim. Kraska bormi?",
+        "transcript": [
+         [
+          "bot",
+          "Salom! Elonizni kordim. Kraska bormi?"
+         ],
+         [
+          "system",
+          "Seller did not confirm: paint"
+         ]
+        ]
+       },
+       {
+        "title": "Cobalt 2026 Yangi",
+        "outcome": "unconfirmed",
+        "seller_price_uzs": 153177770,
+        "agreed_price_uzs": null,
+        "first_question": "Salom! Elonizni kordim. Kraska bormi?",
+        "transcript": [
+         [
+          "bot",
+          "Salom! Elonizni kordim. Kraska bormi?"
+         ],
+         [
+          "system",
+          "Seller did not confirm: paint"
+         ]
+        ]
+       },
+       {
+        "title": "Cobalt 2024 yil.OQ ARENDA",
+        "outcome": "unconfirmed",
+        "seller_price_uzs": 118392380,
+        "agreed_price_uzs": null,
+        "first_question": "Salom! Elonizni kordim. Kraska bormi?",
+        "transcript": [
+         [
+          "bot",
+          "Salom! Elonizni kordim. Kraska bormi?"
+         ],
+         [
+          "system",
+          "Seller did not confirm: paint"
+         ]
+        ]
+       },
+       {
+        "title": "Chevrolet cobalt midnight mcm--sotiladi!",
+        "outcome": "unconfirmed",
+        "seller_price_uzs": 139141560,
+        "agreed_price_uzs": null,
+        "first_question": "Salom! Elonizni kordim. Kraska bormi?",
+        "transcript": [
+         [
+          "bot",
+          "Salom! Elonizni kordim. Kraska bormi?"
+         ],
+         [
+          "system",
+          "Seller did not confirm: paint"
+         ]
+        ]
+       },
+       {
+        "title": "Коболт2023/24 краска тозза",
+        "outcome": "unconfirmed",
+        "seller_price_uzs": 112289680,
+        "agreed_price_uzs": null,
+        "first_question": "Salom! Elonizni kordim. Kraska bormi?",
+        "transcript": [
+         [
+          "bot",
+          "Salom! Elonizni kordim. Kraska bormi?"
+         ],
+         [
+          "system",
+          "Seller did not confirm: paint"
+         ]
+        ]
+       }
+      ],
+      "over_budget_offers": 0,
+      "budget_uzs": 120320000
+     },
+     "at": 3.56
+    },
+    {
+     "n": 9,
+     "kind": "card",
+     "title": "Your best option is ready",
+     "detail": "Продается автомобиль Cobalt · saves 12,449,508 so'm",
+     "data": {
+      "cards": [
+       {
+        "id": "77e7e184bec1",
+        "title": "Продается автомобиль Cobalt",
+        "characteristics": "avtomat · 30 ming km · kraska yo'q · benzin",
+        "seller_price_uzs": 124495080,
+        "seller_price": "124 495 080 so'm",
+        "agreed_price_uzs": 112045572,
+        "agreed_price": "112 045 572 so'm",
+        "seller_contact": null,
+        "contact_gated": true,
+        "paid": false,
+        "savings_uzs": 12449508,
+        "savings": "12 449 508 so'm",
+        "commission_uzs": 1245000,
+        "commission": "1 245 000 so'm",
+        "commission_note": "10% of savings, pay only on success",
+        "status": "best",
+        "outcome": "agreed",
+        "url": "https://www.olx.uz/d/obyavlenie/prodaetsya-avtomobil-cobalt-ID4xVmI.html",
+        "source": "olx",
+        "location": "Ташкент, Яшнабадский район",
+        "simulated_haggle": true,
+        "haggle_mode": "simulated",
+        "haggle_label": "Engine simulation on a real listing (scripted seller)",
+        "missing_fields": [],
+        "transcript": [
+         [
+          "bot",
+          "Salom, bu hali sotiladimi? Narxi qanca?"
+         ],
+         [
+          "seller",
+          "Narxi 124 495 080"
+         ],
+         [
+          "bot",
+          "Yaxwi, lekin manga biroz qimmat. 90 240 000 ga bersangiz, hozir olaman da."
+         ],
+         [
+          "seller",
+          "112.046 mln, oxirgisi"
+         ],
+         [
+          "bot",
+          "Keliwdik, 112 045 572. Qacon koriwamiz?"
+         ],
+         [
+          "ping",
+          "Topdim: Chevrolet Cobalt 112 045 572 ga kelishildi. Sotuvchi bilan bog'laning."
+         ]
+        ],
+        "risk": {
+         "score": 0,
+         "level": "low",
+         "reasons": []
+        },
+        "why_best": [
+         "Bu tasdiqlangan variantlar ichida eng arzoni.",
+         "E'lon narxiga nisbatan 12 449 508 so'm tejaysiz.",
+         "Xavf darajasi: past.",
+         "Narx kelishuvi simulyatsiya: jonli savdo sotuvchi bilan Telegramda bo'ladi."
+        ]
+       },
+       {
+        "id": "99b626823e7e",
+        "title": "Cobalt 2024 avtomat",
+        "characteristics": "avtomat · 55 ming km · benzin",
+        "seller_price_uzs": 131818320,
+        "seller_price": "131 818 320 so'm",
+        "agreed_price_uzs": null,
+        "agreed_price": "",
+        "seller_contact": null,
+        "contact_gated": true,
+        "paid": false,
+        "savings_uzs": 0,
+        "savings": "",
+        "commission_uzs": 0,
+        "commission": "",
+        "commission_note": "No savings, commission 0",
+        "status": "unconfirmed",
+        "outcome": "unconfirmed",
+        "url": "https://www.olx.uz/d/obyavlenie/cobalt-2024-avtomat-ID4xSzV.html",
+        "source": "olx",
+        "location": "Джизак",
+        "simulated_haggle": true,
+        "haggle_mode": "simulated",
+        "haggle_label": "Engine simulation on a real listing (scripted seller)",
+        "missing_fields": [
+         "paint"
+        ],
+        "transcript": [
+         [
+          "bot",
+          "Salom! Elonizni kordim. Kraska bormi?"
+         ],
+         [
+          "system",
+          "Seller did not confirm: paint"
+         ]
+        ],
+        "risk": {
+         "score": 0,
+         "level": "low",
+         "reasons": []
+        },
+        "why_best": []
+       },
+       {
+        "id": "db5bbd4faa26",
+        "title": "Cobalt 2025 AT Кобальт",
+        "characteristics": "avtomat · 32 ming km · benzin",
+        "seller_price_uzs": 133038860,
+        "seller_price": "133 038 860 so'm",
+        "agreed_price_uzs": null,
+        "agreed_price": "",
+        "seller_contact": null,
+        "contact_gated": true,
+        "paid": false,
+        "savings_uzs": 0,
+        "savings": "",
+        "commission_uzs": 0,
+        "commission": "",
+        "commission_note": "No savings, commission 0",
+        "status": "unconfirmed",
+        "outcome": "unconfirmed",
+        "url": "https://www.olx.uz/d/obyavlenie/cobalt-2025-at-kobalt-ID4xxwc.html",
+        "source": "olx",
+        "location": "Чирчик",
+        "simulated_haggle": true,
+        "haggle_mode": "simulated",
+        "haggle_label": "Engine simulation on a real listing (scripted seller)",
+        "missing_fields": [
+         "paint"
+        ],
+        "transcript": [
+         [
+          "bot",
+          "Salom! Elonizni kordim. Kraska bormi?"
+         ],
+         [
+          "system",
+          "Seller did not confirm: paint"
+         ]
+        ],
+        "risk": {
+         "score": 0,
+         "level": "low",
+         "reasons": []
+        },
+        "why_best": []
+       },
+       {
+        "id": "312fd41ab8a2",
+        "title": "Cobalt 2026 Yangi",
+        "characteristics": "avtomat · 4 ming km · benzin",
+        "seller_price_uzs": 153177770,
+        "seller_price": "153 177 770 so'm",
+        "agreed_price_uzs": null,
+        "agreed_price": "",
+        "seller_contact": null,
+        "contact_gated": true,
+        "paid": false,
+        "savings_uzs": 0,
+        "savings": "",
+        "commission_uzs": 0,
+        "commission": "",
+        "commission_note": "No savings, commission 0",
+        "status": "unconfirmed",
+        "outcome": "unconfirmed",
+        "url": "https://www.olx.uz/d/obyavlenie/cobalt-2026-yangi-ID4xMCC.html",
+        "source": "olx",
+        "location": "Ташкент, Алмазарский район",
+        "simulated_haggle": true,
+        "haggle_mode": "simulated",
+        "haggle_label": "Engine simulation on a real listing (scripted seller)",
+        "missing_fields": [
+         "paint"
+        ],
+        "transcript": [
+         [
+          "bot",
+          "Salom! Elonizni kordim. Kraska bormi?"
+         ],
+         [
+          "system",
+          "Seller did not confirm: paint"
+         ]
+        ],
+        "risk": {
+         "score": 0,
+         "level": "low",
+         "reasons": []
+        },
+        "why_best": []
+       },
+       {
+        "id": "c62ed58ea094",
+        "title": "Cobalt 2024 yil.OQ ARENDA",
+        "characteristics": "avtomat · 45 ming km · benzin",
+        "seller_price_uzs": 118392380,
+        "seller_price": "118 392 380 so'm",
+        "agreed_price_uzs": null,
+        "agreed_price": "",
+        "seller_contact": null,
+        "contact_gated": true,
+        "paid": false,
+        "savings_uzs": 0,
+        "savings": "",
+        "commission_uzs": 0,
+        "commission": "",
+        "commission_note": "No savings, commission 0",
+        "status": "unconfirmed",
+        "outcome": "unconfirmed",
+        "url": "https://www.olx.uz/d/obyavlenie/cobalt-2024-yil-oq-arenda-ID4wAbg.html",
+        "source": "olx",
+        "location": "Ташкент, Учтепинский район",
+        "simulated_haggle": true,
+        "haggle_mode": "simulated",
+        "haggle_label": "Engine simulation on a real listing (scripted seller)",
+        "missing_fields": [
+         "paint"
+        ],
+        "transcript": [
+         [
+          "bot",
+          "Salom! Elonizni kordim. Kraska bormi?"
+         ],
+         [
+          "system",
+          "Seller did not confirm: paint"
+         ]
+        ],
+        "risk": {
+         "score": 0,
+         "level": "low",
+         "reasons": []
+        },
+        "why_best": []
+       }
+      ],
+      "best": {
+       "id": "77e7e184bec1",
+       "title": "Продается автомобиль Cobalt",
+       "characteristics": "avtomat · 30 ming km · kraska yo'q · benzin",
+       "seller_price_uzs": 124495080,
+       "seller_price": "124 495 080 so'm",
+       "agreed_price_uzs": 112045572,
+       "agreed_price": "112 045 572 so'm",
+       "seller_contact": null,
+       "contact_gated": true,
+       "paid": false,
+       "savings_uzs": 12449508,
+       "savings": "12 449 508 so'm",
+       "commission_uzs": 1245000,
+       "commission": "1 245 000 so'm",
+       "commission_note": "10% of savings, pay only on success",
+       "status": "best",
+       "outcome": "agreed",
+       "url": "https://www.olx.uz/d/obyavlenie/prodaetsya-avtomobil-cobalt-ID4xVmI.html",
+       "source": "olx",
+       "location": "Ташкент, Яшнабадский район",
+       "simulated_haggle": true,
+       "haggle_mode": "simulated",
+       "haggle_label": "Engine simulation on a real listing (scripted seller)",
+       "missing_fields": [],
+       "transcript": [
+        [
+         "bot",
+         "Salom, bu hali sotiladimi? Narxi qanca?"
+        ],
+        [
+         "seller",
+         "Narxi 124 495 080"
+        ],
+        [
+         "bot",
+         "Yaxwi, lekin manga biroz qimmat. 90 240 000 ga bersangiz, hozir olaman da."
+        ],
+        [
+         "seller",
+         "112.046 mln, oxirgisi"
+        ],
+        [
+         "bot",
+         "Keliwdik, 112 045 572. Qacon koriwamiz?"
+        ],
+        [
+         "ping",
+         "Topdim: Chevrolet Cobalt 112 045 572 ga kelishildi. Sotuvchi bilan bog'laning."
+        ]
+       ],
+       "risk": {
+        "score": 0,
+        "level": "low",
+        "reasons": []
+       },
+       "why_best": [
+        "Bu tasdiqlangan variantlar ichida eng arzoni.",
+        "E'lon narxiga nisbatan 12 449 508 so'm tejaysiz.",
+        "Xavf darajasi: past.",
+        "Narx kelishuvi simulyatsiya: jonli savdo sotuvchi bilan Telegramda bo'ladi."
+       ]
+      },
+      "budget_gap": null
+     },
+     "at": 3.56
+    }
+   ],
+   "result": {
+    "request": {
+     "category": "car",
+     "make": "Chevrolet",
+     "model": "Cobalt",
+     "year_min": null,
+     "year_max": null,
+     "max_mileage_km": 80000,
+     "transmission": "automatic",
+     "fuel": "",
+     "paint": "no_paint",
+     "storage_gb": null,
+     "ram_gb": null,
+     "battery_min_pct": null,
+     "repair": "any",
+     "rooms": null,
+     "min_area_sqm": null,
+     "district": "",
+     "furnished": null,
+     "floor": null,
+     "shared_ok": false,
+     "daily_ok": false,
+     "city": "",
+     "budget_uzs": 120320000,
+     "budget_usd": 9400.0,
+     "lang": "uz",
+     "summary": "Chevrolet Cobalt, ≤80 ming km, avtomat, kraska yo'q, ≤120.32 mln"
+    },
+    "funnel": {
+     "seen": 25,
+     "text_match": 15,
+     "confirmed": 1,
+     "agreed": 1
+    },
+    "sources": {
+     "olx": 25,
+     "birbir": 0,
+     "telegram": 0
+    },
+    "cards": [
+     {
+      "id": "77e7e184bec1",
+      "title": "Продается автомобиль Cobalt",
+      "characteristics": "avtomat · 30 ming km · kraska yo'q · benzin",
+      "seller_price_uzs": 124495080,
+      "seller_price": "124 495 080 so'm",
+      "agreed_price_uzs": 112045572,
+      "agreed_price": "112 045 572 so'm",
+      "seller_contact": null,
+      "contact_gated": true,
+      "paid": false,
+      "savings_uzs": 12449508,
+      "savings": "12 449 508 so'm",
+      "commission_uzs": 1245000,
+      "commission": "1 245 000 so'm",
+      "commission_note": "10% of savings, pay only on success",
+      "status": "best",
+      "outcome": "agreed",
+      "url": "https://www.olx.uz/d/obyavlenie/prodaetsya-avtomobil-cobalt-ID4xVmI.html",
+      "source": "olx",
+      "location": "Ташкент, Яшнабадский район",
+      "simulated_haggle": true,
+      "haggle_mode": "simulated",
+      "haggle_label": "Engine simulation on a real listing (scripted seller)",
+      "missing_fields": [],
+      "transcript": [
+       [
+        "bot",
+        "Salom, bu hali sotiladimi? Narxi qanca?"
+       ],
+       [
+        "seller",
+        "Narxi 124 495 080"
+       ],
+       [
+        "bot",
+        "Yaxwi, lekin manga biroz qimmat. 90 240 000 ga bersangiz, hozir olaman da."
+       ],
+       [
+        "seller",
+        "112.046 mln, oxirgisi"
+       ],
+       [
+        "bot",
+        "Keliwdik, 112 045 572. Qacon koriwamiz?"
+       ],
+       [
+        "ping",
+        "Topdim: Chevrolet Cobalt 112 045 572 ga kelishildi. Sotuvchi bilan bog'laning."
+       ]
+      ],
+      "risk": {
+       "score": 0,
+       "level": "low",
+       "reasons": []
+      },
+      "why_best": [
+       "Bu tasdiqlangan variantlar ichida eng arzoni.",
+       "E'lon narxiga nisbatan 12 449 508 so'm tejaysiz.",
+       "Xavf darajasi: past.",
+       "Narx kelishuvi simulyatsiya: jonli savdo sotuvchi bilan Telegramda bo'ladi."
+      ]
+     },
+     {
+      "id": "99b626823e7e",
+      "title": "Cobalt 2024 avtomat",
+      "characteristics": "avtomat · 55 ming km · benzin",
+      "seller_price_uzs": 131818320,
+      "seller_price": "131 818 320 so'm",
+      "agreed_price_uzs": null,
+      "agreed_price": "",
+      "seller_contact": null,
+      "contact_gated": true,
+      "paid": false,
+      "savings_uzs": 0,
+      "savings": "",
+      "commission_uzs": 0,
+      "commission": "",
+      "commission_note": "No savings, commission 0",
+      "status": "unconfirmed",
+      "outcome": "unconfirmed",
+      "url": "https://www.olx.uz/d/obyavlenie/cobalt-2024-avtomat-ID4xSzV.html",
+      "source": "olx",
+      "location": "Джизак",
+      "simulated_haggle": true,
+      "haggle_mode": "simulated",
+      "haggle_label": "Engine simulation on a real listing (scripted seller)",
+      "missing_fields": [
+       "paint"
+      ],
+      "transcript": [
+       [
+        "bot",
+        "Salom! Elonizni kordim. Kraska bormi?"
+       ],
+       [
+        "system",
+        "Seller did not confirm: paint"
+       ]
+      ],
+      "risk": {
+       "score": 0,
+       "level": "low",
+       "reasons": []
+      },
+      "why_best": []
+     },
+     {
+      "id": "db5bbd4faa26",
+      "title": "Cobalt 2025 AT Кобальт",
+      "characteristics": "avtomat · 32 ming km · benzin",
+      "seller_price_uzs": 133038860,
+      "seller_price": "133 038 860 so'm",
+      "agreed_price_uzs": null,
+      "agreed_price": "",
+      "seller_contact": null,
+      "contact_gated": true,
+      "paid": false,
+      "savings_uzs": 0,
+      "savings": "",
+      "commission_uzs": 0,
+      "commission": "",
+      "commission_note": "No savings, commission 0",
+      "status": "unconfirmed",
+      "outcome": "unconfirmed",
+      "url": "https://www.olx.uz/d/obyavlenie/cobalt-2025-at-kobalt-ID4xxwc.html",
+      "source": "olx",
+      "location": "Чирчик",
+      "simulated_haggle": true,
+      "haggle_mode": "simulated",
+      "haggle_label": "Engine simulation on a real listing (scripted seller)",
+      "missing_fields": [
+       "paint"
+      ],
+      "transcript": [
+       [
+        "bot",
+        "Salom! Elonizni kordim. Kraska bormi?"
+       ],
+       [
+        "system",
+        "Seller did not confirm: paint"
+       ]
+      ],
+      "risk": {
+       "score": 0,
+       "level": "low",
+       "reasons": []
+      },
+      "why_best": []
+     },
+     {
+      "id": "312fd41ab8a2",
+      "title": "Cobalt 2026 Yangi",
+      "characteristics": "avtomat · 4 ming km · benzin",
+      "seller_price_uzs": 153177770,
+      "seller_price": "153 177 770 so'm",
+      "agreed_price_uzs": null,
+      "agreed_price": "",
+      "seller_contact": null,
+      "contact_gated": true,
+      "paid": false,
+      "savings_uzs": 0,
+      "savings": "",
+      "commission_uzs": 0,
+      "commission": "",
+      "commission_note": "No savings, commission 0",
+      "status": "unconfirmed",
+      "outcome": "unconfirmed",
+      "url": "https://www.olx.uz/d/obyavlenie/cobalt-2026-yangi-ID4xMCC.html",
+      "source": "olx",
+      "location": "Ташкент, Алмазарский район",
+      "simulated_haggle": true,
+      "haggle_mode": "simulated",
+      "haggle_label": "Engine simulation on a real listing (scripted seller)",
+      "missing_fields": [
+       "paint"
+      ],
+      "transcript": [
+       [
+        "bot",
+        "Salom! Elonizni kordim. Kraska bormi?"
+       ],
+       [
+        "system",
+        "Seller did not confirm: paint"
+       ]
+      ],
+      "risk": {
+       "score": 0,
+       "level": "low",
+       "reasons": []
+      },
+      "why_best": []
+     },
+     {
+      "id": "c62ed58ea094",
+      "title": "Cobalt 2024 yil.OQ ARENDA",
+      "characteristics": "avtomat · 45 ming km · benzin",
+      "seller_price_uzs": 118392380,
+      "seller_price": "118 392 380 so'm",
+      "agreed_price_uzs": null,
+      "agreed_price": "",
+      "seller_contact": null,
+      "contact_gated": true,
+      "paid": false,
+      "savings_uzs": 0,
+      "savings": "",
+      "commission_uzs": 0,
+      "commission": "",
+      "commission_note": "No savings, commission 0",
+      "status": "unconfirmed",
+      "outcome": "unconfirmed",
+      "url": "https://www.olx.uz/d/obyavlenie/cobalt-2024-yil-oq-arenda-ID4wAbg.html",
+      "source": "olx",
+      "location": "Ташкент, Учтепинский район",
+      "simulated_haggle": true,
+      "haggle_mode": "simulated",
+      "haggle_label": "Engine simulation on a real listing (scripted seller)",
+      "missing_fields": [
+       "paint"
+      ],
+      "transcript": [
+       [
+        "bot",
+        "Salom! Elonizni kordim. Kraska bormi?"
+       ],
+       [
+        "system",
+        "Seller did not confirm: paint"
+       ]
+      ],
+      "risk": {
+       "score": 0,
+       "level": "low",
+       "reasons": []
+      },
+      "why_best": []
+     }
+    ],
+    "search": {
+     "query": "Chevrolet Cobalt",
+     "budget_usd": 9400.0,
+     "sources": {
+      "olx": 25,
+      "birbir": 0,
+      "telegram": 0
+     },
+     "results": [
+      {
+       "title": "Kobalt holati yaxshi",
+       "price_usd": 6200.0,
+       "price_uzs": 75673480,
+       "url": "https://www.olx.uz/d/obyavlenie/kobalt-holati-yaxshi-ID4xWI2.html",
+       "source": "OLX",
+       "location": "Ташкент, Яккасарайский район",
+       "condition_notes": [
+        "Like new / ideal condition"
+       ],
+       "damage_flags": [],
+       "battery_pct": null,
+       "storage_gb": null,
+       "seller_contact": null,
+       "contact_gated": true,
+       "within_budget": true,
+       "score": 143.6,
+       "reason": "Cheapest clean option"
+      },
+      {
+       "title": "Kobalt 2023 holati yahshi",
+       "price_usd": 8000.0,
+       "price_uzs": 97643200,
+       "url": "https://www.olx.uz/d/obyavlenie/kobalt-2023-holati-yahshi-ID4xWAv.html",
+       "source": "OLX",
+       "location": "Ташкент, Юнусабадский район",
+       "condition_notes": [
+        "No damage mentioned"
+       ],
+       "damage_flags": [],
+       "battery_pct": null,
+       "storage_gb": null,
+       "seller_contact": null,
+       "contact_gated": true,
+       "within_budget": true,
+       "score": 131.0,
+       "reason": "Good value in budget"
+      },
+      {
+       "title": "Кобальт автомат",
+       "price_usd": 8500.0,
+       "price_uzs": 103745900,
+       "url": "https://www.olx.uz/d/obyavlenie/kobalt-avtomat-ID4xV6z.html",
+       "source": "OLX",
+       "location": "Самарканд",
+       "condition_notes": [
+        "Like new / ideal condition"
+       ],
+       "damage_flags": [],
+       "battery_pct": null,
+       "storage_gb": null,
+       "seller_contact": null,
+       "contact_gated": true,
+       "within_budget": true,
+       "score": 129.8,
+       "reason": "Clean condition, fair price"
+      },
+      {
+       "title": "Коболт2023/24 краска тозза",
+       "price_usd": 9200.0,
+       "price_uzs": 112289680,
+       "url": "https://www.olx.uz/d/obyavlenie/kobolt2023-24-kraska-tozza-ID4vBUu.html",
+       "source": "OLX",
+       "location": "Ташкент, Алмазарский район",
+       "condition_notes": [
+        "No damage mentioned"
+       ],
+       "damage_flags": [],
+       "battery_pct": null,
+       "storage_gb": null,
+       "seller_contact": null,
+       "contact_gated": true,
+       "within_budget": true,
+       "score": 120.9,
+       "reason": "Good value in budget"
+      },
+      {
+       "title": "Кобол 2023 тозза пропан урнатилган",
+       "price_usd": 9200.0,
+       "price_uzs": 112289680,
+       "url": "https://www.olx.uz/d/obyavlenie/kobol-2023-tozza-propan-urnatilgan-ID4vSuS.html",
+       "source": "OLX",
+       "location": "Ташкент, Алмазарский район",
+       "condition_notes": [
+        "No damage mentioned"
+       ],
+       "damage_flags": [],
+       "battery_pct": null,
+       "storage_gb": null,
+       "seller_contact": null,
+       "contact_gated": true,
+       "within_budget": true,
+       "score": 120.9,
+       "reason": "Good value in budget"
+      },
+      {
+       "title": "Sotiladi cobolt 2023 xolati yaxshi prabegi 150000 km",
+       "price_usd": 9000.0,
+       "price_uzs": 109848600,
+       "url": "https://www.olx.uz/d/obyavlenie/sotiladi-cobolt-2023-xolati-yaxshi-prabegi-150000-km-ID4tjuI.html",
+       "source": "OLX",
+       "location": "Ташкент, Бектемирский район",
+       "condition_notes": [
+        "No damage mentioned"
+       ],
+       "damage_flags": [],
+       "battery_pct": null,
+       "storage_gb": null,
+       "seller_contact": null,
+       "contact_gated": true,
+       "within_budget": true,
+       "score": 120.7,
+       "reason": "Good value in budget"
+      },
+      {
+       "title": "Chevrolet Cobalt",
+       "price_usd": 8800.0,
+       "price_uzs": 107407520,
+       "url": "https://www.olx.uz/d/obyavlenie/chevrolet-cobalt-ID4vkS6.html",
+       "source": "OLX",
+       "location": "Келес",
+       "condition_notes": [
+        "No damage mentioned"
+       ],
+       "damage_flags": [],
+       "battery_pct": null,
+       "storage_gb": null,
+       "seller_contact": null,
+       "contact_gated": true,
+       "within_budget": true,
+       "score": 117.6,
+       "reason": "Good value in budget"
+      },
+      {
+       "title": "Cobalt (KOBALT) 2014",
+       "price_usd": 4500.0,
+       "price_uzs": 54924300,
+       "url": "https://www.olx.uz/d/obyavlenie/cobalt-kobalt-2014-ID4xWMP.html",
+       "source": "OLX",
+       "location": "Шахрисабз",
+       "condition_notes": [
+        "No damage mentioned"
+       ],
+       "damage_flags": [],
+       "battery_pct": null,
+       "storage_gb": null,
+       "seller_contact": null,
+       "contact_gated": true,
+       "within_budget": true,
+       "score": 111.9,
+       "reason": "Far below market, verify the full price"
+      },
+      {
+       "title": "Cobalt sotiladi 2014",
+       "price_usd": 4700.0,
+       "price_uzs": 57365380,
+       "url": "https://www.olx.uz/d/obyavlenie/cobalt-sotiladi-2014-ID4x9Ws.html",
+       "source": "OLX",
+       "location": "Янгибазар",
+       "condition_notes": [
+        "No damage mentioned"
+       ],
+       "damage_flags": [],
+       "battery_pct": null,
+       "storage_gb": null,
+       "seller_contact": null,
+       "contact_gated": true,
+       "within_budget": true,
+       "score": 106.0,
+       "reason": "Far below market, verify the full price"
+      },
+      {
+       "title": "Cobalt 2024 yil.OQ ARENDA",
+       "price_usd": 9700.0,
+       "price_uzs": 118392380,
+       "url": "https://www.olx.uz/d/obyavlenie/cobalt-2024-yil-oq-arenda-ID4wAbg.html",
+       "source": "OLX",
+       "location": "Ташкент, Учтепинский район",
+       "condition_notes": [
+        "No damage mentioned"
+       ],
+       "damage_flags": [],
+       "battery_pct": null,
+       "storage_gb": null,
+       "seller_contact": null,
+       "contact_gated": true,
+       "within_budget": false,
+       "score": 115.2,
+       "reason": "Above budget, haggle target"
+      },
+      {
+       "title": "Продается автомобиль Cobalt",
+       "price_usd": 10200.0,
+       "price_uzs": 124495080,
+       "url": "https://www.olx.uz/d/obyavlenie/prodaetsya-avtomobil-cobalt-ID4xVmI.html",
+       "source": "OLX",
+       "location": "Ташкент, Яшнабадский район",
+       "condition_notes": [
+        "No damage mentioned"
+       ],
+       "damage_flags": [],
+       "battery_pct": null,
+       "storage_gb": null,
+       "seller_contact": null,
+       "contact_gated": true,
+       "within_budget": false,
+       "score": 114.8,
+       "reason": "Above budget, haggle target"
+      },
+      {
+       "title": "Chevrolet Cobalt 2024",
+       "price_usd": 10200.0,
+       "price_uzs": 124495080,
+       "url": "https://www.olx.uz/d/obyavlenie/chevrolet-cobalt-2024-ID4xS3v.html",
+       "source": "OLX",
+       "location": "Бухара",
+       "condition_notes": [
+        "No damage mentioned"
+       ],
+       "damage_flags": [],
+       "battery_pct": null,
+       "storage_gb": null,
+       "seller_contact": null,
+       "contact_gated": true,
+       "within_budget": false,
+       "score": 110.8,
+       "reason": "Above budget, haggle target"
+      }
+     ]
+    },
+    "budget_gap": null,
+    "price_band": {
+     "min_usd": 6200.0,
+     "p25_usd": 8500.0,
+     "median_usd": 9000.0,
+     "p75_usd": 9700.0,
+     "max_usd": 10200.0,
+     "count": 10,
+     "budget_usd": 9400.0,
+     "note": "Credible listings from this run only; bait prices excluded."
+    }
+   }
+  },
+  "iphone17": {
+   "label": "iPhone 17 Pro Max · $500 (budget gap)",
+   "params": {
+    "q": "iPhone 17 Pro Max",
+    "budget_usd": "500",
+    "category": "phone"
+   },
+   "steps": [
+    {
+     "n": 1,
+     "kind": "understanding",
+     "title": "Understanding your request",
+     "detail": "iPhone 17 Pro Max, ≤6.4 mln",
+     "data": {
+      "request": {
+       "category": "phone",
+       "model": "iPhone 17 Pro Max",
+       "paint": "any",
+       "repair": "any",
+       "budget_uzs": 6400000,
+       "budget_usd": 500.0,
+       "lang": "uz",
+       "summary": "iPhone 17 Pro Max, ≤6.4 mln"
+      },
+      "category": "phone",
+      "budget_usd": 500.0,
+      "must_haves": ""
+     },
+     "at": 0.0
+    },
+    {
+     "n": 2,
+     "kind": "searching",
+     "title": "Searched OLX",
+     "detail": "26 listings",
+     "data": {
+      "source": "olx",
+      "count": 26,
+      "sources": {
+       "olx": 26
+      }
+     },
+     "at": 0.29
+    },
+    {
+     "n": 3,
+     "kind": "searching",
+     "title": "Searched Birbir",
+     "detail": "0 listings",
+     "data": {
+      "source": "birbir",
+      "count": 0,
+      "sources": {
+       "olx": 26,
+       "birbir": 0
+      }
+     },
+     "at": 0.33
+    },
+    {
+     "n": 4,
+     "kind": "searching",
+     "title": "Searched Telegram markets",
+     "detail": "1 listings",
+     "data": {
+      "source": "telegram",
+      "count": 1,
+      "sources": {
+       "olx": 26,
+       "birbir": 0,
+       "telegram": 1
+      }
+     },
+     "at": 3.05
+    },
+    {
+     "n": 5,
+     "kind": "searching",
+     "title": "Search complete",
+     "detail": "27 listings to check",
+     "data": {
+      "seen": 27,
+      "sources": {
+       "olx": 26,
+       "birbir": 0,
+       "telegram": 1
+      }
+     },
+     "at": 3.05
+    },
+    {
+     "n": 6,
+     "kind": "filtering",
+     "title": "Filtering by characteristics",
+     "detail": "27 seen · 24 match your request",
+     "data": {
+      "seen": 27,
+      "text_match": 24,
+      "verdicts": [
+       {
+        "title": "Iphone 17 pro Max Limited",
+        "verdict": "matches",
+        "missing": []
+       },
+       {
+        "title": "iPhone 17pro max",
+        "verdict": "missing",
+        "missing": [
+         "model"
+        ]
+       },
+       {
+        "title": "Iphone 17 pro max",
+        "verdict": "matches",
+        "missing": []
+       },
+       {
+        "title": "Разблокировка iCloud Unlock | iPhone & iPad | до iPhone 17 Pro Max",
+        "verdict": "fails",
+        "why": "accessory/service, not a phone"
+       },
+       {
+        "title": "iPhone 17Pro Max",
+        "verdict": "missing",
+        "missing": [
+         "model"
+        ]
+       },
+       {
+        "title": "iPhone 17 pro max",
+        "verdict": "matches",
+        "missing": []
+       },
+       {
+        "title": "I phone 17 pro max 256 gb",
+        "verdict": "matches",
+        "missing": []
+       },
+       {
+        "title": "Iphone 17 pro max",
+        "verdict": "fails",
+        "why": "far below market, verify full price"
+       },
+       {
+        "title": "iPhone 17 Pro Max 256GB Deep Blue",
+        "verdict": "matches",
+        "missing": []
+       },
+       {
+        "title": "Iphone 17 Pro Max",
+        "verdict": "matches",
+        "missing": []
+       },
+       {
+        "title": "iPhone 17 ProMax 256Gb Orange | 93% Yomkist",
+        "verdict": "matches",
+        "missing": []
+       },
+       {
+        "title": "iPhone 17 ProMax 256Gb White | 92% Yomkist",
+        "verdict": "matches",
+        "missing": []
+       }
+      ]
+     },
+     "at": 3.06
+    },
+    {
+     "n": 7,
+     "kind": "asking",
+     "title": "Asking sellers for missing details",
+     "detail": "21 sellers confirmed the details",
+     "data": {
+      "confirmed": 21,
+      "questions": [
+       "Salom, bu hali sotiladimi? Narxi qanca?",
+       "Salom! Elonizni kordim. Hujjatlari tayyormi?",
+       "Salom, bu hali sotiladimi? Narxi qanca?",
+       "Salom! Elonizni kordim. Hujjatlari tayyormi?"
+      ]
+     },
+     "at": 3.09
+    },
+    {
+     "n": 8,
+     "kind": "haggling",
+     "title": "Haggling, never above your budget",
+     "detail": "0 deals inside budget · simulated sellers on real listings",
+     "data": {
+      "agreed": 0,
+      "haggles": [
+       {
+        "title": "Iphone 17 pro Max Limited",
+        "outcome": "walked_away",
+        "seller_price_uzs": 7933510,
+        "agreed_price_uzs": null,
+        "first_question": "Salom, bu hali sotiladimi? Narxi qanca?",
+        "transcript": [
+         [
+          "bot",
+          "Salom, bu hali sotiladimi? Narxi qanca?"
+         ],
+         [
+          "seller",
+          "Narxi 7 933 510"
+         ],
+         [
+          "bot",
+          "Yaxwi, lekin manga biroz qimmat. 4 800 000 ga bersangiz, hozir olaman da."
+         ],
+         [
+          "seller",
+          "Narxi 7 457 500"
+         ],
+         [
+          "bot",
+          "Mayli, 5 600 000 ga keliwaylik da, oxirgi narx wu."
+         ],
+         [
+          "seller",
+          "7.14016 mln, oxirgisi"
+         ],
+         [
+          "bot",
+          "Mayli, 6 000 000 ga keliwaylik da, oxirgi narx wu."
+         ],
+         [
+          "seller",
+          "Narxi 7 140 159"
+         ],
+         [
+          "bot",
+          "Mayli, 6 400 000 ga keliwaylik da, oxirgi narx wu."
+         ],
+         [
+          "seller",
+          "Narxi 7 140 159"
+         ],
+         [
+          "bot",
+          "Tuwundim, rahmat. Agar narx tuwsa, yozing."
+         ],
+         [
+          "ping",
+          "No deal. Best seller price 7 140 159, your max 6 400 000. Buyer decides."
+         ]
+        ]
+       },
+       {
+        "title": "iPhone 17pro max",
+        "outcome": "unconfirmed",
+        "seller_price_uzs": 15000000,
+        "agreed_price_uzs": null,
+        "first_question": "Salom! Elonizni kordim. Hujjatlari tayyormi?",
+        "transcript": [
+         [
+          "bot",
+          "Salom! Elonizni kordim. Hujjatlari tayyormi?"
+         ],
+         [
+          "system",
+          "Seller did not confirm: model"
+         ]
+        ]
+       },
+       {
+        "title": "Iphone 17 pro max",
+        "outcome": "walked_away",
+        "seller_price_uzs": 16477290,
+        "agreed_price_uzs": null,
+        "first_question": "Salom, bu hali sotiladimi? Narxi qanca?",
+        "transcript": [
+         [
+          "bot",
+          "Salom, bu hali sotiladimi? Narxi qanca?"
+         ],
+         [
+          "seller",
+          "Narxi 16 477 290"
+         ],
+         [
+          "bot",
+          "Yaxwi, lekin manga biroz qimmat. 4 800 000 ga bersangiz, hozir olaman da."
+         ],
+         [
+          "seller",
+          "Narxi 15 488 653"
+         ],
+         [
+          "bot",
+          "Mayli, 5 600 000 ga keliwaylik da, oxirgi narx wu."
+         ],
+         [
+          "seller",
+          "Narxi 15 093 198"
+         ],
+         [
+          "bot",
+          "Mayli, 6 000 000 ga keliwaylik da, oxirgi narx wu."
+         ],
+         [
+          "seller",
+          "Narxi 14 935 016"
+         ],
+         [
+          "bot",
+          "Mayli, 6 400 000 ga keliwaylik da, oxirgi narx wu."
+         ],
+         [
+          "seller",
+          "Narxi 14 871 743"
+         ],
+         [
+          "bot",
+          "Tuwundim, rahmat. Agar narx tuwsa, yozing."
+         ],
+         [
+          "ping",
+          "No deal. Best seller price 14 871 743, your max 6 400 000. Buyer decides."
+         ]
+        ]
+       },
+       {
+        "title": "iPhone 17Pro Max",
+        "outcome": "unconfirmed",
+        "seller_price_uzs": 16477290,
+        "agreed_price_uzs": null,
+        "first_question": "Salom! Elonizni kordim. Hujjatlari tayyormi?",
+        "transcript": [
+         [
+          "bot",
+          "Salom! Elonizni kordim. Hujjatlari tayyormi?"
+         ],
+         [
+          "system",
+          "Seller did not confirm: model"
+         ]
+        ]
+       },
+       {
+        "title": "iPhone 17 pro max",
+        "outcome": "walked_away",
+        "seller_price_uzs": 15867020,
+        "agreed_price_uzs": null,
+        "first_question": "Salom, bu hali sotiladimi? Narxi qanca?",
+        "transcript": [
+         [
+          "bot",
+          "Salom, bu hali sotiladimi? Narxi qanca?"
+         ],
+         [
+          "seller",
+          "Narxi 15 867 020"
+         ],
+         [
+          "bot",
+          "Yaxwi, lekin manga biroz qimmat. 4 800 000 ga bersangiz, hozir olaman da."
+         ],
+         [
+          "seller",
+          "Narxi 14 914 999"
+         ],
+         [
+          "bot",
+          "Mayli, 5 600 000 ga keliwaylik da, oxirgi narx wu."
+         ],
+         [
+          "seller",
+          "Narxi 14 534 191"
+         ],
+         [
+          "bot",
+          "Mayli, 6 000 000 ga keliwaylik da, oxirgi narx wu."
+         ],
+         [
+          "seller",
+          "Narxi 14 381 868"
+         ],
+         [
+          "bot",
+          "Mayli, 6 400 000 ga keliwaylik da, oxirgi narx wu."
+         ],
+         [
+          "seller",
+          "Narxi 14 320 938"
+         ],
+         [
+          "bot",
+          "Tuwundim, rahmat. Agar narx tuwsa, yozing."
+         ],
+         [
+          "ping",
+          "No deal. Best seller price 14 320 938, your max 6 400 000. Buyer decides."
+         ]
+        ]
+       },
+       {
+        "title": "I phone 17 pro max 256 gb",
+        "outcome": "walked_away",
+        "seller_price_uzs": 12000000,
+        "agreed_price_uzs": null,
+        "first_question": "Salom, bu hali sotiladimi? Narxi qanca?",
+        "transcript": [
+         [
+          "bot",
+          "Salom, bu hali sotiladimi? Narxi qanca?"
+         ],
+         [
+          "seller",
+          "Narxi 12 000 000"
+         ],
+         [
+          "bot",
+          "Yaxwi, lekin manga biroz qimmat. 4 800 000 ga bersangiz, hozir olaman da."
+         ],
+         [
+          "seller",
+          "Narxi 11 280 000"
+         ],
+         [
+          "bot",
+          "Mayli, 5 600 000 ga keliwaylik da, oxirgi narx wu."
+         ],
+         [
+          "seller",
+          "Narxi 10 992 000"
+         ],
+         [
+          "bot",
+          "Mayli, 6 000 000 ga keliwaylik da, oxirgi narx wu."
+         ],
+         [
+          "seller",
+          "Narxi 10 876 800"
+         ],
+         [
+          "bot",
+          "Mayli, 6 400 000 ga keliwaylik da, oxirgi narx wu."
+         ],
+         [
+          "seller",
+          "Narxi 10 830 720"
+         ],
+         [
+          "bot",
+          "Tuwundim, rahmat. Agar narx tuwsa, yozing."
+         ],
+         [
+          "ping",
+          "No deal. Best seller price 10 830 720, your max 6 400 000. Buyer decides."
+         ]
+        ]
+       }
+      ],
+      "over_budget_offers": 0,
+      "budget_uzs": 6400000
+     },
+     "at": 3.09
+    },
+    {
+     "n": 9,
+     "kind": "card",
+     "title": "No deal inside budget yet",
+     "detail": "Market floor $899 · gap $399 · Savdo keeps watching.",
+     "data": {
+      "cards": [
+       {
+        "id": "85601438600a",
+        "title": "Iphone 17 pro Max Limited",
+        "characteristics": "256 GB",
+        "seller_price_uzs": 7933510,
+        "seller_price": "7 933 510 so'm",
+        "agreed_price_uzs": null,
+        "agreed_price": "",
+        "seller_contact": null,
+        "contact_gated": true,
+        "paid": false,
+        "savings_uzs": 0,
+        "savings": "",
+        "commission_uzs": 0,
+        "commission": "",
+        "commission_note": "No savings, commission 0",
+        "status": "no_deal",
+        "outcome": "walked_away",
+        "url": "https://www.olx.uz/d/obyavlenie/iphone-17-pro-max-limited-ID4xROS.html",
+        "source": "olx",
+        "location": "Келес",
+        "simulated_haggle": true,
+        "haggle_mode": "simulated",
+        "haggle_label": "Engine simulation on a real listing (scripted seller)",
+        "missing_fields": [],
+        "transcript": [
+         [
+          "bot",
+          "Salom, bu hali sotiladimi? Narxi qanca?"
+         ],
+         [
+          "seller",
+          "Narxi 7 933 510"
+         ],
+         [
+          "bot",
+          "Yaxwi, lekin manga biroz qimmat. 4 800 000 ga bersangiz, hozir olaman da."
+         ],
+         [
+          "seller",
+          "Narxi 7 457 500"
+         ],
+         [
+          "bot",
+          "Mayli, 5 600 000 ga keliwaylik da, oxirgi narx wu."
+         ],
+         [
+          "seller",
+          "7.14016 mln, oxirgisi"
+         ],
+         [
+          "bot",
+          "Mayli, 6 000 000 ga keliwaylik da, oxirgi narx wu."
+         ],
+         [
+          "seller",
+          "Narxi 7 140 159"
+         ],
+         [
+          "bot",
+          "Mayli, 6 400 000 ga keliwaylik da, oxirgi narx wu."
+         ],
+         [
+          "seller",
+          "Narxi 7 140 159"
+         ],
+         [
+          "bot",
+          "Tuwundim, rahmat. Agar narx tuwsa, yozing."
+         ],
+         [
+          "ping",
+          "No deal. Best seller price 7 140 159, your max 6 400 000. Buyer decides."
+         ]
+        ],
+        "risk": {
+         "score": 0,
+         "level": "low",
+         "reasons": []
+        },
+        "why_best": []
+       },
+       {
+        "id": "abb8bb64d331",
+        "title": "iPhone 17pro max",
+        "characteristics": "",
+        "seller_price_uzs": 15000000,
+        "seller_price": "15 000 000 so'm",
+        "agreed_price_uzs": null,
+        "agreed_price": "",
+        "seller_contact": null,
+        "contact_gated": true,
+        "paid": false,
+        "savings_uzs": 0,
+        "savings": "",
+        "commission_uzs": 0,
+        "commission": "",
+        "commission_note": "No savings, commission 0",
+        "status": "unconfirmed",
+        "outcome": "unconfirmed",
+        "url": "https://www.olx.uz/d/obyavlenie/iphone-17pro-max-ID4xSEh.html",
+        "source": "olx",
+        "location": "Кува",
+        "simulated_haggle": true,
+        "haggle_mode": "simulated",
+        "haggle_label": "Engine simulation on a real listing (scripted seller)",
+        "missing_fields": [
+         "model"
+        ],
+        "transcript": [
+         [
+          "bot",
+          "Salom! Elonizni kordim. Hujjatlari tayyormi?"
+         ],
+         [
+          "system",
+          "Seller did not confirm: model"
+         ]
+        ],
+        "risk": {
+         "score": 0,
+         "level": "low",
+         "reasons": []
+        },
+        "why_best": []
+       },
+       {
+        "id": "8c028f098b36",
+        "title": "Iphone 17 pro max",
+        "characteristics": "256 GB",
+        "seller_price_uzs": 16477290,
+        "seller_price": "16 477 290 so'm",
+        "agreed_price_uzs": null,
+        "agreed_price": "",
+        "seller_contact": null,
+        "contact_gated": true,
+        "paid": false,
+        "savings_uzs": 0,
+        "savings": "",
+        "commission_uzs": 0,
+        "commission": "",
+        "commission_note": "No savings, commission 0",
+        "status": "no_deal",
+        "outcome": "walked_away",
+        "url": "https://www.olx.uz/d/obyavlenie/iphone-17-pro-max-ID4vL7L.html",
+        "source": "olx",
+        "location": "Самарканд",
+        "simulated_haggle": true,
+        "haggle_mode": "simulated",
+        "haggle_label": "Engine simulation on a real listing (scripted seller)",
+        "missing_fields": [],
+        "transcript": [
+         [
+          "bot",
+          "Salom, bu hali sotiladimi? Narxi qanca?"
+         ],
+         [
+          "seller",
+          "Narxi 16 477 290"
+         ],
+         [
+          "bot",
+          "Yaxwi, lekin manga biroz qimmat. 4 800 000 ga bersangiz, hozir olaman da."
+         ],
+         [
+          "seller",
+          "Narxi 15 488 653"
+         ],
+         [
+          "bot",
+          "Mayli, 5 600 000 ga keliwaylik da, oxirgi narx wu."
+         ],
+         [
+          "seller",
+          "Narxi 15 093 198"
+         ],
+         [
+          "bot",
+          "Mayli, 6 000 000 ga keliwaylik da, oxirgi narx wu."
+         ],
+         [
+          "seller",
+          "Narxi 14 935 016"
+         ],
+         [
+          "bot",
+          "Mayli, 6 400 000 ga keliwaylik da, oxirgi narx wu."
+         ],
+         [
+          "seller",
+          "Narxi 14 871 743"
+         ],
+         [
+          "bot",
+          "Tuwundim, rahmat. Agar narx tuwsa, yozing."
+         ],
+         [
+          "ping",
+          "No deal. Best seller price 14 871 743, your max 6 400 000. Buyer decides."
+         ]
+        ],
+        "risk": {
+         "score": 0,
+         "level": "low",
+         "reasons": []
+        },
+        "why_best": []
+       },
+       {
+        "id": "c8edb518c54a",
+        "title": "iPhone 17Pro Max",
+        "characteristics": "256 GB",
+        "seller_price_uzs": 16477290,
+        "seller_price": "16 477 290 so'm",
+        "agreed_price_uzs": null,
+        "agreed_price": "",
+        "seller_contact": null,
+        "contact_gated": true,
+        "paid": false,
+        "savings_uzs": 0,
+        "savings": "",
+        "commission_uzs": 0,
+        "commission": "",
+        "commission_note": "No savings, commission 0",
+        "status": "unconfirmed",
+        "outcome": "unconfirmed",
+        "url": "https://www.olx.uz/d/obyavlenie/iphone-17pro-max-ID4uEua.html",
+        "source": "olx",
+        "location": "Ташкент, Юнусабадский район",
+        "simulated_haggle": true,
+        "haggle_mode": "simulated",
+        "haggle_label": "Engine simulation on a real listing (scripted seller)",
+        "missing_fields": [
+         "model"
+        ],
+        "transcript": [
+         [
+          "bot",
+          "Salom! Elonizni kordim. Hujjatlari tayyormi?"
+         ],
+         [
+          "system",
+          "Seller did not confirm: model"
+         ]
+        ],
+        "risk": {
+         "score": 0,
+         "level": "low",
+         "reasons": []
+        },
+        "why_best": []
+       },
+       {
+        "id": "37559d1eb8df",
+        "title": "iPhone 17 pro max",
+        "characteristics": "256 GB",
+        "seller_price_uzs": 15867020,
+        "seller_price": "15 867 020 so'm",
+        "agreed_price_uzs": null,
+        "agreed_price": "",
+        "seller_contact": null,
+        "contact_gated": true,
+        "paid": false,
+        "savings_uzs": 0,
+        "savings": "",
+        "commission_uzs": 0,
+        "commission": "",
+        "commission_note": "No savings, commission 0",
+        "status": "no_deal",
+        "outcome": "walked_away",
+        "url": "https://www.olx.uz/d/obyavlenie/iphone-17-pro-max-ID4xVhq.html",
+        "source": "olx",
+        "location": "Ташкент, Сергелийский район",
+        "simulated_haggle": true,
+        "haggle_mode": "simulated",
+        "haggle_label": "Engine simulation on a real listing (scripted seller)",
+        "missing_fields": [],
+        "transcript": [
+         [
+          "bot",
+          "Salom, bu hali sotiladimi? Narxi qanca?"
+         ],
+         [
+          "seller",
+          "Narxi 15 867 020"
+         ],
+         [
+          "bot",
+          "Yaxwi, lekin manga biroz qimmat. 4 800 000 ga bersangiz, hozir olaman da."
+         ],
+         [
+          "seller",
+          "Narxi 14 914 999"
+         ],
+         [
+          "bot",
+          "Mayli, 5 600 000 ga keliwaylik da, oxirgi narx wu."
+         ],
+         [
+          "seller",
+          "Narxi 14 534 191"
+         ],
+         [
+          "bot",
+          "Mayli, 6 000 000 ga keliwaylik da, oxirgi narx wu."
+         ],
+         [
+          "seller",
+          "Narxi 14 381 868"
+         ],
+         [
+          "bot",
+          "Mayli, 6 400 000 ga keliwaylik da, oxirgi narx wu."
+         ],
+         [
+          "seller",
+          "Narxi 14 320 938"
+         ],
+         [
+          "bot",
+          "Tuwundim, rahmat. Agar narx tuwsa, yozing."
+         ],
+         [
+          "ping",
+          "No deal. Best seller price 14 320 938, your max 6 400 000. Buyer decides."
+         ]
+        ],
+        "risk": {
+         "score": 0,
+         "level": "low",
+         "reasons": []
+        },
+        "why_best": []
+       }
+      ],
+      "best": null,
+      "budget_gap": {
+       "floor_usd": 899.0,
+       "budget_usd": 500.0,
+       "gap_usd": 399.0,
+       "floor_uzs": 11507200,
+       "gap_uzs": 5107200,
+       "note": "Cheapest credible listing right now; Savdo never offers above budget."
+      }
+     },
+     "at": 3.09
+    }
+   ],
+   "result": {
+    "request": {
+     "category": "phone",
+     "make": "",
+     "model": "iPhone 17 Pro Max",
+     "year_min": null,
+     "year_max": null,
+     "max_mileage_km": null,
+     "transmission": "",
+     "fuel": "",
+     "paint": "any",
+     "storage_gb": null,
+     "ram_gb": null,
+     "battery_min_pct": null,
+     "repair": "any",
+     "rooms": null,
+     "min_area_sqm": null,
+     "district": "",
+     "furnished": null,
+     "floor": null,
+     "shared_ok": false,
+     "daily_ok": false,
+     "city": "",
+     "budget_uzs": 6400000,
+     "budget_usd": 500.0,
+     "lang": "uz",
+     "summary": "iPhone 17 Pro Max, ≤6.4 mln"
+    },
+    "funnel": {
+     "seen": 27,
+     "text_match": 24,
+     "confirmed": 21,
+     "agreed": 0
+    },
+    "sources": {
+     "olx": 26,
+     "birbir": 0,
+     "telegram": 1
+    },
+    "cards": [
+     {
+      "id": "85601438600a",
+      "title": "Iphone 17 pro Max Limited",
+      "characteristics": "256 GB",
+      "seller_price_uzs": 7933510,
+      "seller_price": "7 933 510 so'm",
+      "agreed_price_uzs": null,
+      "agreed_price": "",
+      "seller_contact": null,
+      "contact_gated": true,
+      "paid": false,
+      "savings_uzs": 0,
+      "savings": "",
+      "commission_uzs": 0,
+      "commission": "",
+      "commission_note": "No savings, commission 0",
+      "status": "no_deal",
+      "outcome": "walked_away",
+      "url": "https://www.olx.uz/d/obyavlenie/iphone-17-pro-max-limited-ID4xROS.html",
+      "source": "olx",
+      "location": "Келес",
+      "simulated_haggle": true,
+      "haggle_mode": "simulated",
+      "haggle_label": "Engine simulation on a real listing (scripted seller)",
+      "missing_fields": [],
+      "transcript": [
+       [
+        "bot",
+        "Salom, bu hali sotiladimi? Narxi qanca?"
+       ],
+       [
+        "seller",
+        "Narxi 7 933 510"
+       ],
+       [
+        "bot",
+        "Yaxwi, lekin manga biroz qimmat. 4 800 000 ga bersangiz, hozir olaman da."
+       ],
+       [
+        "seller",
+        "Narxi 7 457 500"
+       ],
+       [
+        "bot",
+        "Mayli, 5 600 000 ga keliwaylik da, oxirgi narx wu."
+       ],
+       [
+        "seller",
+        "7.14016 mln, oxirgisi"
+       ],
+       [
+        "bot",
+        "Mayli, 6 000 000 ga keliwaylik da, oxirgi narx wu."
+       ],
+       [
+        "seller",
+        "Narxi 7 140 159"
+       ],
+       [
+        "bot",
+        "Mayli, 6 400 000 ga keliwaylik da, oxirgi narx wu."
+       ],
+       [
+        "seller",
+        "Narxi 7 140 159"
+       ],
+       [
+        "bot",
+        "Tuwundim, rahmat. Agar narx tuwsa, yozing."
+       ],
+       [
+        "ping",
+        "No deal. Best seller price 7 140 159, your max 6 400 000. Buyer decides."
+       ]
+      ],
+      "risk": {
+       "score": 0,
+       "level": "low",
+       "reasons": []
+      },
+      "why_best": []
+     },
+     {
+      "id": "abb8bb64d331",
+      "title": "iPhone 17pro max",
+      "characteristics": "",
+      "seller_price_uzs": 15000000,
+      "seller_price": "15 000 000 so'm",
+      "agreed_price_uzs": null,
+      "agreed_price": "",
+      "seller_contact": null,
+      "contact_gated": true,
+      "paid": false,
+      "savings_uzs": 0,
+      "savings": "",
+      "commission_uzs": 0,
+      "commission": "",
+      "commission_note": "No savings, commission 0",
+      "status": "unconfirmed",
+      "outcome": "unconfirmed",
+      "url": "https://www.olx.uz/d/obyavlenie/iphone-17pro-max-ID4xSEh.html",
+      "source": "olx",
+      "location": "Кува",
+      "simulated_haggle": true,
+      "haggle_mode": "simulated",
+      "haggle_label": "Engine simulation on a real listing (scripted seller)",
+      "missing_fields": [
+       "model"
+      ],
+      "transcript": [
+       [
+        "bot",
+        "Salom! Elonizni kordim. Hujjatlari tayyormi?"
+       ],
+       [
+        "system",
+        "Seller did not confirm: model"
+       ]
+      ],
+      "risk": {
+       "score": 0,
+       "level": "low",
+       "reasons": []
+      },
+      "why_best": []
+     },
+     {
+      "id": "8c028f098b36",
+      "title": "Iphone 17 pro max",
+      "characteristics": "256 GB",
+      "seller_price_uzs": 16477290,
+      "seller_price": "16 477 290 so'm",
+      "agreed_price_uzs": null,
+      "agreed_price": "",
+      "seller_contact": null,
+      "contact_gated": true,
+      "paid": false,
+      "savings_uzs": 0,
+      "savings": "",
+      "commission_uzs": 0,
+      "commission": "",
+      "commission_note": "No savings, commission 0",
+      "status": "no_deal",
+      "outcome": "walked_away",
+      "url": "https://www.olx.uz/d/obyavlenie/iphone-17-pro-max-ID4vL7L.html",
+      "source": "olx",
+      "location": "Самарканд",
+      "simulated_haggle": true,
+      "haggle_mode": "simulated",
+      "haggle_label": "Engine simulation on a real listing (scripted seller)",
+      "missing_fields": [],
+      "transcript": [
+       [
+        "bot",
+        "Salom, bu hali sotiladimi? Narxi qanca?"
+       ],
+       [
+        "seller",
+        "Narxi 16 477 290"
+       ],
+       [
+        "bot",
+        "Yaxwi, lekin manga biroz qimmat. 4 800 000 ga bersangiz, hozir olaman da."
+       ],
+       [
+        "seller",
+        "Narxi 15 488 653"
+       ],
+       [
+        "bot",
+        "Mayli, 5 600 000 ga keliwaylik da, oxirgi narx wu."
+       ],
+       [
+        "seller",
+        "Narxi 15 093 198"
+       ],
+       [
+        "bot",
+        "Mayli, 6 000 000 ga keliwaylik da, oxirgi narx wu."
+       ],
+       [
+        "seller",
+        "Narxi 14 935 016"
+       ],
+       [
+        "bot",
+        "Mayli, 6 400 000 ga keliwaylik da, oxirgi narx wu."
+       ],
+       [
+        "seller",
+        "Narxi 14 871 743"
+       ],
+       [
+        "bot",
+        "Tuwundim, rahmat. Agar narx tuwsa, yozing."
+       ],
+       [
+        "ping",
+        "No deal. Best seller price 14 871 743, your max 6 400 000. Buyer decides."
+       ]
+      ],
+      "risk": {
+       "score": 0,
+       "level": "low",
+       "reasons": []
+      },
+      "why_best": []
+     },
+     {
+      "id": "c8edb518c54a",
+      "title": "iPhone 17Pro Max",
+      "characteristics": "256 GB",
+      "seller_price_uzs": 16477290,
+      "seller_price": "16 477 290 so'm",
+      "agreed_price_uzs": null,
+      "agreed_price": "",
+      "seller_contact": null,
+      "contact_gated": true,
+      "paid": false,
+      "savings_uzs": 0,
+      "savings": "",
+      "commission_uzs": 0,
+      "commission": "",
+      "commission_note": "No savings, commission 0",
+      "status": "unconfirmed",
+      "outcome": "unconfirmed",
+      "url": "https://www.olx.uz/d/obyavlenie/iphone-17pro-max-ID4uEua.html",
+      "source": "olx",
+      "location": "Ташкент, Юнусабадский район",
+      "simulated_haggle": true,
+      "haggle_mode": "simulated",
+      "haggle_label": "Engine simulation on a real listing (scripted seller)",
+      "missing_fields": [
+       "model"
+      ],
+      "transcript": [
+       [
+        "bot",
+        "Salom! Elonizni kordim. Hujjatlari tayyormi?"
+       ],
+       [
+        "system",
+        "Seller did not confirm: model"
+       ]
+      ],
+      "risk": {
+       "score": 0,
+       "level": "low",
+       "reasons": []
+      },
+      "why_best": []
+     },
+     {
+      "id": "37559d1eb8df",
+      "title": "iPhone 17 pro max",
+      "characteristics": "256 GB",
+      "seller_price_uzs": 15867020,
+      "seller_price": "15 867 020 so'm",
+      "agreed_price_uzs": null,
+      "agreed_price": "",
+      "seller_contact": null,
+      "contact_gated": true,
+      "paid": false,
+      "savings_uzs": 0,
+      "savings": "",
+      "commission_uzs": 0,
+      "commission": "",
+      "commission_note": "No savings, commission 0",
+      "status": "no_deal",
+      "outcome": "walked_away",
+      "url": "https://www.olx.uz/d/obyavlenie/iphone-17-pro-max-ID4xVhq.html",
+      "source": "olx",
+      "location": "Ташкент, Сергелийский район",
+      "simulated_haggle": true,
+      "haggle_mode": "simulated",
+      "haggle_label": "Engine simulation on a real listing (scripted seller)",
+      "missing_fields": [],
+      "transcript": [
+       [
+        "bot",
+        "Salom, bu hali sotiladimi? Narxi qanca?"
+       ],
+       [
+        "seller",
+        "Narxi 15 867 020"
+       ],
+       [
+        "bot",
+        "Yaxwi, lekin manga biroz qimmat. 4 800 000 ga bersangiz, hozir olaman da."
+       ],
+       [
+        "seller",
+        "Narxi 14 914 999"
+       ],
+       [
+        "bot",
+        "Mayli, 5 600 000 ga keliwaylik da, oxirgi narx wu."
+       ],
+       [
+        "seller",
+        "Narxi 14 534 191"
+       ],
+       [
+        "bot",
+        "Mayli, 6 000 000 ga keliwaylik da, oxirgi narx wu."
+       ],
+       [
+        "seller",
+        "Narxi 14 381 868"
+       ],
+       [
+        "bot",
+        "Mayli, 6 400 000 ga keliwaylik da, oxirgi narx wu."
+       ],
+       [
+        "seller",
+        "Narxi 14 320 938"
+       ],
+       [
+        "bot",
+        "Tuwundim, rahmat. Agar narx tuwsa, yozing."
+       ],
+       [
+        "ping",
+        "No deal. Best seller price 14 320 938, your max 6 400 000. Buyer decides."
+       ]
+      ],
+      "risk": {
+       "score": 0,
+       "level": "low",
+       "reasons": []
+      },
+      "why_best": []
+     }
+    ],
+    "search": {
+     "query": "iPhone 17 Pro Max",
+     "budget_usd": 500.0,
+     "sources": {
+      "olx": 26,
+      "birbir": 0,
+      "telegram": 1
+     },
+     "results": [
+      {
+       "title": "Iphone 17 pro max",
+       "price_usd": 390.62,
+       "price_uzs": 5000000,
+       "url": "https://www.olx.uz/d/obyavlenie/iphone-17-pro-max-ID4xV4I.html",
+       "source": "OLX",
+       "location": "Наманган",
+       "condition_notes": [
+        "No damage mentioned"
+       ],
+       "damage_flags": [],
+       "battery_pct": null,
+       "storage_gb": null,
+       "seller_contact": null,
+       "contact_gated": true,
+       "within_budget": true,
+       "score": 84.8,
+       "reason": "Far below market, verify the full price"
+      },
+      {
+       "title": "#Sotiladi ❗",
+       "price_usd": 459.0,
+       "price_uzs": 5875200,
+       "url": "https://t.me/telefon_bozor/27612",
+       "source": "Telegram @telefon_bozor",
+       "location": "",
+       "condition_notes": [
+        "No damage mentioned"
+       ],
+       "damage_flags": [],
+       "battery_pct": null,
+       "storage_gb": 128,
+       "seller_contact": null,
+       "contact_gated": true,
+       "within_budget": true,
+       "score": 76.3,
+       "reason": "Far below market, verify the full price"
+      },
+      {
+       "title": "Iphone 17 pro Max Limited",
+       "price_usd": 650.0,
+       "price_uzs": 7933510,
+       "url": "https://www.olx.uz/d/obyavlenie/iphone-17-pro-max-limited-ID4xROS.html",
+       "source": "OLX",
+       "location": "Келес",
+       "condition_notes": [
+        "No damage mentioned"
+       ],
+       "damage_flags": [],
+       "battery_pct": null,
+       "storage_gb": 256,
+       "seller_contact": null,
+       "contact_gated": true,
+       "within_budget": false,
+       "score": 70.0,
+       "reason": "Above budget, haggle target"
+      },
+      {
+       "title": "iphone 17 Pro Max",
+       "price_usd": 899.0,
+       "price_uzs": 10972655,
+       "url": "https://www.olx.uz/d/obyavlenie/iphone-17-pro-max-ID4xVkB.html",
+       "source": "OLX",
+       "location": "Ташкент, Алмазарский район",
+       "condition_notes": [
+        "Like new / ideal condition"
+       ],
+       "damage_flags": [],
+       "battery_pct": null,
+       "storage_gb": 256,
+       "seller_contact": null,
+       "contact_gated": true,
+       "within_budget": false,
+       "score": 55.0,
+       "reason": "Above budget, haggle target"
+      },
+      {
+       "title": "Iphone 17 pro max sotiladi",
+       "price_usd": 900.0,
+       "price_uzs": 10984860,
+       "url": "https://www.olx.uz/d/obyavlenie/iphone-17-pro-max-sotiladi-ID4xWWY.html",
+       "source": "OLX",
+       "location": "Ташкент, Сергелийский район",
+       "condition_notes": [
+        "Like new / ideal condition"
+       ],
+       "damage_flags": [],
+       "battery_pct": null,
+       "storage_gb": 256,
+       "seller_contact": null,
+       "contact_gated": true,
+       "within_budget": false,
+       "score": 55.0,
+       "reason": "Above budget, haggle target"
+      },
+      {
+       "title": "Iphone 17pro max orange sim+esim",
+       "price_usd": 1100.0,
+       "price_uzs": 13425940,
+       "url": "https://www.olx.uz/d/obyavlenie/iphone-17pro-max-orange-sim-esim-ID4xWT8.html",
+       "source": "OLX",
+       "location": "Ташкент, Яккасарайский район",
+       "condition_notes": [
+        "Like new / ideal condition"
+       ],
+       "damage_flags": [],
+       "battery_pct": null,
+       "storage_gb": null,
+       "seller_contact": null,
+       "contact_gated": true,
+       "within_budget": false,
+       "score": 55.0,
+       "reason": "Above budget, haggle target"
+      },
+      {
+       "title": "Iphone 17 pro max 256gb",
+       "price_usd": 1150.0,
+       "price_uzs": 14036210,
+       "url": "https://www.olx.uz/d/obyavlenie/iphone-17-pro-max-256gb-ID4xV8N.html",
+       "source": "OLX",
+       "location": "Ташкент, Юнусабадский район",
+       "condition_notes": [
+        "Like new / ideal condition"
+       ],
+       "damage_flags": [],
+       "battery_pct": null,
+       "storage_gb": 256,
+       "seller_contact": null,
+       "contact_gated": true,
+       "within_budget": false,
+       "score": 55.0,
+       "reason": "Above budget, haggle target"
+      },
+      {
+       "title": "Iphone 17 pro max sotiladi",
+       "price_usd": 1200.0,
+       "price_uzs": 14646480,
+       "url": "https://www.olx.uz/d/obyavlenie/iphone-17-pro-max-sotiladi-ID4xVit.html",
+       "source": "OLX",
+       "location": "Ташкент, Юнусабадский район",
+       "condition_notes": [
+        "Like new / ideal condition"
+       ],
+       "damage_flags": [],
+       "battery_pct": null,
+       "storage_gb": 256,
+       "seller_contact": null,
+       "contact_gated": true,
+       "within_budget": false,
+       "score": 55.0,
+       "reason": "Above budget, haggle target"
+      },
+      {
+       "title": "Iphone 17 pro max 512 gb sim sim",
+       "price_usd": 1400.0,
+       "price_uzs": 17087560,
+       "url": "https://www.olx.uz/d/obyavlenie/iphone-17-pro-max-512-gb-sim-sim-ID4xWm8.html",
+       "source": "OLX",
+       "location": "Ташкент, Сергелийский район",
+       "condition_notes": [
+        "Like new / ideal condition"
+       ],
+       "damage_flags": [],
+       "battery_pct": null,
+       "storage_gb": 512,
+       "seller_contact": null,
+       "contact_gated": true,
+       "within_budget": false,
+       "score": 55.0,
+       "reason": "Above budget, haggle target"
+      },
+      {
+       "title": "Iphone 17 Pro Max silver 44-sikl",
+       "price_usd": 1420.0,
+       "price_uzs": 17331668,
+       "url": "https://www.olx.uz/d/obyavlenie/iphone-17-pro-max-silver-44-sikl-ID4xVpj.html",
+       "source": "OLX",
+       "location": "Ташкент, Алмазарский район",
+       "condition_notes": [
+        "Like new / ideal condition"
+       ],
+       "damage_flags": [],
+       "battery_pct": null,
+       "storage_gb": null,
+       "seller_contact": null,
+       "contact_gated": true,
+       "within_budget": false,
+       "score": 55.0,
+       "reason": "Above budget, haggle target"
+      },
+      {
+       "title": "iPhone 17 pro max 256gb silver",
+       "price_usd": 1180.0,
+       "price_uzs": 14402372,
+       "url": "https://www.olx.uz/d/obyavlenie/iphone-17-pro-max-256gb-silver-ID4xHhC.html",
+       "source": "OLX",
+       "location": "Ташкент, Шайхантахурский район",
+       "condition_notes": [
+        "Like new / ideal condition"
+       ],
+       "damage_flags": [],
+       "battery_pct": null,
+       "storage_gb": 256,
+       "seller_contact": null,
+       "contact_gated": true,
+       "within_budget": false,
+       "score": 52.0,
+       "reason": "Above budget, haggle target"
+      },
+      {
+       "title": "I phone 17 pro max 256 gb",
+       "price_usd": 937.5,
+       "price_uzs": 12000000,
+       "url": "https://www.olx.uz/d/obyavlenie/i-phone-17-pro-max-256-gb-ID4xWHQ.html",
+       "source": "OLX",
+       "location": "Шават",
+       "condition_notes": [
+        "Like new / ideal condition"
+       ],
+       "damage_flags": [],
+       "battery_pct": null,
+       "storage_gb": 256,
+       "seller_contact": null,
+       "contact_gated": true,
+       "within_budget": false,
+       "score": 51.0,
+       "reason": "Above budget, haggle target"
+      }
+     ]
+    },
+    "budget_gap": {
+     "floor_usd": 899.0,
+     "budget_usd": 500.0,
+     "gap_usd": 399.0,
+     "floor_uzs": 11507200,
+     "gap_uzs": 5107200,
+     "note": "Cheapest credible listing right now; Savdo never offers above budget."
+    },
+    "price_band": {
+     "min_usd": 650.0,
+     "p25_usd": 900.0,
+     "median_usd": 1100.0,
+     "p75_usd": 1200.0,
+     "max_usd": 1420.0,
+     "count": 10,
+     "budget_usd": 500.0,
+     "note": "Credible listings from this run only; bait prices excluded."
+    }
+   }
+  }
+ }
+}

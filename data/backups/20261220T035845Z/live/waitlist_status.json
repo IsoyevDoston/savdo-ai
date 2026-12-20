@@ -1,0 +1,8 @@
+{
+ "ok": true,
+ "stored": 0,
+ "by_category": {},
+ "storage": "waitlist.jsonl",
+ "durable": true,
+ "note": "Entries are stored in waitlist.jsonl on the mounted data volume."
+}

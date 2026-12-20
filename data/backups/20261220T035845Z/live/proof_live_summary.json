@@ -1,0 +1,7 @@
+{
+ "live_transcript_cards_rendered": 0,
+ "empty_state_shown": true,
+ "page_complete": false,
+ "live_section_seen": true,
+ "note": "/proof renders at most the last 6 proof-log records with dry_run=false, phones masked. The full proof_log.jsonl needs volume access (docs/DATA-SAFETY.md)."
+}

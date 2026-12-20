@@ -1,0 +1,17 @@
+{
+ "ok": true,
+ "sources": {
+  "olx": {
+   "status": "live",
+   "note": "primary source"
+  },
+  "telegram": {
+   "status": "live",
+   "note": "channel previews + supervised outreach"
+  },
+  "birbir": {
+   "status": "degraded",
+   "note": "site returns 403; runs continue on OLX + Telegram"
+  }
+ }
+}

@@ -1,0 +1,133 @@
+{
+ "runs": [
+  {
+   "id": "2247a88b0775",
+   "query": "Spark 2020 60 mln",
+   "summary": "Chevrolet Spark, 2020–2020, ≤60 mln",
+   "funnel": {
+    "seen": 26,
+    "text_match": 5,
+    "confirmed": 5,
+    "agreed": 0
+   },
+   "best_savings_uzs": 0,
+   "best_savings_usd": 0.0,
+   "finished_at": 1797739101.3625624,
+   "age_s": 26
+  },
+  {
+   "id": "c2ebd88fba46",
+   "query": "Cobalt 2019 60 mln",
+   "summary": "Chevrolet Cobalt, 2019–2019, ≤60 mln",
+   "funnel": {
+    "seen": 26,
+    "text_match": 1,
+    "confirmed": 1,
+    "agreed": 0
+   },
+   "best_savings_uzs": 0,
+   "best_savings_usd": 0.0,
+   "finished_at": 1797739097.5495539,
+   "age_s": 29
+  },
+  {
+   "id": "f6489cae2613",
+   "query": "iPhone 15 Pro Max 100$",
+   "summary": "iPhone 15 Pro Max, ≤1.28 mln",
+   "funnel": {
+    "seen": 27,
+    "text_match": 22,
+    "confirmed": 22,
+    "agreed": 0
+   },
+   "best_savings_uzs": 0,
+   "best_savings_usd": 0.0,
+   "finished_at": 1797739094.1708004,
+   "age_s": 33
+  },
+  {
+   "id": "80e9db072d6d",
+   "query": "2 xonali kvartira ijaraga 400$",
+   "summary": "2-room flat, 2 rooms, ≤5.12 mln",
+   "funnel": {
+    "seen": 15,
+    "text_match": 4,
+    "confirmed": 3,
+    "agreed": 0
+   },
+   "best_savings_uzs": 0,
+   "best_savings_usd": 0.0,
+   "finished_at": 1797739090.409853,
+   "age_s": 37
+  },
+  {
+   "id": "7bd2b32eed5b",
+   "query": "Nexia 3 2019 90 mln",
+   "summary": "Chevrolet Nexia, 2019–2019",
+   "funnel": {
+    "seen": 27,
+    "text_match": 3,
+    "confirmed": 0,
+    "agreed": 0
+   },
+   "best_savings_uzs": 0,
+   "best_savings_usd": 0.0,
+   "finished_at": 1797739086.359215,
+   "age_s": 41
+  },
+  {
+   "id": "f5de1065ff2f",
+   "query": "iPhone 13 128GB 3.5 mln",
+   "summary": "iPhone 13, 128 GB, ≤3.5 mln",
+   "funnel": {
+    "seen": 32,
+    "text_match": 10,
+    "confirmed": 5,
+    "agreed": 4
+   },
+   "best_savings_uzs": 330000,
+   "best_savings_usd": 25.78,
+   "finished_at": 1797739082.4002373,
+   "age_s": 45
+  },
+  {
+   "id": "6ed8c0af3572",
+   "query": "Samsung S24 400$",
+   "summary": "Samsung S24, ≤5.12 mln",
+   "funnel": {
+    "seen": 28,
+    "text_match": 9,
+    "confirmed": 9,
+    "agreed": 9
+   },
+   "best_savings_uzs": 427189,
+   "best_savings_usd": 33.37,
+   "finished_at": 1797739078.4500341,
+   "age_s": 48
+  },
+  {
+   "id": "2f5f487024cf",
+   "query": "Malibu 2020 200 mln",
+   "summary": "Chevrolet Malibu, 2020–2020, ≤200 mln",
+   "funnel": {
+    "seen": 26,
+    "text_match": 5,
+    "confirmed": 5,
+    "agreed": 2
+   },
+   "best_savings_uzs": 20444045,
+   "best_savings_usd": 1597.19,
+   "finished_at": 1797739074.3248894,
+   "age_s": 53
+  }
+ ],
+ "pipeline": {
+  "generated_at": "2026-12-20T05:23:42.984930+05:00",
+  "generated_label": "20 Dec 2026, 05:23 +05",
+  "analyzed": 100,
+  "deals": 79,
+  "total_savings_usd": 41431.06,
+  "total_savings_uzs": 530317564,
+  "queue_ready": 30
+ }
+}
