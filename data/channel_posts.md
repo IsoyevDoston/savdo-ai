@@ -22,6 +22,7 @@ Waitlist stored count is 0 as of Dec 20 morning: do not quote a waitlist number.
 | 4 | (i) Demo-day morning post | 09:30 | PENDING |
 | 5 | (g) Round 2 build update | 11:00 | PENDING |
 | 5b | (k) Round 4 update: real-estate waitlist, monitoring live, 508 tests | 11:15 | PENDING |
+| 5c | (l) Round 5 update: watcher alerts, seller suppression, rehearsal x3 | 12:00 | PENDING |
 | 6 | (h) Round 2 hardening + demo prep update | 14:00 | PENDING |
 | 7 | (e) Demo announcement | 17:30 | PENDING |
 | 8 | (j) Post-demo results (fill blanks from channel log) | after 18:30 | PENDING |
@@ -224,4 +225,16 @@ Monitoring jonli: kuzatuvchi ochiq kanallarni faqat o'qish rejimida tekshiradi, 
 Demo bugun 18:00 da.
 
 EN: Round 4 update. Real-estate purchase is in build with a live structured request and waitlist. Read-only channel monitoring is live; it never messages sellers. 508 automated tests pass. Live transcripts get their own slot on the proof page. Demo today at 18:00.
+```
+
+## (l) Round 5 update, post at 12:00
+
+```
+Demo oldidan oxirgi tekshiruv tugadi.
+Kuzatuvchi endi yangi e'lonlarni so'rov bo'yicha topib, ogohlantirish kartalarini chiqaradi: savdo-ai-production.up.railway.app/watch
+Sotuvchi "stop" desa, u ro'yxatga tushadi va unga boshqa hech qachon yozilmaydi.
+Demo uch marta takrorlandi: raqamlar har safar bir xil (iPhone 5 670 000, Cobalt 112 045 572, iPhone 17 pol $899).
+508 ta avtomat test yashil. Demo bugun 18:00 da.
+
+EN: Final pre-demo checks done. The watcher now matches new posts to buyer requests and shows alert cards (read-only, never messages sellers). A seller who says stop is recorded and never contacted again. The demo was rehearsed three times with identical numbers. 508 automated tests green. Demo today at 18:00.
 ```
