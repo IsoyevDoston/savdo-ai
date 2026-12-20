@@ -1,0 +1,35 @@
+{
+ "ok": true,
+ "cached_demo": true,
+ "captured_at": "2026-12-20T06:30:00+05:00",
+ "cases": {
+  "iphone15": {
+   "label": "iPhone 15 Pro Max · $500",
+   "funnel": {
+    "seen": 27,
+    "text_match": 21,
+    "confirmed": 19,
+    "agreed": 1
+   }
+  },
+  "cobalt": {
+   "label": "Cobalt · 120 mln",
+   "funnel": {
+    "seen": 25,
+    "text_match": 15,
+    "confirmed": 1,
+    "agreed": 1
+   }
+  },
+  "iphone17": {
+   "label": "iPhone 17 Pro Max · $500 (budget gap)",
+   "funnel": {
+    "seen": 27,
+    "text_match": 24,
+    "confirmed": 21,
+    "agreed": 0
+   }
+  }
+ },
+ "note": "Cached demo data. Use ?demo=offline on the home page."
+}

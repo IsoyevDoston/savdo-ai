@@ -37,6 +37,7 @@ Site: savdo-ai-production.up.railway.app · Offline mode: savdo-ai-production.up
 
 - iPhone 15 Pro Max $500: Best **5,670,000** so'm, saves **630,000**, fee **63,000** (seller asked 6,300,000)
 - Cobalt 120 mln: Best **112,045,572** so'm, saves **12,449,508**, fee **1,245,000** (seller asked 124,495,080)
+- Round-6 live re-check (09:55 +05, listings move, READ THE SCREEN): iPhone Best 5,217,808, saves 579,757, fee 58,000 (a cheaper listing appeared); Cobalt Best 97,765,254, saves 10,862,806, fee 1,086,000; iPhone 17 floor $899 unchanged. The 5,670,000 / 112,045,572 pair is the offline snapshot and the rehearsed script; live numbers at 18:00 are whatever the screen shows, say those.
 - iPhone 17 $500: floor **$899**, gap **$399**, no deal (honest)
 - Proof: **100** analyzed, **79** simulated deals, **$41,431** simulated savings. Always say "simulated".
 - Commission: 10% of savings, only on success. No savings = 0. Demo payments move no real money.

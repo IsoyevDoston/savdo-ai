@@ -1,0 +1,78 @@
+{
+ "runs": [
+  {
+   "summary": "iPhone 17 Pro Max, ≤6.4 mln",
+   "funnel": {
+    "seen": 26,
+    "text_match": 21,
+    "confirmed": 21,
+    "agreed": 0
+   },
+   "best_savings_uzs": 0,
+   "best_savings_usd": 0.0,
+   "finished_at": 1797742362.2377963,
+   "age_s": 31
+  },
+  {
+   "summary": "Chevrolet Cobalt, 2024–2024, avtomat, ≤120 mln",
+   "funnel": {
+    "seen": 25,
+    "text_match": 4,
+    "confirmed": 4,
+    "agreed": 4
+   },
+   "best_savings_uzs": 12449508,
+   "best_savings_usd": 972.62,
+   "finished_at": 1797742356.6077533,
+   "age_s": 37
+  },
+  {
+   "summary": "iPhone 15 Pro Max, 256 GB, ≤6.4 mln",
+   "funnel": {
+    "seen": 27,
+    "text_match": 21,
+    "confirmed": 15,
+    "agreed": 3
+   },
+   "best_savings_uzs": 646886,
+   "best_savings_usd": 50.54,
+   "finished_at": 1797742350.9438798,
+   "age_s": 42
+  },
+  {
+   "summary": "iPhone 15 Pro Max, ≤6.4 mln",
+   "funnel": {
+    "seen": 27,
+    "text_match": 22,
+    "confirmed": 22,
+    "agreed": 4
+   },
+   "best_savings_uzs": 646886,
+   "best_savings_usd": 50.54,
+   "finished_at": 1797742350.5117013,
+   "age_s": 43
+  },
+  {
+   "summary": "2-room flat, 2 xonali, Chilonzor, Tashkent, ≤5 mln",
+   "funnel": {
+    "seen": 18,
+    "text_match": 2,
+    "confirmed": 2,
+    "agreed": 0
+   },
+   "best_savings_uzs": 0,
+   "best_savings_usd": 0.0,
+   "finished_at": 1797742345.4844642,
+   "age_s": 48
+  }
+ ],
+ "pipeline": {
+  "generated_at": "2026-12-20T05:23:42.984930+05:00",
+  "generated_label": "20 Dec 2026, 05:23 +05",
+  "analyzed": 100,
+  "deals": 79,
+  "total_savings_usd": 41431.06,
+  "total_savings_uzs": 530317564,
+  "queue_ready": 30
+ }
+}

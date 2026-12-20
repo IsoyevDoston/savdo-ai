@@ -1,0 +1,7 @@
+{
+ "searches": 710,
+ "haggles_simulated": 1,
+ "page_complete": false,
+ "source": "public homepage counters strip",
+ "note": "Counters live in stats.json on the volume; no JSON endpoint exposes them. Values above are what the site shows visitors."
+}

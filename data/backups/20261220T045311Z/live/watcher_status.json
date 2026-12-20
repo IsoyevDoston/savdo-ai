@@ -1,0 +1,53 @@
+{
+ "ok": true,
+ "running": true,
+ "interval_s": 60,
+ "channels": [
+  "telefonlar",
+  "telefon_bozor",
+  "bozoruz"
+ ],
+ "requests": [
+  "iphone15",
+  "cobalt",
+  "iphone17",
+  "rent"
+ ],
+ "polls": 1,
+ "polls_ok": 1,
+ "polls_partial": 0,
+ "polls_failed": 0,
+ "new_posts_seen": 0,
+ "seen_posts": 37,
+ "alerts": [],
+ "alert_count": 0,
+ "channel_health": {
+  "telefonlar": {
+   "primed": true,
+   "last_ok_at": "2026-12-20T04:52:17+00:00",
+   "last_error": null,
+   "polls_ok": 1,
+   "polls_failed": 0
+  },
+  "telefon_bozor": {
+   "primed": true,
+   "last_ok_at": "2026-12-20T04:52:19+00:00",
+   "last_error": null,
+   "polls_ok": 1,
+   "polls_failed": 0
+  },
+  "bozoruz": {
+   "primed": true,
+   "last_ok_at": "2026-12-20T04:52:19+00:00",
+   "last_error": null,
+   "polls_ok": 1,
+   "polls_failed": 0
+  }
+ },
+ "started_at": "2026-12-20T04:52:16+00:00",
+ "last_poll_at": "2026-12-20T04:52:19+00:00",
+ "last_error": null,
+ "mode": "read-only monitoring; first contact supervised",
+ "last_poll_age_s": 55.7,
+ "stale": false
+}
