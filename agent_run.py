@@ -298,27 +298,16 @@ _BAD_FLOOR_REASONS = {
 def _budget_gap(results: list, request) -> dict | None:
     """Market floor + gap when no credible listing fits the budget.
 
-    Mirrors the web budget-gap panel rule: accessories/services/bait
-    and damaged listings never set the floor, and a below-half-median
-    guard keeps installment bait out of thin pools.
+    Uses the shared search.market_floor rule, identical to the web
+    budget-gap panel, so both surfaces quote the same floor.
     """
+    from search.market_floor import market_floor
+
     budget_usd = request.budget_usd()
     if not budget_usd:
         return None
-    priced = [r for r in (results or [])
-              if r.get("price_usd")
-              and r.get("reason") not in _BAD_FLOOR_REASONS
-              and not (r.get("damage_flags") or [])]
-    if not priced:
-        return None
-    prices = sorted(float(r["price_usd"]) for r in priced)
-    if len(prices) >= 5:
-        median = prices[len(prices) // 2]
-        guarded = [p for p in prices if p >= 0.5 * median]
-        if guarded:
-            prices = guarded
-    floor = prices[0]
-    if floor <= budget_usd:
+    floor = market_floor(results or [])
+    if floor is None or floor <= budget_usd:
         return None
     rate = (request.budget_uzs / budget_usd) if request.budget_uzs else 12800
     return {
