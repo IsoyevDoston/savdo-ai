@@ -158,6 +158,7 @@ class Characteristics:
     furnished: bool | None = None   # rent: furniture included
     floor: int | None = None        # rent: floor number
     shared: bool = False            # rent: room in a shared flat / roommate post
+    daily_rental: bool = False      # rent: priced per day (kunlik/sutka), not monthly
     model_suffix: str = ""          # phone: pro max | pro | mini | plus | ultra | fe | ""
     model_seen: bool = False        # a phone model pattern was found in text
     model_brand: str = ""           # phone: iphone | samsung | redmi | ...
@@ -307,6 +308,8 @@ def extract_characteristics(text: str) -> Characteristics:
     chars.furnished = extract_furnished(low)
     chars.floor = extract_floor(low)
     chars.shared = is_shared_listing_text(low)
+    chars.daily_rental = bool(re.search(
+        r"kunlik|sutka|посуточн\w*|сутк\w*|per day|daily rental|kuniga", low))
     suffix, seen = extract_model_suffix(low)
     chars.model_suffix = suffix
     chars.model_seen = seen
@@ -495,6 +498,13 @@ def classify(chars: Characteristics, request: BuyerRequest) -> FilterVerdict:
             check("shared", "fail")
         else:
             check("shared", "ok")
+
+        # A per-day price is not a monthly rent: "kunlik kvartira
+        # 45 000" must never beat a monthly budget as Best.
+        if chars.daily_rental and not getattr(request, "daily_ok", False):
+            check("daily_rental", "fail")
+        else:
+            check("daily_rental", "ok")
 
         if chars.area_sqm is None:
             check("area_sqm", "missing" if request.min_area_sqm else "ok")

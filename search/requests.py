@@ -103,6 +103,7 @@ class BuyerRequest:
     furnished: bool | None = None       # True requires furniture
     floor: int | None = None            # exact floor wanted
     shared_ok: bool = False             # allow shared/roommate listings
+    daily_ok: bool = False              # allow per-day rentals (kunlik/sutka)
     # common
     city: str = ""
     budget_uzs: int | None = None
@@ -228,6 +229,7 @@ class BuyerRequest:
             "rooms": self.rooms, "min_area_sqm": self.min_area_sqm,
             "district": self.district, "furnished": self.furnished,
             "floor": self.floor, "shared_ok": self.shared_ok,
+            "daily_ok": self.daily_ok,
             "city": self.city,
             "budget_uzs": self.budget_uzs, "budget_usd": self.budget_usd(),
             "lang": self.lang, "summary": self.summary(),
@@ -239,6 +241,7 @@ class BuyerRequest:
                 "max_mileage_km", "transmission", "fuel", "paint",
                 "storage_gb", "ram_gb", "battery_min_pct", "repair", "rooms",
                 "min_area_sqm", "district", "furnished", "floor", "shared_ok",
+                "daily_ok",
                 "city", "budget_uzs", "lang", "raw_text")
         return cls(**{k: data[k] for k in keys if k in data})
 
@@ -276,6 +279,7 @@ class BuyerRequest:
                        else None),
             floor=_int_or_none(g("floor")),
             shared_ok=g("shared_ok").lower() in ("1", "true", "yes") or g("shared").lower() in ("1", "true", "yes"),
+            daily_ok=g("daily_ok").lower() in ("1", "true", "yes") or g("daily").lower() in ("1", "true", "yes"),
             city=g("city") or g("location"),
             budget_uzs=budget,
             lang=g("lang", "uz").lower() or "uz",
@@ -365,6 +369,7 @@ class BuyerRequest:
             req.furnished = extract_furnished(low)
             req.floor = extract_floor(low)
             req.shared_ok = is_shared_listing_text(low)
+            req.daily_ok = bool(re.search(r"kunlik|sutka|посуточн|сутк|per day|daily", low))
             return req
 
         req.category = "car"

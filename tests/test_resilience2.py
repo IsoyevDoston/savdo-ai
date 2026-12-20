@@ -202,6 +202,23 @@ def test_shared_room_request_is_rent_with_shared_ok():
     assert req.budget_uzs == 2_000_000, req.budget_uzs
 
 
+def test_daily_rental_never_beats_monthly_budget():
+    from search.characteristics import characteristics_of, classify
+    from search.normalize import Listing
+
+    req = agent_run.build_request({"q": "sheriklikka xona Toshkent 2 mln", "lang": "uz"})
+    daily = Listing(
+        source="olx", title="Hostel/kunlik kvartira/mehmonxona",
+        url="https://example.invalid/daily", price_uzs=50_000,
+        location="Toshkent", description="kunlik ijara, sutka 50 000")
+    daily.fill_prices()
+    verdict = classify(characteristics_of(daily), req)
+    assert verdict.status == "fails" and "daily_rental" in verdict.failed_fields, verdict
+    daily_req = agent_run.build_request({"q": "kunlik kvartira Toshkent 200 ming", "lang": "uz"})
+    assert daily_req.daily_ok is True
+    assert "daily_rental" not in classify(characteristics_of(daily), daily_req).failed_fields
+
+
 def test_storage_slash_does_not_merge_into_usd_budget():
     from search.normalize import parse_price_text
 
