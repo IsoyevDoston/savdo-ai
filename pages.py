@@ -228,7 +228,17 @@ def fmt_generated(value) -> str:
 _SIM_LABEL = "Engine simulation on a real listing · live outreach queued"
 
 
-def _pipeline_card(it: dict) -> str:
+def _pipeline_card(it: dict, pool: dict | None = None) -> str:
+    from search.risk import risk_score
+
+    risk = risk_score(it, pool)
+    risk_html = (
+        f"<p class='line'>Risk check: <strong>{html.escape(str(risk.get('level', 'low')))} "
+        f"({int(risk.get('score', 0))}/100)</strong>"
+        + (" · " + html.escape(", ".join(str(r).replace("_", " ") for r in risk.get("reasons") or []))
+           if risk.get("reasons") else "")
+        + "</p>"
+    )
     sim = it.get("simulation") or {}
     agreed_uzs = sim.get("agreed_price_uzs")
     savings_uzs = sim.get("savings_uzs") or 0
@@ -294,6 +304,7 @@ def _pipeline_card(it: dict) -> str:
         + f"<div class='cell saved'><b>{saved_txt}</b><span>Saved</span></div>"
         + "</div>"
         + f"<p class='line'><strong>{html.escape(outcome)}</strong> · budget {_fmt_uzs_compact(it.get('max_offer_uzs'))}</p>"
+        + risk_html
         + missing_html + phone_html + first_html
         + chat
         + f"<div class='actions'><a class='buy' href='{html.escape(it.get('url') or '#', quote=True)}' target='_blank' rel='noopener'>Open the real listing</a></div>"
@@ -319,9 +330,17 @@ def _pipeline_band(pipe: dict) -> str:
 
 
 def render_proof_pipeline(page, header, pipe: dict, lang: str = "en") -> str:
-    items = sorted(pipe.get("items") or [],
+    from search.risk import pool_stats_from_listings
+
+    all_items = pipe.get("items") or []
+    pools: dict = {}
+    for it in all_items:
+        pools.setdefault(it.get("request_id") or "", []).append(it)
+    pool_by_req = {k: pool_stats_from_listings(v) for k, v in pools.items()}
+    items = sorted(all_items,
                    key=lambda i: i.get("priority_rank") or 10**9)[:12]
-    cards = "".join(_pipeline_card(it) for it in items)
+    cards = "".join(_pipeline_card(it, pool_by_req.get(it.get("request_id") or ""))
+                    for it in items)
     if not cards:
         cards = ("<div class='empty'><p><strong>Pipeline run is being refreshed.</strong> "
                  "Real listings will appear here shortly.</p></div>")

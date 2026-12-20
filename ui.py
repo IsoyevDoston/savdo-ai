@@ -1198,7 +1198,7 @@ if(agentForm){
         if(!msg) return;
         msg.className='form-msg on '+(res.ok?'ok':'err');
         if(res.ok){
-          msg.textContent=res.j.added?('You are on the list. Thank you! +50 Savdo Coins added. '+(res.j.stored||'')+' stored.'):('That contact is already on the list. '+(res.j.stored||'')+' stored.');
+          msg.textContent=res.j.added?('You are on the list. Thank you! +50 Savdo Coins added. '+(res.j.invite_code?('Your invite code: '+res.j.invite_code+'. '):'')+(res.j.stored||'')+' stored.'):('That contact is already on the list. '+(res.j.stored||'')+' stored.');
           if(cnt&&res.j.stored!=null) cnt.textContent=res.j.stored;
           if(res.j.added) earnCoins(50,'early access','waitlist');
           form.reset();
