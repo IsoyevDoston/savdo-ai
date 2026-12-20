@@ -299,3 +299,10 @@ def test_pricing_section_free_for_buyers():
         s = get_strings(lang)
         assert s["price_partners_link"] in web.render_home_html(lang)
         assert s["partner_ad"] in web.render_home_html(lang)
+
+
+def test_car_generation_digit_not_merged_into_budget():
+    from search.requests import BuyerRequest
+    assert BuyerRequest.parse_free_text("Malibu 2 210 mln").budget_uzs == 210_000_000
+    assert BuyerRequest.parse_free_text("Nexia 3 90 mln").budget_uzs == 90_000_000
+    assert BuyerRequest.parse_free_text("Cobalt avtomat 120 mln").budget_uzs == 120_000_000

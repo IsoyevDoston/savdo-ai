@@ -319,7 +319,14 @@ class BuyerRequest:
         req.lang = "ru" if sum(1 for ch in raw if "\u0400" <= ch <= "\u04ff") >= 2 else "uz"
 
         # budget: "до 120 млн", "120 mln gacha", "3,5 mln"
-        _usd, uzs = parse_price_text(low)
+        # Car generation digits must not merge into the budget number:
+        # "Malibu 2 210 mln" is Malibu gen 2 with a 210 mln budget,
+        # not a 2210 mln budget (real-case test, Dec 20). Strip
+        # "<model> <single digit>" before the price parse.
+        budget_text = low
+        for _model in _CAR_MODELS:
+            budget_text = re.sub(rf"\b{re.escape(_model)}\s+\d\b", _model, budget_text)
+        _usd, uzs = parse_price_text(budget_text)
         if uzs:
             req.budget_uzs = uzs
 

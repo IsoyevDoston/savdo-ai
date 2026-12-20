@@ -139,4 +139,4 @@ If a run fails mid-demo, exact lines + verified numbers: docs/BACKUP-NUMBERS-CAR
 - **Market price anchor**: median and typical range shown above results, from this search's listings, for orientation only, not a valuation. Credible pool only; bait prices excluded.
 - **Money flow (lead-gen)**: free for buyers, 0 so'm, contact and listing link open immediately, no buyer payment step. Finance partners pay for leads when a buyer chooses installments or an auto loan; stores pay for labeled Partner · Ad placements after buyer results, clicks tracked via /go, ranking unaffected. Pilot targets: Alif, Uzum Nasiya, TBC, Ishonch, Texnomart (not signed). Rates set at pilot.
 - **MCP now 7 tools**: search_listings, haggle_simulate, buyer_request_search, listing_condition, price_floor, risk_check, commission_quote. Live-tested against production.
-- **Numbers**: 587 tests green (463 at video recording; suite grew Dec 20). Agent end-to-end p50 about 4s live. Mentor Q&A sheet: docs/MENTOR-QA-DEC20.md.
+- **Numbers**: 588 tests green (463 at video recording; suite grew Dec 20). Agent end-to-end p50 about 4s live. Mentor Q&A sheet: docs/MENTOR-QA-DEC20.md.

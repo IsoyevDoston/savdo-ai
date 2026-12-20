@@ -241,11 +241,11 @@ channel posts them labeled LIVE, separate from simulations.
 queue_ready 30. The simulation's seller floor sits at 90% of
 asking price on every deal, so simulated savings are exactly 10%
 of asking: an assumption, stated here so nobody mistakes it for
-measured seller behavior. proof.json records 587 tests, counted as
+measured seller behavior. proof.json records 588 tests, counted as
 `^def test_` lines per file by scripts/gen_proof.py and recomputed
 by scripts/verify_numbers.py (round 5 numbers lock, Dec 20). The
 demo video was recorded at 463 tests; the suite grew the same day,
-so quote 587 for the suite and 463 only as the video's recording
+so quote 588 for the suite and 463 only as the video's recording
 fact. Live numbers
 (contacted, replies, deals) come from the channel log at the 16:30
 check in docs/DEMO-SCRIPT-DEC20.md.
@@ -302,7 +302,7 @@ presenter lines:
   "100 real listings analyzed, 79 simulated deals, $41,431 of simulated
   savings. Simulated means a scripted seller with a floor at 90% of
   asking, so savings land at exactly 10%: an assumption we state, not
-  measured seller behavior. 587 automated tests pass; one script
+  measured seller behavior. 588 automated tests pass; one script
   recomputes every number."
 - **Real-estate purchase (slide 11), IN BUILD WITH WAITLIST (round 4).**
   The structured apartment-purchase request is live at /realestate and
