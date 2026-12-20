@@ -22,6 +22,7 @@ anyone can test in a browser before the bot is configured.
 
 from __future__ import annotations
 
+import hmac
 import html
 import json
 import os
@@ -29,7 +30,7 @@ import re
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import parse_qs, quote_plus, urlparse
+from urllib.parse import parse_qs, quote_plus, unquote, urlparse
 
 import agent_run
 import pages
@@ -59,6 +60,96 @@ _KNOWN_PATHS = {
     "/", "/proof", "/demo", "/seller", "/realestate", "/watch",
     "/feedback", "/search", "/request", "/haggle", "/offline",
 }
+
+# --- Security hardening (round 6) -------------------------------------
+# The public site is shown to judges and mentors; these limits keep a
+# hammering client from exhausting threads, memory, or search quota
+# while staying far above normal demo use.
+
+MAX_BODY_BYTES = 64 * 1024        # POST bodies larger than this: 413
+MAX_QUERY_CHARS = 2000            # free-text query fields longer: 400
+MAX_URL_CHARS = 8192              # request targets longer: 414
+
+# Inline <script>/<style> blocks are part of the design (ui.py), so
+# script/style keep 'unsafe-inline'; everything else is locked to this
+# origin. External listing links are plain <a> navigations and are not
+# affected. img-src allows https: so listing photos can load if shown.
+_CSP = (
+    "default-src 'self'; script-src 'self' 'unsafe-inline'; "
+    "style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; "
+    "media-src 'self'; connect-src 'self'; font-src 'self' data:; "
+    "object-src 'none'; base-uri 'self'; form-action 'self'; "
+    "frame-ancestors 'none'"
+)
+
+# Per-IP sliding-window limits: bucket -> (max requests, window seconds).
+# Polling reads (/api/activity, /api/agent/run/<id>) stay unlimited:
+# they are cheap in-memory reads the console depends on. Limits are
+# sized for a demo room behind one venue NAT (many judges, one IP)
+# while still stopping scripted hammering within a minute.
+_RATE_LIMITS = {
+    "agent_run": (20, 60),
+    "waitlist": (20, 60),
+    "commission_quote": (60, 60),
+    "mcp": (60, 60),
+    "warm": (2, 60),
+    "export": (10, 60),
+    "search": (120, 60),
+    "card_pay": (30, 60),
+    "feedback": (20, 60),
+    "watch_simulate": (20, 60),
+}
+_rate_lock = threading.Lock()
+_rate_hits: dict[tuple[str, str], list[float]] = {}
+
+
+def _reset_rate_limits() -> None:
+    """Clear all rate-limit windows (tests; never called in serving)."""
+    with _rate_lock:
+        _rate_hits.clear()
+
+
+def _rate_limit_retry(bucket: str, ip: str) -> int | None:
+    """Record a hit; return None if allowed, else Retry-After seconds.
+
+    SAVDO_RATELIMIT=0 disables limiting (local debugging only).
+    """
+    if os.environ.get("SAVDO_RATELIMIT", "1").strip() == "0":
+        return None
+    limit, window = _RATE_LIMITS[bucket]
+    now = time.monotonic()
+    key = (bucket, ip)
+    with _rate_lock:
+        hits = [t for t in _rate_hits.get(key, []) if now - t < window]
+        if len(hits) >= limit:
+            _rate_hits[key] = hits
+            return max(1, int(window - (now - hits[0])) + 1)
+        hits.append(now)
+        _rate_hits[key] = hits
+        if len(_rate_hits) > 4096:  # bound memory under IP churn
+            for stale in [k for k, v in _rate_hits.items()
+                          if not v or now - v[-1] >= window]:
+                del _rate_hits[stale]
+    return None
+
+
+# Cap simultaneous handler threads so slow clients cannot starve the
+# process; excess requests get an honest 503 instead of queueing.
+_CONCURRENCY = threading.BoundedSemaphore(32)
+
+
+def _safe_message(message: str, fallback: str = "invalid request") -> str:
+    """User-facing error text without internals (paths, tracebacks)."""
+    text = str(message or "").strip()
+    if not text or len(text) > 160:
+        return fallback
+    low = text.lower()
+    if any(bad in low for bad in ("traceback", 'file "', ".py", "/home/",
+                                  "/app/", "\\")):
+        return fallback
+    if text.startswith("/") or ".." in text:
+        return fallback
+    return text
 
 _DAMAGE_NOTES = DAMAGE_NOTES
 _WARN_NOTES = {"Case scratches/damage"}
@@ -1567,9 +1658,121 @@ class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
     wbufsize = 0
     timeout = 30  # idle keep-alive connections close after 30s
+    server_version = "SavdoAI"  # never advertise the Python version
+    sys_version = ""
+
+    def version_string(self):
+        return "SavdoAI"
 
     def log_message(self, fmt, *args):  # keep logs quiet
         pass
+
+    def _security_headers(self):
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Referrer-Policy", "same-origin")
+        self.send_header("Content-Security-Policy", _CSP)
+        self.send_header("Permissions-Policy",
+                         "camera=(), microphone=(), geolocation=()")
+
+    def _client_ip(self) -> str:
+        # Railway's edge sets X-Forwarded-For; first hop is the client.
+        xff = self.headers.get("X-Forwarded-For") or ""
+        if xff.strip():
+            return xff.split(",")[0].strip()[:64] or "unknown"
+        return self.client_address[0] if self.client_address else "unknown"
+
+    def _rate_limited(self, bucket: str, as_json: bool = True,
+                      lang: str = "en") -> bool:
+        """Send a 429 and return True when this IP is over the limit."""
+        retry = _rate_limit_retry(bucket, self._client_ip())
+        if retry is None:
+            return False
+        extra = {"Retry-After": str(retry)}
+        if bucket == "mcp":
+            self._send_json(
+                {"jsonrpc": "2.0", "id": None,
+                 "error": {"code": -32000,
+                           "message": "rate limit exceeded, please retry shortly"}},
+                429, extra_headers=extra)
+        elif as_json:
+            self._send_json(
+                {"ok": False,
+                 "error": "rate limit exceeded, please retry shortly",
+                 "retry_after_seconds": retry},
+                429, extra_headers=extra)
+        else:
+            self._send_error(429, "too many requests, please retry shortly",
+                             False, lang, extra_headers=extra)
+        return True
+
+    def _redirect(self, status: int, location: str):
+        try:
+            self.send_response(status)
+            self.send_header("Location", location)
+            self.send_header("Content-Length", "0")
+            self._security_headers()
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+
+    def _path_blocked(self, parsed, as_json: bool, lang: str) -> bool:
+        """Reject oversized URLs and traversal/dotfile paths with 4xx.
+
+        Routing is explicit-match only, so these already 404; the guard
+        makes the refusal deliberate (and keeps %2e%2e-style encodings
+        out of every route, present and future).
+        """
+        if len(self.path) > MAX_URL_CHARS:
+            self._send_error(414, "request target too long", as_json, lang)
+            return True
+        decoded = unquote(parsed.path or "")
+        segments = decoded.split("/")
+        if ("\\" in decoded or "\x00" in decoded or ".." in segments
+                or any(seg.startswith(".") for seg in segments if seg)):
+            self._send_error(404, "not found", as_json, lang)
+            return True
+        return False
+
+    def send_error(self, code, message=None, explain=None):
+        # Clean protocol errors (bad request lines, unknown methods):
+        # no version banner, no stack or path details, ever.
+        try:
+            path = urlparse(getattr(self, "path", "") or "").path
+        except Exception:
+            path = ""
+        if path.startswith("/api/") or path == "/mcp":
+            body = b'{"error": "request error"}'
+            content_type = "application/json"
+        else:
+            body = (b"<!doctype html><title>Savdo AI</title>"
+                    b"<p>Request error. <a href='/'>Back to search</a></p>")
+            content_type = "text/html; charset=utf-8"
+        try:
+            self.send_response(code)
+            self.send_header("Content-Type", content_type)
+            self.send_header("Content-Length", str(len(body)))
+            self._security_headers()
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            if getattr(self, "command", "") != "HEAD":
+                self.wfile.write(body)
+        except Exception:
+            pass
+
+    def _method_not_allowed(self):
+        self._send_json({"error": "method not allowed"}, 405,
+                        extra_headers={"Allow": "GET, POST, HEAD"})
+
+    do_PUT = _method_not_allowed
+    do_DELETE = _method_not_allowed
+    do_PATCH = _method_not_allowed
+    do_OPTIONS = _method_not_allowed
+
+    def do_HEAD(self):
+        self._head_only = True
+        self.do_GET()
 
 
     def _graceful_close(self):
@@ -1587,13 +1790,19 @@ class Handler(BaseHTTPRequestHandler):
             return
         try:
             self.connection.settimeout(0.6)
-            while self.connection.recv(4096):
-                pass
+            drained = 0
+            deadline = time.monotonic() + 2.0
+            while drained < 1024 * 1024 and time.monotonic() < deadline:
+                chunk = self.connection.recv(4096)
+                if not chunk:
+                    break
+                drained += len(chunk)
         except OSError:
             pass
 
     def _send(self, body: str, content_type: str, status: int = 200,
-              cache_control: str | None = None):
+              cache_control: str | None = None,
+              extra_headers: dict | None = None):
         data = body.encode("utf-8")
         gzipped = False
         if (len(data) > 1024
@@ -1608,8 +1817,10 @@ class Handler(BaseHTTPRequestHandler):
             self.send_response(status)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(data)))
-            self.send_header("X-Content-Type-Options", "nosniff")
-            self.send_header("Referrer-Policy", "same-origin")
+            self._security_headers()
+            if extra_headers:
+                for name, value in extra_headers.items():
+                    self.send_header(name, value)
             if gzipped:
                 self.send_header("Content-Encoding", "gzip")
                 self.send_header("Vary", "Accept-Encoding")
@@ -1620,8 +1831,9 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 self.send_header("Cache-Control", "no-store")
             self.end_headers()
-            self.wfile.write(data)
-            self.wfile.flush()
+            if not getattr(self, "_head_only", False):
+                self.wfile.write(data)
+                self.wfile.flush()
         except (BrokenPipeError, ConnectionResetError):
             pass  # client went away; never let it kill the handler thread
 
@@ -1639,18 +1851,20 @@ class Handler(BaseHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-Type", "image/png")
             self.send_header("Content-Length", str(len(data)))
-            self.send_header("X-Content-Type-Options", "nosniff")
+            self._security_headers()
             self.send_header("Cache-Control", "public, max-age=86400")
             self.end_headers()
-            self.wfile.write(data)
-            self.wfile.flush()
+            if not getattr(self, "_head_only", False):
+                self.wfile.write(data)
+                self.wfile.flush()
         except (BrokenPipeError, ConnectionResetError):
             pass
 
     def _send_error(self, status: int, message: str, as_json: bool,
-                    lang: str = "en"):
+                    lang: str = "en", extra_headers: dict | None = None):
         if as_json:
-            self._send_json({"error": message}, status)
+            self._send_json({"error": message}, status,
+                            extra_headers=extra_headers)
         else:
             s = get_strings(lang)
             e = html.escape
@@ -1666,25 +1880,37 @@ class Handler(BaseHTTPRequestHandler):
             )
             self._send(_page("Savdo AI error", body, lang=lang, path="/error",
                              noindex=True),
-                       "text/html; charset=utf-8", status)
+                       "text/html; charset=utf-8", status,
+                       extra_headers=extra_headers)
 
-    def _send_json(self, payload: dict, status: int = 200):
-        self._send(json.dumps(payload, ensure_ascii=False), "application/json", status)
+    def _send_json(self, payload: dict, status: int = 200,
+                   extra_headers: dict | None = None):
+        self._send(json.dumps(payload, ensure_ascii=False), "application/json",
+                   status, extra_headers=extra_headers)
 
     def do_GET(self):
-        parsed = urlparse(self.path)
-        params = parse_qs(parsed.query)
-        as_json = parsed.path.startswith("/api/") or (params.get("format") or [""])[0] == "json"
-        lang = (params.get("lang") or ["en"])[0]
-        if lang not in ("en", "uz", "ru"):
-            lang = "en"
+        if not _CONCURRENCY.acquire(blocking=False):
+            self._send_json({"error": "server busy, please retry shortly"}, 503)
+            return
         try:
-            self._do_GET(parsed, params)
-        except ValueError as exc:
-            self._send_error(400, str(exc), as_json, lang)
-        except Exception as exc:  # never drop the connection (Railway 502)
-            print(f"[web] GET {parsed.path} failed: {type(exc).__name__}: {exc}")
-            self._send_error(500, "internal error, please retry", as_json, lang)
+            parsed = urlparse(self.path)
+            params = parse_qs(parsed.query)
+            as_json = parsed.path.startswith("/api/") or (params.get("format") or [""])[0] == "json"
+            lang = (params.get("lang") or ["en"])[0]
+            if lang not in ("en", "uz", "ru"):
+                lang = "en"
+            if self._path_blocked(parsed, as_json, lang):
+                return
+            try:
+                self._do_GET(parsed, params)
+            except ValueError as exc:
+                print(f"[web] GET {parsed.path} bad request: {type(exc).__name__}: {exc}")
+                self._send_error(400, _safe_message(str(exc)), as_json, lang)
+            except Exception as exc:  # never drop the connection (Railway 502)
+                print(f"[web] GET {parsed.path} failed: {type(exc).__name__}: {exc}")
+                self._send_error(500, "internal error, please retry", as_json, lang)
+        finally:
+            _CONCURRENCY.release()
 
     def _do_GET(self, parsed, params):
         lang = (params.get("lang") or ["en"])[0]
@@ -1719,10 +1945,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         if (parsed.path != "/" and parsed.path.endswith("/")
                 and parsed.path.rstrip("/") in _KNOWN_PATHS):
-            self.send_response(302)
-            self.send_header("Location", parsed.path.rstrip("/"))
-            self.send_header("Content-Length", "0")
-            self.end_headers()
+            self._redirect(302, parsed.path.rstrip("/"))
             return
         if parsed.path == "/demo-video.mp4":
             import os as _os
@@ -1752,10 +1975,15 @@ class Handler(BaseHTTPRequestHandler):
             if partial:
                 self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
             self.send_header("Content-Length", str(len(data)))
+            self._security_headers()
             self.send_header("Cache-Control", "public, max-age=3600")
             self.end_headers()
-            self.wfile.write(data)
-            self.wfile.flush()
+            if not getattr(self, "_head_only", False):
+                try:
+                    self.wfile.write(data)
+                    self.wfile.flush()
+                except (BrokenPipeError, ConnectionResetError):
+                    pass
             return
         if parsed.path == "/health":
             self._send_json({"ok": True, "service": "savdo-ai", "mcp": "/mcp"})
@@ -1785,13 +2013,11 @@ class Handler(BaseHTTPRequestHandler):
             return
         if parsed.path in ("/mentors", "/pitch"):
             # Retired hackathon pages: the site is a product site now.
-            self.send_response(302)
-            self.send_header("Location", "/")
-            self.send_header("Content-Length", "0")
-            self.end_headers()
+            self._redirect(302, "/")
             return
         if parsed.path.startswith("/api/agent/run/"):
-            run = agent_run.get_run(parsed.path.rsplit("/", 1)[-1])
+            run_id = parsed.path.rsplit("/", 1)[-1]
+            run = agent_run.get_run(run_id) if len(run_id) <= 64 else None
             if run is None:
                 self._send_json({"error": "run not found"}, 404)
                 return
@@ -1815,6 +2041,9 @@ class Handler(BaseHTTPRequestHandler):
             # Token-gated full export for backups (round 5). Disabled
             # (404) unless SAVDO_EXPORT_TOKEN is set on the server;
             # the token is compared in constant time and never logged.
+            # Rate-limited first so token guessing stays slow.
+            if self._rate_limited("export"):
+                return
             import hmac as _hmac
             import os as _os
             from datetime import datetime as _dt, timezone as _tz
@@ -1930,10 +2159,16 @@ class Handler(BaseHTTPRequestHandler):
                        "text/html; charset=utf-8")
             return
         if parsed.path in ("/request", "/api/request"):
+            want_json = (parsed.path == "/api/request"
+                         or (params.get("format") or [""])[0] == "json")
+            if self._rate_limited("search", want_json, lang):
+                return
             flat = {k: v[0] for k, v in params.items()}
+            if any(len(v) > MAX_QUERY_CHARS for v in flat.values()):
+                self._send_error(400, "request field too long (max 2000 characters)",
+                                 want_json, lang)
+                return
             if not (flat.get("model") or flat.get("q") or flat.get("category")):
-                want_json = (parsed.path == "/api/request"
-                             or (params.get("format") or [""])[0] == "json")
                 self._send_error(400, "missing request fields", want_json, lang)
                 return
             stats.bump("searches")
@@ -1948,6 +2183,8 @@ class Handler(BaseHTTPRequestHandler):
                        "text/html; charset=utf-8")
             return
         if parsed.path in ("/demo", "/demo/transcript.txt"):
+            if self._rate_limited("search", False, lang):
+                return
             stats.bump("demo_runs")
             payload = search_payload("iPhone 15 Pro Max", "500", search_fn=self.search_fn)
             pick = pages._pick_clean(payload.get("results") or []) or pages.FIXTURE
@@ -1962,12 +2199,18 @@ class Handler(BaseHTTPRequestHandler):
                 )
             return
         if parsed.path in ("/search", "/api/search"):
+            want_json = (parsed.path == "/api/search"
+                         or (params.get("format") or [""])[0] == "json")
+            if self._rate_limited("search", want_json, lang):
+                return
             query = (params.get("q") or [""])[0].strip()
             budget_raw = (params.get("budget") or [""])[0].strip()
             location = (params.get("location") or [""])[0].strip()
+            if len(query) > MAX_QUERY_CHARS or len(location) > MAX_QUERY_CHARS:
+                self._send_error(400, "q too long (max 2000 characters)",
+                                 want_json, lang)
+                return
             if not query:
-                want_json = (parsed.path == "/api/search"
-                             or (params.get("format") or [""])[0] == "json")
                 self._send_error(400, "missing q", want_json, lang)
                 return
             stats.bump("searches")
@@ -1978,7 +2221,14 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(render_results_html(payload, lang), "text/html; charset=utf-8")
             return
         if parsed.path == "/haggle":
+            haggle_json = (params.get("format") or [""])[0] == "json"
+            if self._rate_limited("search", haggle_json, lang):
+                return
             title = (params.get("title") or ["Item"])[0]
+            if len(title) > MAX_QUERY_CHARS:
+                self._send_error(400, "title too long (max 2000 characters)",
+                                 haggle_json, lang)
+                return
             price_raw = next((params[k][0] for k in ("price", "seller_price", "ask") if params.get(k)), "")
             budget_raw = next((params[k][0] for k in ("budget", "max", "max_price") if params.get(k)), "")
             stats.bump("haggles")
@@ -2009,11 +2259,48 @@ class Handler(BaseHTTPRequestHandler):
         self._send(render_not_found(lang), "text/html; charset=utf-8", 404)
 
     def do_POST(self):
+        if not _CONCURRENCY.acquire(blocking=False):
+            self._send_json({"error": "server busy, please retry shortly"}, 503)
+            return
         try:
+            parsed = urlparse(self.path)
+            if self._path_blocked(parsed, True, "en"):
+                return
             self._do_POST()
         except Exception as exc:  # never drop the connection (Railway 502)
             print(f"[web] POST failed: {type(exc).__name__}: {exc}")
-            self._send_json({"error": "internal error, please retry"}, 500)
+            parsed = urlparse(self.path)
+            form_post = parsed.path in ("/waitlist", "/card/pay", "/feedback",
+                                        "/watch/simulate")
+            wants_json = (parsed.path.startswith("/api/")
+                          or parsed.path == "/mcp"
+                          or (parse_qs(parsed.query).get("format") or [""])[0] == "json")
+            if form_post and not wants_json:
+                self._send_error(500, "internal error, please retry", False)
+            else:
+                self._send_json({"error": "internal error, please retry"}, 500)
+        finally:
+            _CONCURRENCY.release()
+
+    def _json_body(self):
+        """Parse the request body as JSON.
+
+        Returns (data, state): state "json" with a dict, "form" when the
+        body is not JSON and the client did not claim JSON (form posts
+        stay supported), or "bad" when JSON was claimed but invalid.
+        """
+        raw = getattr(self, "_raw_body", b"")
+        claimed_json = "json" in (self.headers.get("Content-Type") or "").lower()
+        text = raw.decode("utf-8", "replace").strip()
+        if not text:
+            return {}, "json"
+        try:
+            data = json.loads(text)
+        except ValueError:
+            return None, "bad" if claimed_json else "form"
+        if not isinstance(data, dict):
+            return None, "bad" if claimed_json else "form"
+        return data, "json"
 
     def _read_form(self) -> dict:
         length = int(self.headers.get("Content-Length") or 0)
@@ -2025,13 +2312,38 @@ class Handler(BaseHTTPRequestHandler):
         # Drain the request body once up front: keep-alive requires the
         # body consumed before the next request on this connection, and
         # closing with unread bytes truncates responses through proxies.
+        # Bodies are capped: every real payload here is a few hundred
+        # bytes, so anything past 64 KB is abuse, not a demo click.
+        raw_len = self.headers.get("Content-Length")
         try:
-            _len = int(self.headers.get("Content-Length") or 0)
+            _len = int(raw_len) if raw_len is not None else 0
         except ValueError:
-            _len = 0
+            self._send_json({"error": "invalid Content-Length"}, 400)
+            self._graceful_close()
+            return
+        if _len < 0:
+            self._send_json({"error": "invalid Content-Length"}, 400)
+            self._graceful_close()
+            return
+        if _len > MAX_BODY_BYTES:
+            self._send_json({"ok": False, "error": "request body too large",
+                             "max_bytes": MAX_BODY_BYTES}, 413)
+            self._graceful_close()
+            return
         self._raw_body = self.rfile.read(_len) if _len > 0 else b""
         parsed = urlparse(self.path)
         if parsed.path == "/api/warm":
+            # Strictly rate-limited (2/min/IP) and optionally token
+            # gated: set SAVDO_WARM_TOKEN on the server and send it as
+            # X-Savdo-Warm-Token to require it. Unset = open but slow.
+            if self._rate_limited("warm"):
+                return
+            expected_warm = os.environ.get("SAVDO_WARM_TOKEN", "").strip()
+            if expected_warm:
+                given_warm = (self.headers.get("X-Savdo-Warm-Token") or "").strip()
+                if not hmac.compare_digest(given_warm, expected_warm):
+                    self._send_json({"ok": False, "error": "unauthorized"}, 401)
+                    return
             with _WARM_LOCK:
                 already = _WARMING
             if not already:
@@ -2041,28 +2353,35 @@ class Handler(BaseHTTPRequestHandler):
                              "queries": [q for q, _b in DEMO_WARM_QUERIES]})
             return
         if parsed.path == "/api/agent/run":
-            length = int(self.headers.get("Content-Length") or 0)
-            raw = getattr(self, "_raw_body", b"")
-            try:
-                body_params = json.loads(raw.decode("utf-8") or "{}")
-            except (ValueError, UnicodeDecodeError):
+            if self._rate_limited("agent_run"):
+                return
+            body_params, state = self._json_body()
+            if state == "bad":
+                self._send_json({"error": "invalid JSON"}, 400)
+                return
+            if state == "form":
+                raw = getattr(self, "_raw_body", b"")
                 body_params = {k: v[0] for k, v in parse_qs(raw.decode("utf-8", "ignore")).items()}
+            for value in body_params.values():
+                if isinstance(value, str) and len(value) > MAX_QUERY_CHARS:
+                    self._send_json({"error": "field too long (max 2000 characters)"}, 400)
+                    return
             q_text = str(body_params.get("q") or body_params.get("query") or "").strip()
             if not q_text:
                 self._send_json({"error": "missing q"}, 400)
                 return
-            body_params["q"] = q_text[:500]
+            body_params["q"] = q_text
             stats.bump("searches")
             run = agent_run.start_run(body_params)
             self._send_json({"id": run["id"], "status": run["status"]})
             return
         if parsed.path == "/api/commission-quote":
-            length = int(self.headers.get("Content-Length") or 0)
-            raw = getattr(self, "_raw_body", b"")
-            try:
-                body_params = json.loads(raw.decode("utf-8") or "{}")
-            except (ValueError, UnicodeDecodeError):
-                body_params = {}
+            if self._rate_limited("commission_quote"):
+                return
+            body_params, state = self._json_body()
+            if state != "json":
+                self._send_json({"error": "invalid JSON"}, 400)
+                return
             try:
                 listing = int(body_params.get("listing_price_uzs") or body_params.get("listing_price") or 0)
                 agreed = int(body_params.get("agreed_price_uzs") or body_params.get("agreed_price") or 0)
@@ -2076,8 +2395,12 @@ class Handler(BaseHTTPRequestHandler):
                              "note": "Demo quote. Fee is 10% of savings, 0 if no savings. No real money moves in demo."})
             return
         if parsed.path == "/card/pay":
+            pay_json = (parse_qs(parsed.query).get("format") or [""])[0] == "json"
+            if self._rate_limited("card_pay", pay_json):
+                return
             form = self._read_form()
-            card = demo_pay(form.get("card_id", ""))
+            card_id = form.get("card_id", "")
+            card = demo_pay(card_id) if len(card_id) <= 200 else None
             if card is None:
                 self._send_json({"error": "unknown card"}, 404)
                 return
@@ -2119,6 +2442,9 @@ class Handler(BaseHTTPRequestHandler):
                        "text/html; charset=utf-8")
             return
         if parsed.path == "/watch/simulate":
+            sim_json = (parse_qs(parsed.query).get("format") or [""])[0] == "json"
+            if self._rate_limited("watch_simulate", sim_json):
+                return
             result = pages.run_watch_simulation()
             register_cards(result["cards_objects"])
             if (parse_qs(parsed.query).get("format") or [""])[0] == "json":
@@ -2132,14 +2458,16 @@ class Handler(BaseHTTPRequestHandler):
         if parsed.path in ("/waitlist", "/api/waitlist"):
             want_json = parsed.path == "/api/waitlist" or (
                 parse_qs(parsed.query).get("format") or [""])[0] == "json"
-            length = int(self.headers.get("Content-Length") or 0)
+            if self._rate_limited("waitlist", want_json):
+                return
             raw = getattr(self, "_raw_body", b"")
-            try:
-                form = json.loads(raw.decode("utf-8") or "{}")
-                if not isinstance(form, dict):
-                    raise ValueError("expected a JSON object")
-                form = {k: str(v) for k, v in form.items() if v is not None}
-            except (ValueError, UnicodeDecodeError):
+            parsed_body, state = self._json_body()
+            if state == "bad":
+                self._send_json({"ok": False, "error": "invalid JSON"}, 400)
+                return
+            if state == "json":
+                form = {k: str(v) for k, v in parsed_body.items() if v is not None}
+            else:
                 form = {k: v[0] for k, v in parse_qs(raw.decode("utf-8", "replace")).items()}
             category = (form.get("category") or "").strip().lower()
             details = None
@@ -2170,14 +2498,11 @@ class Handler(BaseHTTPRequestHandler):
                     want, category, details=details)
             except ValueError as exc:
                 if want_json:
-                    self._send_json({"ok": False, "error": str(exc)}, 400)
+                    self._send_json({"ok": False, "error": _safe_message(str(exc))}, 400)
                     return
-                self.send_response(303)
                 loc = ("/realestate?joined=invalid" if category == "realestate"
                        else "/?joined=invalid#waitlist")
-                self.send_header("Location", loc)
-                self.send_header("Content-Length", "0")
-                self.end_headers()
+                self._redirect(303, loc)
                 return
             if result["added"]:
                 stats.bump("coins_issued", 50)
@@ -2194,20 +2519,20 @@ class Handler(BaseHTTPRequestHandler):
                                  "invite_code": make_invite_code(form.get("contact", "")) if result["added"] else None,
                                  "coins_awarded": 50 if result["added"] else 0})
                 return
-            self.send_response(303)
             loc = (f"/realestate?joined={'1' if result['added'] else '0'}"
                    if category == "realestate"
                    else f"/?joined={'1' if result['added'] else '0'}#waitlist")
-            self.send_header("Location", loc)
-            self.send_header("Content-Length", "0")
-            self.end_headers()
+            self._redirect(303, loc)
             return
         if parsed.path == "/feedback":
+            fb_json = (parse_qs(parsed.query).get("format") or [""])[0] == "json"
+            if self._rate_limited("feedback", fb_json):
+                return
             form = self._read_form()
             try:
                 total = stats.add_feedback(form.get("rating", ""), form.get("worked", ""), form.get("confused", ""))
             except ValueError as exc:
-                self._send_json({"error": str(exc)}, 400)
+                self._send_json({"error": _safe_message(str(exc))}, 400)
                 return
             stats.bump("coins_issued", 20)
             if (parse_qs(parsed.query).get("format") or [""])[0] == "json":
@@ -2223,18 +2548,25 @@ class Handler(BaseHTTPRequestHandler):
         if parsed.path == "/mcp":
             from mcp_server import handle_request
 
+            if self._rate_limited("mcp"):
+                return
             try:
-                length = int(self.headers.get("Content-Length") or 0)
                 raw = getattr(self, "_raw_body", b"")
                 req = json.loads(raw.decode("utf-8") or "{}")
             except (ValueError, UnicodeDecodeError):
                 self._send_json({"jsonrpc": "2.0", "id": None,
                                  "error": {"code": -32700, "message": "Parse error"}}, 400)
                 return
+            if not isinstance(req, dict):
+                self._send_json({"jsonrpc": "2.0", "id": None,
+                                 "error": {"code": -32600, "message": "Invalid Request"}}, 400)
+                return
             resp = handle_request(req)
             if resp is None:  # notification: no response body
                 self.send_response(202)
                 self.send_header("Content-Length", "0")
+                self._security_headers()
+                self.send_header("Cache-Control", "no-store")
                 self.end_headers()
                 return
             self._send_json(resp)
@@ -2244,7 +2576,9 @@ class Handler(BaseHTTPRequestHandler):
 
 def make_server(port: int, search_fn=None) -> ThreadingHTTPServer:
     handler = type("BoundHandler", (Handler,), {"search_fn": staticmethod(search_fn) if search_fn else None})
-    return ThreadingHTTPServer(("0.0.0.0", port), handler)
+    server = ThreadingHTTPServer(("0.0.0.0", port), handler)
+    server.daemon_threads = True  # stuck clients never block shutdown
+    return server
 
 
 def start_web_thread(port: int | None = None) -> ThreadingHTTPServer | None:

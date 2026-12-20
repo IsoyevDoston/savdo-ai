@@ -1267,7 +1267,7 @@ if(agentForm){
           if(res.j.added) earnCoins(50,'early access','waitlist');
           form.reset();
         }else{
-          msg.textContent=(res.j&&res.j.error)||T('wl_invalid','That contact did not validate. Use a Telegram @username, an email, or a phone like +998901234567.');
+          msg.textContent=(res.j&&res.j.error)||T('wl_invalid','That contact did not validate. Use a Telegram @username, an email, or a phone like +998 90 *** ** 67.');
         }
       })
       .catch(function(){

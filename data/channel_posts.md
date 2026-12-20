@@ -7,7 +7,7 @@ Simulations are labeled simulation. Live outreach is labeled LIVE.
 Channel language is clean (seller-facing slang rules do not apply here).
 Every number below was verified Dec 20, 2026 against data/pipeline100.json
 (100 analyzed, 79 simulated deals, $41,431.06 simulated savings, 30-seller
-queue, 94 masked phones), proof.json (510 tests), and live demo runs
+queue, 94 masked phones), proof.json (536 tests), and live demo runs
 (iPhone 15 Best 5,670,000 saves 630,000 fee 63,000; Cobalt Best
 112,045,572 saves 12,449,510; iPhone 17 floor $899 gap $399).
 Waitlist stored count is 0 as of Dec 20 morning: do not quote a waitlist number.
@@ -21,7 +21,7 @@ Waitlist stored count is 0 as of Dec 20 morning: do not quote a waitlist number.
 | 3 | (b) Outreach safety note (before first message) | 08:55 | PENDING |
 | 4 | (i) Demo-day morning post | 09:30 | PENDING |
 | 5 | (g) Round 2 build update | 11:00 | PENDING |
-| 5b | (k) Round 4 update: real-estate waitlist, monitoring live, 510 tests | 11:15 | PENDING |
+| 5b | (k) Round 4 update: real-estate waitlist, monitoring live, 536 tests | 11:15 | PENDING |
 | 5c | (l) Round 5 update: watcher alerts, seller suppression, rehearsal x3 | 12:00 | PENDING |
 | 6 | (h) Round 2 hardening + demo prep update | 14:00 | PENDING |
 | 7 | (e) Demo announcement | 17:30 | PENDING |
@@ -147,9 +147,9 @@ Tunda Savdo kuchaydi.
 Endi agent sotuvchiga odamdek yozadi: o'zbekcha slang, ruscha va inglizcha ham bor.
 Qidiruv aniqroq: noto'g'ri model, aksessuar va aldov narx endi eng yaxshi variant bo'lmaydi.
 Narx sahifasi tayyor: tejashning 10 foizi, tejash bo'lmasa 0.
-510 test o'tdi. Sayt jonli: savdo-ai-production.up.railway.app
+536 test o'tdi. Sayt jonli: savdo-ai-production.up.railway.app
 
-EN: Overnight build update. Savdo now writes like a person (Uzbek slang, Russian, English), filters wrong models/accessories/bait strictly, and the pricing page is live: 10% of savings, 0 if no savings. 510 tests passing. Live at savdo-ai-production.up.railway.app
+EN: Overnight build update. Savdo now writes like a person (Uzbek slang, Russian, English), filters wrong models/accessories/bait strictly, and the pricing page is live: 10% of savings, 0 if no savings. 536 tests passing. Live at savdo-ai-production.up.railway.app
 ```
 
 ## (g) Round 2 build update
@@ -160,9 +160,9 @@ Sotuvchilar uchun alohida sahifa: /seller. STOP deb yozsa, agent darrov to'xtayd
 Har bir kartada risk tekshiruvi bor: juda arzon yoki oldindan to'lov so'ragan e'lon eng yaxshi variant bo'lmaydi.
 To'lovdan keyin demo hisob-faktura, chek va tejash kartasi chiqadi. Tejash bo'lmasa to'lov 0.
 Bozor narx oralig'i ham ko'rinadi: eng arzon ishonchli narx, o'rtacha va sizning byudjetingiz.
-510 test o'tdi. Sayt: savdo-ai-production.up.railway.app
+536 test o'tdi. Sayt: savdo-ai-production.up.railway.app
 
-EN: Round 2. Seller page at /seller with one-word STOP opt-out. Every card carries a risk check; high-risk listings never become Best. Demo invoice, receipt and savings proof card after payment; no savings means no fee. Market price band shows floor, median and your budget. 510 tests passing.
+EN: Round 2. Seller page at /seller with one-word STOP opt-out. Every card carries a risk check; high-risk listings never become Best. Demo invoice, receipt and savings proof card after payment; no savings means no fee. Market price band shows floor, median and your budget. 536 tests passing.
 ```
 
 ## (h) Round 2 hardening + demo prep update
@@ -171,10 +171,10 @@ EN: Round 2. Seller page at /seller with one-word STOP opt-out. Every card carri
 Savdo demo kuniga tayyor.
 Har bir kartada risk tekshiruvi va "nega bu eng yaxshi variant" izohi bor. Narx bandi bozorning haqiqiy oralig'ini ko'rsatadi.
 Internet yoki manbalar uzilsa ham demo to'xtamaydi: zaxira rejim bugun ertalab olingan 3 ta demo holatni "cached demo data" yozuvi bilan ko'rsatadi. Yolg'on raqam yo'q.
-510 ta test yashil. Jonli demo bugun 18:00 da.
+536 ta test yashil. Jonli demo bugun 18:00 da.
 Sayt: savdo-ai-production.up.railway.app
 
-EN: Savdo is ready for demo day. Every card carries a risk check and a "why this is the best option" note, and the price band shows the real market range. If the network or sources drop, an offline fallback replays the 3 demo cases captured this morning, labeled cached demo data. 510 tests passing. Live demo today at 18:00.
+EN: Savdo is ready for demo day. Every card carries a risk check and a "why this is the best option" note, and the price band shows the real market range. If the network or sources drop, an offline fallback replays the 3 demo cases captured this morning, labeled cached demo data. 536 tests passing. Live demo today at 18:00.
 ```
 
 ## (i) Demo-day morning post
@@ -221,10 +221,10 @@ EN: Demo done. Honest numbers in two parts. LIVE (real sellers today): contacted
 Yangilanish: Savdo kuchaydi.
 Ko'chmas mulk xaridi tayyorlanmoqda: tuzilgan so'rov va kutish ro'yxati ochiq, savdo-ai-production.up.railway.app/realestate
 Monitoring jonli: kuzatuvchi ochiq kanallarni faqat o'qish rejimida tekshiradi, sotuvchilarga yozmaydi.
-510 ta avtomat test o'tdi. Jonli muzokara yozuvlari proof sahifasida alohida joyda chiqadi.
+536 ta avtomat test o'tdi. Jonli muzokara yozuvlari proof sahifasida alohida joyda chiqadi.
 Demo bugun 18:00 da.
 
-EN: Round 4 update. Real-estate purchase is in build with a live structured request and waitlist. Read-only channel monitoring is live; it never messages sellers. 510 automated tests pass. Live transcripts get their own slot on the proof page. Demo today at 18:00.
+EN: Round 4 update. Real-estate purchase is in build with a live structured request and waitlist. Read-only channel monitoring is live; it never messages sellers. 536 automated tests pass. Live transcripts get their own slot on the proof page. Demo today at 18:00.
 ```
 
 ## (l) Round 5 update, post at 12:00
@@ -234,7 +234,7 @@ Demo oldidan oxirgi tekshiruv tugadi.
 Kuzatuvchi endi yangi e'lonlarni so'rov bo'yicha topib, ogohlantirish kartalarini chiqaradi: savdo-ai-production.up.railway.app/watch
 Sotuvchi "stop" desa, u ro'yxatga tushadi va unga boshqa hech qachon yozilmaydi.
 Demo uch marta takrorlandi: raqamlar har safar bir xil (iPhone 5 670 000, Cobalt 112 045 572, iPhone 17 pol $899).
-510 ta avtomat test yashil. Demo bugun 18:00 da.
+536 ta avtomat test yashil. Demo bugun 18:00 da.
 
-EN: Final pre-demo checks done. The watcher now matches new posts to buyer requests and shows alert cards (read-only, never messages sellers). A seller who says stop is recorded and never contacted again. The demo was rehearsed three times with identical numbers. 510 automated tests green. Demo today at 18:00.
+EN: Final pre-demo checks done. The watcher now matches new posts to buyer requests and shows alert cards (read-only, never messages sellers). A seller who says stop is recorded and never contacted again. The demo was rehearsed three times with identical numbers. 536 automated tests green. Demo today at 18:00.
 ```
