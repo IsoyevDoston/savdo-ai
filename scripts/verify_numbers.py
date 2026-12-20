@@ -376,29 +376,48 @@ def check_live(totals):
         cards = result.get("cards") or []
         best = next((c for c in cards if c.get("status") == "best"), None)
         # invariants FAIL; exact values WARN (listings move)
+        # Lead-gen pivot: buyer fee is 0 and the seller contact is
+        # open on cards by design. It may live only in the card's
+        # seller_contact field: never in titles, transcripts, raw
+        # search results, and phone numbers never appear at all.
         for c in cards:
             agreed = c.get("agreed_price_uzs")
             budget_uzs = (c.get("budget_uzs") or 0)
             if agreed and budget_uzs and agreed > budget_uzs:
                 fail(f"live {key}: agreed {agreed} above budget {budget_uzs}")
-            if c.get("seller_contact") and not c.get("contact_gated") \
-                    and not c.get("paid"):
-                fail(f"live {key}: ungated seller contact in public run")
+            if c.get("commission_uzs") not in (0, None):
+                fail(f"live {key}: buyer fee {c.get('commission_uzs')} "
+                     f"in public run (lead-gen fee must be 0)")
+            if c.get("fee_mode") not in (None, "off"):
+                fail(f"live {key}: fee_mode {c.get('fee_mode')} in public run")
+            contact = c.get("seller_contact") or ""
+            if contact and contact in (c.get("title") or ""):
+                fail(f"live {key}: seller contact leaked into card title")
+            for _who, text in (c.get("transcript") or []):
+                if contact and contact in str(text):
+                    fail(f"live {key}: seller contact leaked into transcript")
+                    break
+        for r in (result.get("search") or {}).get("results") or []:
+            if r.get("seller_contact"):
+                fail(f"live {key}: seller contact in raw search results")
+                break
         if phone_re.search(json.dumps(run)):
             fail(f"live {key}: full phone pattern in public run payload")
         if key in ("iphone15", "cobalt"):
             lock = LOCKED[key]
+            # Locked best/savings are the offline demo numbers; the
+            # live buyer fee is 0 under the lead-gen pivot.
             if best and best.get("agreed_price_uzs") == lock["best"] \
                     and best.get("savings_uzs") == lock["saves"] \
-                    and best.get("commission_uzs") == lock["fee"]:
+                    and best.get("commission_uzs") == 0:
                 ok(f"live {key} best matches locked numbers: "
-                   f"{lock['best']} / {lock['saves']} / {lock['fee']}")
+                   f"{lock['best']} / {lock['saves']} / fee 0")
             else:
                 warn(f"live {key} best drifted: "
                      f"{(best or {}).get('agreed_price_uzs')} / "
                      f"{(best or {}).get('savings_uzs')} / "
                      f"{(best or {}).get('commission_uzs')} "
-                     f"(locked {lock['best']} / {lock['saves']} / {lock['fee']})")
+                     f"(locked {lock['best']} / {lock['saves']} / fee 0)")
         else:
             gap = result.get("budget_gap") or {}
             floor = gap.get("floor_usd") or (result.get("price_band") or {}).get("min_usd")
