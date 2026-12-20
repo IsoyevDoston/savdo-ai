@@ -101,18 +101,31 @@ class FakeClient:
     def conversation(self, chat_id, timeout=None):
         return FakeConversation(self)
 
+    @staticmethod
+    async def _run(func, event):
+        try:
+            await func(event)
+        except Exception as exc:
+            # Real Telethon handlers raise StopPropagation to end
+            # dispatch; the production client swallows it, so do we.
+            if type(exc).__name__ != "StopPropagation":
+                raise
+
     async def dispatch(self, event):
         for builder, func in self.handlers:
             pattern = getattr(builder, "pattern", None)
             if pattern is not None:
-                match = pattern.match(event.raw_text or "")
+                # Real Telethon stores the bound match method itself;
+                # the stub above stores a compiled pattern.
+                match = (pattern(event.raw_text or "") if callable(pattern)
+                         else pattern.match(event.raw_text or ""))
                 if match:
                     event.pattern_match = match
-                    await func(event)
+                    await self._run(func, event)
                     return func.__name__
             elif getattr(builder, "func", None) is not None:
                 if builder.func(event):
-                    await func(event)
+                    await self._run(func, event)
                     return func.__name__
         return None
 
