@@ -45,7 +45,7 @@ SELLER_LANDING = {
         "lang": "uz",
         "title": "Sotuvchi uchun: Savdo AI sizga yozdimi?",
         "subtitle": (
-            "Savdo — xaridor nomidan yozadigan agent. Xaridor e'loningizni "
+            "Savdo: xaridor nomidan yozadigan agent. Xaridor e'loningizni "
             "ko'rdi va Savdodan narxni so'rab, kelishib ko'rishni iltimos qildi."
         ),
         "what_is_savdo": [
@@ -63,7 +63,7 @@ SELLER_LANDING = {
             "Agent avval holatni so'raydi (masalan, batareya, probeg, kraska), "
             "keyin xaridor byudjeti ichida narx taklif qiladi.",
             "Yetkazib berish, to'lov yoki uchrashuv kabi savollarga agent "
-            "o'zi javob bermaydi — savolni xaridorga yuboradi va uning "
+            "o'zi javob bermaydi, savolni xaridorga yuboradi va uning "
             "javobini sizga yetkazadi.",
         ],
         "what_you_can_do": [
@@ -79,7 +79,7 @@ SELLER_LANDING = {
             },
             {
                 "action": "Savol berish",
-                "how": "Yetkazib berish, uchrashuv joyi yoki to'lov haqida so'rang — agent savolni xaridorga yetkazadi.",
+                "how": "Yetkazib berish, uchrashuv joyi yoki to'lov haqida so'rang, agent savolni xaridorga yetkazadi.",
                 "example": "Qayerda uchrashamiz?",
             },
             {
@@ -103,11 +103,11 @@ SELLER_LANDING = {
         },
         "safety": [
             "Savdo hech qachon oldindan to'lov so'ramaydi.",
-            "Savdo karta raqami, SMS-kod yoki parol so'ramaydi. Kim so'rasa — u Savdo emas, firibgar.",
+            "Savdo karta raqami, SMS-kod yoki parol so'ramaydi. Kim so'rasa, u Savdo emas, firibgar.",
             "Savdo pulni ushlab turmaydi va o'rtada pul o'tkazmaydi. Xaridor pulni sizga o'zi, uchrashuvda beradi.",
             "Tovarni berishdan oldin xaridor bilan uchrashing, tovar va hujjatlarni shaxsan tekshiring.",
             "Agent sizning aloqa ma'lumotingizni faqat o'zingiz e'longa qo'ygan ma'lumotdan oladi.",
-            "Bezovta qilsa yoki shubhali xabar kelsa: YO'Q deb yozing va Telegram/OLXda hisobni shikoyat (report) qiling.",
+            "Bezovta qilsa yoki shubhali xabar kelsa: YO'Q deb yozing va Telegram/OLXda hisobni shikoyat qiling.",
         ],
         "report_abuse": (
             "Agar xabarlar bezovta qilsa yoki firibgarlikka o'xshasa: avval "
@@ -121,7 +121,7 @@ SELLER_LANDING = {
         "lang": "ru",
         "title": "Для продавца: вам написал Savdo AI?",
         "subtitle": (
-            "Savdo — агент покупателя. Покупатель увидел ваше объявление и "
+            "Savdo: агент покупателя. Покупатель увидел ваше объявление и "
             "попросил Savdo уточнить цену и попробовать договориться."
         ),
         "what_is_savdo": [
@@ -140,7 +140,7 @@ SELLER_LANDING = {
             "Агент сначала спрашивает о состоянии (например, батарея, "
             "пробег, краска), затем предлагает цену в рамках бюджета покупателя.",
             "На вопросы о доставке, оплате или встрече агент сам не "
-            "отвечает — он передаёт вопрос покупателю и приносит вам его ответ.",
+            "отвечает, он передаёт вопрос покупателю и приносит вам его ответ.",
         ],
         "what_you_can_do": [
             {
@@ -155,7 +155,7 @@ SELLER_LANDING = {
             },
             {
                 "action": "Задать вопрос",
-                "how": "Спросите о доставке, месте встречи или оплате — агент передаст вопрос покупателю.",
+                "how": "Спросите о доставке, месте встречи или оплате, агент передаст вопрос покупателю.",
                 "example": "Где встретимся?",
             },
             {
@@ -179,7 +179,7 @@ SELLER_LANDING = {
         },
         "safety": [
             "Savdo никогда не просит предоплату.",
-            "Savdo не просит номер карты, SMS-код или пароль. Кто просит — тот не Savdo, а мошенник.",
+            "Savdo не просит номер карты, SMS-код или пароль. Кто просит, тот не Savdo, а мошенник.",
             "Savdo не держит деньги и не переводит их через себя. Покупатель платит вам сам, при встрече.",
             "Перед передачей товара встретьтесь с покупателем и проверьте товар и документы лично.",
             "Агент берёт ваши контакты только из данных, которые вы сами указали в объявлении.",
@@ -215,7 +215,7 @@ SELLER_LANDING = {
             "The agent first asks about condition (for example battery, "
             "mileage, paint), then offers a price inside the buyer's budget.",
             "For questions about delivery, payment, or meeting, the "
-            "agent does not guess — it passes your question to the buyer "
+            "agent does not guess, it passes your question to the buyer "
             "and brings back their answer.",
         ],
         "what_you_can_do": [
@@ -231,7 +231,7 @@ SELLER_LANDING = {
             },
             {
                 "action": "Ask a question",
-                "how": "Ask about delivery, meeting place, or payment — the agent passes the question to the buyer.",
+                "how": "Ask about delivery, meeting place, or payment, the agent passes the question to the buyer.",
                 "example": "Where can we meet?",
             },
             {
@@ -255,7 +255,7 @@ SELLER_LANDING = {
         },
         "safety": [
             "Savdo never asks for prepayment.",
-            "Savdo never asks for a card number, SMS code, or password. Anyone who does is not Savdo — it is a scammer.",
+            "Savdo never asks for a card number, SMS code, or password. Anyone who does is not Savdo, it is a scammer.",
             "Savdo never holds money and never moves money through itself. The buyer pays you directly, at the meeting.",
             "Meet the buyer and check the item and documents in person before handing anything over.",
             "The agent only uses contact details from your own public listing.",
@@ -277,7 +277,7 @@ SELLER_FAQ = {
     "uz": [
         {
             "q": "Savdo AI nima?",
-            "a": "Savdo — xaridorlarga tovar topish va narx kelishishda yordam beradigan agent. U xaridor nomidan sotuvchilarga yozadi, holatni so'raydi va xaridor byudjeti ichida narx taklif qiladi.",
+            "a": "Savdo: xaridorlarga tovar topish va narx kelishishda yordam beradigan agent. U xaridor nomidan sotuvchilarga yozadi, holatni so'raydi va xaridor byudjeti ichida narx taklif qiladi.",
         },
         {
             "q": "Nega menga odam emas, agent yozdi?",
@@ -297,7 +297,7 @@ SELLER_FAQ = {
         },
         {
             "q": "Narxim agent taklifidan yuqori bo'lsa-chi?",
-            "a": "O'z narxingizni yozing. Agent xaridor byudjeti ichida qarshi taklif berishi mumkin. Narxingiz qat'iy bo'lsa, «oxirgi narx» deb yozing — agent rahmat aytib, bezovta qilmaydi.",
+            "a": "O'z narxingizni yozing. Agent xaridor byudjeti ichida qarshi taklif berishi mumkin. Narxingiz qat'iy bo'lsa, «oxirgi narx» deb yozing, agent rahmat aytib, bezovta qilmaydi.",
         },
         {
             "q": "Yozishmalarni qanday to'xtataman?",
@@ -305,7 +305,7 @@ SELLER_FAQ = {
         },
         {
             "q": "Savdo oldindan to'lov so'raydimi?",
-            "a": "Hech qachon. Savdo oldindan to'lov, karta raqami, SMS-kod yoki parol so'ramaydi. Bunday xabar kelsa, u Savdo emas — firibgar; hisobni shikoyat qiling.",
+            "a": "Hech qachon. Savdo oldindan to'lov, karta raqami, SMS-kod yoki parol so'ramaydi. Bunday xabar kelsa, u Savdo emas, firibgar; hisobni shikoyat qiling.",
         },
         {
             "q": "Pulni kim va qachon beradi?",
@@ -321,13 +321,13 @@ SELLER_FAQ = {
         },
         {
             "q": "Xabarlar bezovta qilsa yoki shubhali bo'lsa-chi?",
-            "a": "YO'Q deb yozing — yozishmalar to'xtaydi. Keyin Telegram yoki OLXda hisobni shikoyat (report) qiling.",
+            "a": "YO'Q deb yozing, yozishmalar to'xtaydi. Keyin Telegram yoki OLXda hisobni shikoyat qiling.",
         },
     ],
     "ru": [
         {
             "q": "Что такое Savdo AI?",
-            "a": "Savdo — агент, который помогает покупателям находить товары и договариваться о цене. Он пишет продавцам от имени покупателя, спрашивает о состоянии и предлагает цену в рамках бюджета покупателя.",
+            "a": "Savdo: агент, который помогает покупателям находить товары и договариваться о цене. Он пишет продавцам от имени покупателя, спрашивает о состоянии и предлагает цену в рамках бюджета покупателя.",
         },
         {
             "q": "Почему мне написал агент, а не человек?",
@@ -347,7 +347,7 @@ SELLER_FAQ = {
         },
         {
             "q": "А если моя цена выше предложения агента?",
-            "a": "Напишите вашу цену. Агент может сделать встречное предложение в рамках бюджета покупателя. Если цена твёрдая, напишите «последняя цена» — агент поблагодарит и не будет беспокоить.",
+            "a": "Напишите вашу цену. Агент может сделать встречное предложение в рамках бюджета покупателя. Если цена твёрдая, напишите «последняя цена», агент поблагодарит и не будет беспокоить.",
         },
         {
             "q": "Как остановить сообщения?",
@@ -355,7 +355,7 @@ SELLER_FAQ = {
         },
         {
             "q": "Savdo просит предоплату?",
-            "a": "Никогда. Savdo не просит предоплату, номер карты, SMS-код или пароль. Если пришло такое сообщение — это не Savdo, а мошенник; пожалуйтесь на аккаунт.",
+            "a": "Никогда. Savdo не просит предоплату, номер карты, SMS-код или пароль. Если пришло такое сообщение, это не Savdo, а мошенник; пожалуйтесь на аккаунт.",
         },
         {
             "q": "Кто и когда платит деньги?",
@@ -371,7 +371,7 @@ SELLER_FAQ = {
         },
         {
             "q": "Что делать, если сообщения беспокоят или подозрительны?",
-            "a": "Напишите НЕТ — сообщения прекратятся. Затем пожалуйтесь на аккаунт в Telegram или OLX.",
+            "a": "Напишите НЕТ, сообщения прекратятся. Затем пожалуйтесь на аккаунт в Telegram или OLX.",
         },
     ],
     "en": [
@@ -385,7 +385,7 @@ SELLER_FAQ = {
         },
         {
             "q": "Is this a real buyer?",
-            "a": "Yes — there is a specific buyer and budget behind the agent. The agent cannot offer above that budget, so a deal only happens at a price the buyer can actually pay.",
+            "a": "Yes, there is a specific buyer and budget behind the agent. The agent cannot offer above that budget, so a deal only happens at a price the buyer can actually pay.",
         },
         {
             "q": "Do I pay Savdo a commission?",
@@ -397,7 +397,7 @@ SELLER_FAQ = {
         },
         {
             "q": "What if my price is higher than the agent's offer?",
-            "a": "Send your price. The agent may counter inside the buyer's budget. If your price is firm, say “final price” — the agent thanks you and leaves you alone.",
+            "a": "Send your price. The agent may counter inside the buyer's budget. If your price is firm, say “final price”, the agent thanks you and leaves you alone.",
         },
         {
             "q": "How do I stop the messages?",
@@ -405,7 +405,7 @@ SELLER_FAQ = {
         },
         {
             "q": "Does Savdo ask for prepayment?",
-            "a": "Never. Savdo does not ask for prepayment, a card number, an SMS code, or a password. If you get such a message, it is not Savdo — it is a scammer; report the account.",
+            "a": "Never. Savdo does not ask for prepayment, a card number, an SMS code, or a password. If you get such a message, it is not Savdo, it is a scammer; report the account.",
         },
         {
             "q": "Who pays me, and when?",
@@ -421,7 +421,7 @@ SELLER_FAQ = {
         },
         {
             "q": "What if the messages bother me or look suspicious?",
-            "a": "Reply STOP — the messages end. Then report the account in Telegram or OLX.",
+            "a": "Reply STOP and the messages end. Then report the account in Telegram or OLX.",
         },
     ],
 }

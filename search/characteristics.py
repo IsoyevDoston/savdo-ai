@@ -202,7 +202,7 @@ class Characteristics:
             if self.paint_parts == 0:
                 parts.append({"uz": "kraska yo'q", "ru": "без краски", "en": "no paint"}[lang])
             else:
-                parts.append({"uz": f"{self.paint_parts} detal krashen",
+                parts.append({"uz": f"{self.paint_parts} detal bo'yalgan",
                               "ru": f"{self.paint_parts} деталь крашена" if self.paint_parts == 1 else f"{self.paint_parts} детали крашены",
                               "en": f"{self.paint_parts} part(s) painted"}[lang])
         if show_car and self.fuel:

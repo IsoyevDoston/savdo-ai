@@ -187,7 +187,7 @@ _RULES = {
     ),
     "uz": (
         "Savdo Coins taklif qoidalari. Do'stingizni kodingiz bilan "
-        "taklif qiling: do'stingiz xush kelibsiz sifatida +30 coin "
+        "taklif qiling: do'stingiz xush kelibsiz bonusi sifatida +30 coin "
         "oladi. Do'stingiz birinchi qidiruvni tugatganda siz +50 coin, "
         "birinchi kelishuvga erishganda +100 coin olasiz (simulyatsiya "
         "kelishuvlari SIMULYATSIYA, jonli kelishuvlar LIVE deb "
