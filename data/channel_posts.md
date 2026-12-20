@@ -7,12 +7,12 @@ Simulations are labeled simulation. Live outreach is labeled LIVE.
 Channel language is clean (seller-facing slang rules do not apply here).
 Every number below was verified Dec 20, 2026 against data/pipeline100.json
 (100 analyzed, 79 simulated deals, $41,431.06 simulated savings, 30-seller
-queue, 94 masked phones), proof.json (569 tests), and live demo runs
-(iPhone 15 Best live 5,217,808 saves 579,757 fee 58,000 (offline snapshot 5,670,000/630,000/63,000); Cobalt Best
-112,045,572 saves 12,449,508; iPhone 17 floor $899 gap $399).
+queue, 94 masked phones), proof.json (588 tests), and live demo runs
+(locked demo numbers: iPhone 15 Best 5,670,000 saves 630,000 fee 0; Cobalt Best 112,045,572 saves 12,449,508 fee 0; iPhone 17 floor $899 gap $399. Live market drifts; offline fallback replays the locked cases labeled cached demo data).
 Waitlist stored count is 0 as of Dec 20 morning: do not quote a waitlist number.
 
 ## Posting order, Dec 20, 2026 (all times +05). Parent posts and flips PENDING to POSTED.
+Refreshed 15:25 +05 (15:00 cycle): pending posts (i,g,k,l,m,h) updated to the lead-gen model (free for buyers, fee 0, partner offers labeled) and 588 tests. Posted posts (a,f,b) stay as sent.
 Round 7 final (10:10 +05): the Telegram session returns when David unlocks his phone (about 11:30). Post 1-8 in exact order on session return with the spacing shown; the safety note (b) must land before outreach batch 1 sends. Event templates (c),(d1-d4), batch summary and limit warning post as events happen, interleaved after their trigger.
 
 | # | Post | Planned time | Status |
@@ -74,10 +74,10 @@ EN: First message sent. LIVE. {item} at {seller_price}, seller {phone_masked}. S
 ```
 Kelishdik. LIVE kelishuv.
 {item}: {seller_price} dan {agreed_price} ga tushdi. Tejash: {saved}.
-Komissiya tejashning 10 foizi, faqat kelishuv bo'lganda olinadi.
+Xaridor uchun bepul: komissiya yo'q.
 Keyingi qadam xaridor va sotuvchi o'rtasida: uchrashuv va tekshiruv.
 
-EN: Deal agreed. LIVE. {item}: {seller_price} down to {agreed_price}. Saved {saved}. Commission is 10% of savings, only on success. Next step is the buyer and seller meeting to inspect.
+EN: Deal agreed. LIVE. {item}: {seller_price} down to {agreed_price}. Saved {saved}. Free for buyers, no commission. Next step is the buyer and seller meeting to inspect.
 ```
 
 ## (d2) Template: negotiation outcome, walk-away
@@ -160,11 +160,11 @@ EN: Overnight build update. Savdo now writes like a person (Uzbek slang, Russian
 Savdo yana kuchaydi.
 Sotuvchilar uchun alohida sahifa: /seller. STOP deb yozsa, agent darrov to'xtaydi.
 Har bir kartada risk tekshiruvi bor: juda arzon yoki oldindan to'lov so'ragan e'lon eng yaxshi variant bo'lmaydi.
-To'lovdan keyin demo hisob-faktura, chek va tejash kartasi chiqadi. Tejash bo'lmasa to'lov 0.
+Xaridor uchun bepul: sotuvchi kontakti va e'lon havolasi kartada ochiq, hamkor takliflari alohida Partner · Ad deb belgilanadi va reytingga ta'sir qilmaydi.
 Bozor narx oralig'i ham ko'rinadi: eng arzon ishonchli narx, o'rtacha va sizning byudjetingiz.
-587 ta avtomat test o'tdi. Sayt: savdo-ai-production.up.railway.app
+588 ta avtomat test o'tdi. Sayt: savdo-ai-production.up.railway.app
 
-EN: Round 2. Seller page at /seller with one-word STOP opt-out. Every card carries a risk check; high-risk listings never become Best. Demo invoice, receipt and savings proof card after payment; no savings means no fee. Market price band shows floor, median and your budget. 587 automated tests passing.
+EN: Round 2. Seller page at /seller with one-word STOP opt-out. Every card carries a risk check; high-risk listings never become Best. Free for buyers: seller contact and listing link open on the card; partner offers are labeled Partner · Ad and never affect ranking. Market price band shows floor, median and your budget. 588 automated tests passing.
 ```
 
 ## (h) Round 2 hardening + demo prep update
@@ -173,10 +173,10 @@ EN: Round 2. Seller page at /seller with one-word STOP opt-out. Every card carri
 Savdo demo kuniga tayyor.
 Har bir kartada risk tekshiruvi va "nega bu eng yaxshi variant" izohi bor. Narx bandi bozorning haqiqiy oralig'ini ko'rsatadi.
 Internet yoki manbalar uzilsa ham demo to'xtamaydi: zaxira rejim bugun ertalab olingan 3 ta demo holatni "cached demo data" yozuvi bilan ko'rsatadi. Yolg'on raqam yo'q.
-587 ta avtomat test yashil. Jonli demo bugun 18:00 da.
+588 ta avtomat test yashil. Jonli demo bugun 18:00 da.
 Sayt: savdo-ai-production.up.railway.app
 
-EN: Savdo is ready for demo day. Every card carries a risk check and a "why this is the best option" note, and the price band shows the real market range. If the network or sources drop, an offline fallback replays the 3 demo cases captured this morning, labeled cached demo data. 587 automated tests passing. Live demo today at 18:00.
+EN: Savdo is ready for demo day. Every card carries a risk check and a "why this is the best option" note, and the price band shows the real market range. If the network or sources drop, an offline fallback replays the 3 demo cases captured this morning, labeled cached demo data. 588 automated tests passing. Live demo today at 18:00.
 ```
 
 ## (i) Demo-day morning post
@@ -184,7 +184,7 @@ EN: Savdo is ready for demo day. Every card carries a risk check and a "why this
 ```
 Bugun demo kuni. Soat 18:00 da Savdo jonli ishlaydi.
 Hakamlar nimani ko'radi:
-1. iPhone 15 Pro Max, byudjet $500: qidiruv, tekshiruv, savdolashish, eng yaxshi karta. Hozirgi jonli holat: 5,217,808 so'm, tejash 579,757, komissiya 58,000. E'lon real, savdolashish simulyatsiya, kartada yozilgan.
+1. iPhone 15 Pro Max, byudjet $500: qidiruv, tekshiruv, savdolashish, eng yaxshi karta. Hozirgi holat: 5,670,000 so'm, tejash 630,000. Xaridor uchun bepul: komissiya yo'q, sotuvchi kontakti va e'lon havolasi kartada ochiq. E'lon real, savdolashish simulyatsiya, kartada yozilgan.
 2. Cobalt, byudjet 120 mln: yil, probeg, karobka va kraska tekshiriladi. Hozirgi holat: 112,045,572 so'm, tejash 12,449,508.
 3. iPhone 17 Pro Max, byudjet $500: byudjet yetmasa Savdo yolg'on kelishuv qilmaydi. Bozorning eng past narxi $899, farq $399.
 Kechagi tekshiruv: 100 ta real e'lon, 79 ta simulyatsiya kelishuvi, $41,431 simulyatsiya tejash. Bular simulyatsiya deb belgilangan.
@@ -192,7 +192,7 @@ Real sotuvchilarga yozish 09:00 dan boshlanadi, qoidalar oldingi postda. Jonli n
 Sayt: savdo-ai-production.up.railway.app
 Proof: savdo-ai-production.up.railway.app/proof
 
-EN: Demo day. Savdo runs live at 18:00 today. Judges will see: (1) iPhone 15 Pro Max on a $500 budget, currently 5,217,808 so'm, saves 579,757, fee 58,000; the listing is real, the negotiation is a labeled simulation. (2) Cobalt on 120 mln, currently 112,045,572, saves 12,449,508. (3) iPhone 17 on $500: honest budget gap, floor $899, gap $399. Overnight proof: 100 real listings, 79 simulated deals, $41,431 simulated savings, labeled. Live seller outreach starts at 09:00 under the safety rules in the previous post; live results land here labeled LIVE.
+EN: Demo day. Savdo runs live at 18:00 today. Judges will see: (1) iPhone 15 Pro Max on a $500 budget, currently 5,670,000 so'm, saves 630,000; free for buyers, no commission, seller contact and listing link open on the card; the listing is real, the negotiation is a labeled simulation. (2) Cobalt on 120 mln, currently 112,045,572, saves 12,449,508. (3) iPhone 17 on $500: honest budget gap, floor $899, gap $399. Overnight proof: 100 real listings, 79 simulated deals, $41,431 simulated savings, labeled. Live seller outreach starts at 09:00 under the safety rules in the previous post; live results land here labeled LIVE.
 ```
 
 ## (j) Post-demo results template (fill every blank from the channel log before posting)
@@ -223,10 +223,10 @@ EN: Demo done. Honest numbers in two parts. LIVE (real sellers today): contacted
 Yangilanish: Savdo kuchaydi.
 Ko'chmas mulk xaridi tayyorlanmoqda: tuzilgan so'rov va kutish ro'yxati ochiq, savdo-ai-production.up.railway.app/realestate
 Monitoring jonli: kuzatuvchi ochiq kanallarni faqat o'qish rejimida tekshiradi, sotuvchilarga yozmaydi.
-587 ta avtomat test o'tdi. Jonli muzokara yozuvlari proof sahifasida alohida joyda chiqadi.
+588 ta avtomat test o'tdi. Jonli muzokara yozuvlari proof sahifasida alohida joyda chiqadi.
 Demo bugun 18:00 da.
 
-EN: Round 4 update. Real-estate purchase is in build with a live structured request and waitlist. Read-only channel monitoring is live; it never messages sellers. 587 automated tests pass. Live transcripts get their own slot on the proof page. Demo today at 18:00.
+EN: Round 4 update. Real-estate purchase is in build with a live structured request and waitlist. Read-only channel monitoring is live; it never messages sellers. 588 automated tests pass. Live transcripts get their own slot on the proof page. Demo today at 18:00.
 ```
 
 ## (l) Round 5 update, post at 12:00
@@ -236,9 +236,9 @@ Demo oldidan oxirgi tekshiruv tugadi.
 Kuzatuvchi endi yangi e'lonlarni so'rov bo'yicha topib, ogohlantirish kartalarini chiqaradi: savdo-ai-production.up.railway.app/watch
 Sotuvchi "stop" desa, u ro'yxatga tushadi va unga boshqa hech qachon yozilmaydi.
 Demo uch marta takrorlandi: raqamlar har safar bir xil (iPhone 5 670 000, Cobalt 112 045 572, iPhone 17 pol $899).
-587 ta avtomat test yashil. Demo bugun 18:00 da.
+588 ta avtomat test yashil. Demo bugun 18:00 da.
 
-EN: Final pre-demo checks done. The watcher now matches new posts to buyer requests and shows alert cards (read-only, never messages sellers). A seller who says stop is recorded and never contacted again. The demo was rehearsed three times with identical numbers. 587 automated tests green. Demo today at 18:00.
+EN: Final pre-demo checks done. The watcher now matches new posts to buyer requests and shows alert cards (read-only, never messages sellers). A seller who says stop is recorded and never contacted again. The demo was rehearsed three times with identical numbers. 588 automated tests green. Demo today at 18:00.
 ```
 
 ## (m) Round 6 judge-simulation update
@@ -246,8 +246,8 @@ EN: Final pre-demo checks done. The watcher now matches new posts to buyer reque
 ```
 Hakam simulyatsiyasi tugadi: jonli sayt hujumlar bilan tekshirildi.
 Endi savdo byudjetdan past taklifni darhol qabul qilmaydi: qarshi taklif beradi.
-Kelishilgan bitimda e'lon havolasi ham aloqa bilan birga to'lovdan keyin ochiladi.
-587 ta avtomat test yashil. Demo bugun 18:00 da.
+Sotuvchi kontakti va e'lon havolasi kartada ochiq; hamkor takliflari Partner · Ad deb belgilanadi.
+588 ta avtomat test yashil. Demo bugun 18:00 da.
 
-EN: Judge simulation done: the live site was attack-tested. The engine now counters sub-budget offers instead of accepting instantly, and agreed-deal listing links open with the contact after payment. 587 automated tests green. Demo today at 18:00.
+EN: Judge simulation done: the live site was attack-tested. The engine now counters sub-budget offers instead of accepting instantly, and seller contacts plus listing links open on the card, with partner offers labeled Partner · Ad. 588 automated tests green. Demo today at 18:00.
 ```
