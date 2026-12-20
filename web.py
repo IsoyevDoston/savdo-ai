@@ -1408,6 +1408,27 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):  # keep logs quiet
         pass
 
+
+    def _graceful_close(self):
+        """Lingering close: half-close write side, drain any unread bytes.
+
+        Closing a socket with unread request data (or too fast through a
+        proxy chain) sends RST and discards response bytes already sent,
+        which clients see as IncompleteRead (live, Dec 20). Draining
+        first makes the close a clean FIN after the full body.
+        """
+        self.close_connection = True
+        try:
+            self.connection.shutdown(1)  # SHUT_WR
+        except OSError:
+            return
+        try:
+            self.connection.settimeout(0.6)
+            while self.connection.recv(4096):
+                pass
+        except OSError:
+            pass
+
     def _send(self, body: str, content_type: str, status: int = 200):
         data = body.encode("utf-8")
         try:
@@ -1424,7 +1445,7 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(data)
             self.wfile.flush()
-            self.close_connection = True
+            self._graceful_close()
         except (BrokenPipeError, ConnectionResetError):
             pass  # client went away; never let it kill the handler thread
 
@@ -1491,7 +1512,7 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(data)
             self.wfile.flush()
-            self.close_connection = True
+            self._graceful_close()
             return
         if parsed.path == "/health":
             self._send_json({"ok": True, "service": "savdo-ai", "mcp": "/mcp"})
