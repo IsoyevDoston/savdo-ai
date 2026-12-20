@@ -1328,9 +1328,27 @@ class Handler(BaseHTTPRequestHandler):
             if not _os.path.exists(vpath):
                 self._send_json({"error": "demo video not uploaded yet"}, 404)
                 return
-            data = open(vpath, "rb").read()
-            self.send_response(200)
+            size = _os.path.getsize(vpath)
+            range_header = self.headers.get("Range") or ""
+            start, end = 0, size - 1
+            partial = False
+            if range_header.startswith("bytes="):
+                try:
+                    lo, _, hi = range_header[6:].partition("-")
+                    start = int(lo) if lo else 0
+                    end = int(hi) if hi else size - 1
+                    end = min(end, size - 1)
+                    partial = 0 <= start <= end
+                except ValueError:
+                    partial = False
+            with open(vpath, "rb") as fh:
+                fh.seek(start)
+                data = fh.read(end - start + 1)
+            self.send_response(206 if partial else 200)
             self.send_header("Content-Type", "video/mp4")
+            self.send_header("Accept-Ranges", "bytes")
+            if partial:
+                self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
             self.send_header("Content-Length", str(len(data)))
             self.send_header("Cache-Control", "public, max-age=3600")
             self.end_headers()
@@ -1504,9 +1522,11 @@ class Handler(BaseHTTPRequestHandler):
                 body_params = json.loads(raw.decode("utf-8") or "{}")
             except (ValueError, UnicodeDecodeError):
                 body_params = {k: v[0] for k, v in parse_qs(raw.decode("utf-8", "ignore")).items()}
-            if not (body_params.get("q") or body_params.get("query")):
+            q_text = str(body_params.get("q") or body_params.get("query") or "").strip()
+            if not q_text:
                 self._send_json({"error": "missing q"}, 400)
                 return
+            body_params["q"] = q_text[:500]
             stats.bump("searches")
             run = agent_run.start_run(body_params)
             self._send_json({"id": run["id"], "status": run["status"]})
