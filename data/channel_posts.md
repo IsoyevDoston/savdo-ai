@@ -4,6 +4,31 @@ Ready to post. Copy only the text inside each fence, nothing else.
 Uzbek first, English below it. No full phone numbers anywhere:
 sellers are always masked like +998 ** *** ** 00.
 Simulations are labeled simulation. Live outreach is labeled LIVE.
+Channel language is clean (seller-facing slang rules do not apply here).
+Every number below was verified Dec 20, 2026 against data/pipeline100.json
+(100 analyzed, 79 simulated deals, $41,431.06 simulated savings, 30-seller
+queue, 94 masked phones), proof.json (382 tests), and live demo runs
+(iPhone 15 Best 5,670,000 saves 630,000 fee 63,000; Cobalt Best
+112,045,572 saves 12,449,508; iPhone 17 floor $899 gap $399).
+Waitlist stored count is 0 as of Dec 20 morning: do not quote a waitlist number.
+
+## Posting order, Dec 20, 2026 (all times +05). Parent posts and flips PENDING to POSTED.
+
+| # | Post | Planned time | Status |
+|---|---|---|---|
+| 1 | (a) Overnight pipeline results | 08:45 | PENDING |
+| 2 | (f) Overnight build update | 08:50 | PENDING |
+| 3 | (b) Outreach safety note (before first message) | 08:55 | PENDING |
+| 4 | (i) Demo-day morning post | 09:30 | PENDING |
+| 5 | (g) Round 2 build update | 11:00 | PENDING |
+| 6 | (h) Round 2 hardening + demo prep update | 14:00 | PENDING |
+| 7 | (e) Demo announcement | 17:30 | PENDING |
+| 8 | (j) Post-demo results (fill blanks from channel log) | after 18:30 | PENDING |
+| - | (c) first message, (d1) win, (d2) walk-away, (d3) opt-out, batch summary, limit warning | as events happen | TEMPLATE |
+
+Rules: never post a placeholder; if a live number is 0, post 0. Simulations and LIVE
+results are never mixed in one number. No seller is contacted by this file; posting is
+the parent's job when the Telegram session is available.
 
 ## (a) Overnight pipeline results, post first
 
@@ -72,6 +97,17 @@ Hurmat birinchi o'rinda.
 EN: The seller asked not to continue. LIVE. We stopped the {item} conversation at once and will not message this seller again.
 ```
 
+## (d4) Template: negotiation outcome, scam blocked
+
+```
+Oldindan to'lov so'raldi, to'xtatdik. LIVE.
+{item} sotuvchisi tovarni ko'rmasdan oldindan pul yuborishni so'radi.
+Savdo oldindan to'lov qilmaydi: pul faqat uchrashuvda, tekshiruvdan keyin.
+Suhbat yopildi, xaridorga ogohlantirish ketdi. Pul yubormang.
+
+EN: Prepayment was requested, so we stopped. LIVE. The {item} seller asked for money before inspection. Savdo never prepays: payment only at a meeting, after checking the item. Conversation closed and the buyer was warned. Do not send money.
+```
+
 ## (e) Demo announcement, 18:00 today
 
 ```
@@ -109,9 +145,9 @@ Tunda Savdo kuchaydi.
 Endi agent sotuvchiga odamdek yozadi: o'zbekcha slang, ruscha va inglizcha ham bor.
 Qidiruv aniqroq: noto'g'ri model, aksessuar va arzon bait endi "best" bo'lmaydi.
 Narx sahifasi tayyor: tejashning 10 foizi, tejash bo'lmasa 0.
-265 test o'tdi. Sayt jonli: savdo-ai-production.up.railway.app
+382 test o'tdi. Sayt jonli: savdo-ai-production.up.railway.app
 
-EN: Overnight build update. Savdo now writes like a person (Uzbek slang, Russian, English), filters wrong models/accessories/bait strictly, and the pricing page is live: 10% of savings, 0 if no savings. 265 tests passing. Live at savdo-ai-production.up.railway.app
+EN: Overnight build update. Savdo now writes like a person (Uzbek slang, Russian, English), filters wrong models/accessories/bait strictly, and the pricing page is live: 10% of savings, 0 if no savings. 382 tests passing. Live at savdo-ai-production.up.railway.app
 ```
 
 ## (g) Round 2 build update
@@ -122,10 +158,56 @@ Sotuvchilar uchun alohida sahifa: /seller. STOP deb yozsa, agent darrov to'xtayd
 Har bir kartada risk tekshiruvi bor: juda arzon yoki oldindan to'lov so'ragan e'lon "best" bo'lmaydi.
 To'lovdan keyin demo hisob-faktura, chek va tejash kartasi chiqadi. Tejash bo'lmasa to'lov 0.
 Bozor narx oralig'i ham ko'rinadi: eng arzon ishonchli narx, o'rtacha va sizning byudjetingiz.
-364 test o'tdi. Sayt: savdo-ai-production.up.railway.app
+382 test o'tdi. Sayt: savdo-ai-production.up.railway.app
 
-EN: Round 2. Seller page at /seller with one-word STOP opt-out. Every card carries a risk check; high-risk listings never become Best. Demo invoice, receipt and savings proof card after payment; no savings means no fee. Market price band shows floor, median and your budget. 364 tests passing.
+EN: Round 2. Seller page at /seller with one-word STOP opt-out. Every card carries a risk check; high-risk listings never become Best. Demo invoice, receipt and savings proof card after payment; no savings means no fee. Market price band shows floor, median and your budget. 382 tests passing.
 ```
 
-## (h) round 2 hardening update (ready to post)
-Savdo AI tungi yangilanish: sotuvchilar uchun alohida sahifa (/seller) tayyor, har bir kartada risk tekshiruvi va "nega bu eng yaxshi variant" izohi bor. Narx bandi bozorning haqiqiy oralig'ini ko'rsatadi. To'lovdan keyin demo chek va tejash kartasi chiqadi. 371 ta test yashil. Jonli demo bugun 18:00 da.
+## (h) Round 2 hardening + demo prep update
+
+```
+Savdo demo kuniga tayyor.
+Har bir kartada risk tekshiruvi va "nega bu eng yaxshi variant" izohi bor. Narx bandi bozorning haqiqiy oralig'ini ko'rsatadi.
+Internet yoki manbalar uzilsa ham demo to'xtamaydi: zaxira rejim bugun ertalab olingan 3 ta demo holatni "cached demo data" yozuvi bilan ko'rsatadi. Yolg'on raqam yo'q.
+382 ta test yashil. Jonli demo bugun 18:00 da.
+Sayt: savdo-ai-production.up.railway.app
+
+EN: Savdo is ready for demo day. Every card carries a risk check and a "why this is the best option" note, and the price band shows the real market range. If the network or sources drop, an offline fallback replays the 3 demo cases captured this morning, labeled cached demo data. 382 tests passing. Live demo today at 18:00.
+```
+
+## (i) Demo-day morning post
+
+```
+Bugun demo kuni. Soat 18:00 da Savdo jonli ishlaydi.
+Hakamlar nimani ko'radi:
+1. iPhone 15 Pro Max, byudjet $500: qidiruv, tekshiruv, savdolashish, eng yaxshi karta. Hozirgi jonli holat: 5,670,000 so'm, tejash 630,000, komissiya 63,000. E'lon real, savdolashish simulyatsiya, kartada yozilgan.
+2. Cobalt, byudjet 120 mln: yil, probeg, karobka va kraska tekshiriladi. Hozirgi holat: 112,045,572 so'm, tejash 12,449,508.
+3. iPhone 17 Pro Max, byudjet $500: byudjet yetmasa Savdo yolg'on kelishuv qilmaydi. Bozorning eng past narxi $899, farq $399.
+Kechagi tekshiruv: 100 ta real e'lon, 79 ta simulyatsiya kelishuvi, $41,431 simulyatsiya tejash. Bular simulyatsiya deb belgilangan.
+Real sotuvchilarga yozish 09:00 dan boshlanadi, qoidalar oldingi postda. Jonli natijalar shu kanalga LIVE deb yoziladi.
+Sayt: savdo-ai-production.up.railway.app
+Proof: savdo-ai-production.up.railway.app/proof
+
+EN: Demo day. Savdo runs live at 18:00 today. Judges will see: (1) iPhone 15 Pro Max on a $500 budget, currently 5,670,000 so'm, saves 630,000, fee 63,000; the listing is real, the negotiation is a labeled simulation. (2) Cobalt on 120 mln, currently 112,045,572, saves 12,449,508. (3) iPhone 17 on $500: honest budget gap, floor $899, gap $399. Overnight proof: 100 real listings, 79 simulated deals, $41,431 simulated savings, labeled. Live seller outreach starts at 09:00 under the safety rules in the previous post; live results land here labeled LIVE.
+```
+
+## (j) Post-demo results template (fill every blank from the channel log before posting)
+
+```
+Demo tugadi. Raqamlar halol, ikki qismda.
+
+JONLI (bugun real sotuvchilar bilan):
+Yozilgan sotuvchilar: {live_contacted}. Javoblar: {live_replies}. Kelishuvlar: {live_deals}. Kelishmadi: {live_walk_aways}. Javob yo'q: {live_no_reply}. Suhbat yozuvlari: {live_transcripts} ta.
+Eng yaxshi jonli natija: {live_best_item}: {live_best_seller_price} dan {live_best_agreed_price} ga, tejash {live_best_saved}. (Kelishuv bo'lmasa shu qatorga "hali kelishuv yo'q" deb yoziladi.)
+Demo qanday o'tdi: {demo_outcome}.
+
+SIMULYATSIYA (real e'lonlarda dvigatel sinovi, alohida turadi):
+100 ta real e'lon tekshirildi. 79 ta simulyatsiya kelishuvi, 10 ta chiqib ketish. Simulyatsiya tejash: $41,431.06.
+Simulyatsiya raqamini jonli natija bilan aralashtirmaymiz.
+
+Keyingi qadam: {next_step}.
+Sayt: savdo-ai-production.up.railway.app
+Proof: savdo-ai-production.up.railway.app/proof
+
+EN: Demo done. Honest numbers in two parts. LIVE (real sellers today): contacted {live_contacted}, replies {live_replies}, deals {live_deals}, walk-aways {live_walk_aways}, no reply {live_no_reply}, transcripts {live_transcripts}. Best live result: {live_best_item} from {live_best_seller_price} to {live_best_agreed_price}, saved {live_best_saved} (if no deal yet, this line says so). Demo outcome: {demo_outcome}. SIMULATION (engine test on real listings, kept separate): 100 listings analyzed, 79 simulated deals, 10 walk-aways, $41,431.06 simulated savings. Next step: {next_step}.
+```

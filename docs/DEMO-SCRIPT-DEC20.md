@@ -78,10 +78,14 @@ Optional 5-second line: "Searches and haggles earn Savdo Coins. Early access is 
 
 ## Fallback if a source is slow
 
-1. Keep narrating the stages for up to about 20 seconds. The warmed cache makes the three demo queries return fast; a slow first source is normal.
-2. If a run stalls, switch to /proof. It is precomputed from the pipeline run and renders instantly. Walk the iPhone and Cobalt cards there.
-3. If the network itself is the problem, play the 66-second video on /demo (or the local static/demo-video.mp4) and narrate over it. The video shows the same flow with voiceover and ends with a QR call to action.
-4. Never restart or redeploy mid-demo. Counters and caches reset on redeploy.
+1. Keep narrating the stages for up to about 20 seconds. The warmed cache makes the three demo queries return fast; a slow first source is normal. Rehearsal note (measured Dec 20): a full run lands in about 4-4.5s and the filtering/asking/haggling steps appear in one batch at the end, so narrate through the search seconds instead of waiting for each stage.
+2. If a run stalls or sources are down, switch to the offline tab `/?demo=offline` and re-click the same chip. It replays the 3 demo cases captured from live runs on Dec 20, labeled "cached demo data" on screen, and returns in under a second. Say the label out loud.
+3. If a run stalls, switch to /proof. It is precomputed from the pipeline run and renders instantly. Walk the iPhone and Cobalt cards there.
+4. If the network itself is the problem, open the local `static/offline-fallback.html` (same page at /offline when the app answers): proof numbers and the 3 cases, no network needed. Or play the 66-second video on /demo (or the local static/demo-video.mp4) and narrate over it.
+5. Never restart or redeploy mid-demo. Counters and caches reset on redeploy.
+
+Presenter one-pager with measured timings: docs/PRESENTER-CHEATSHEET-DEC20.md.
+If a run fails mid-demo, exact lines + verified numbers: docs/BACKUP-NUMBERS-CARD.md.
 
 ## Honest edge cases to say out loud if asked
 
