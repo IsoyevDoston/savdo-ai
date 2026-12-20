@@ -31,6 +31,7 @@ data/*
 !data/rehearsal_transcripts.jsonl
 !data/rehearsal_channel_posts.md
 !data/reply_playbooks.md
+!data/queue_freshness_dec20.md
 # Backups: masked snapshots only (scripts/backup_data.py leak-scans them).
 !data/backups/
 !data/backups/**

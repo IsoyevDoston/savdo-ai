@@ -185,7 +185,16 @@
         ]
       },
       "priority_score": 55.43,
-      "priority_rank": 1
+      "priority_rank": 1,
+      "freshness": {
+        "checked_at": "2026-12-20T09:42:05.568572+05:00",
+        "http_status": 200,
+        "live_status": "active",
+        "price_changed": false,
+        "title_changed": false,
+        "action": "kept_unchanged",
+        "notes": []
+      }
     },
     {
       "id": "66819440",
@@ -199,8 +208,8 @@
       "posted_at": "2026-11-18T17:37:36+05:00",
       "price_uzs": 6468862,
       "price_usd": 530.0,
-      "chars_line": "",
-      "chars_line_en": "",
+      "chars_line": "256 GB · Yakkasaroy",
+      "chars_line_en": "256 GB · Yakkasaroy",
       "characteristics": {
         "year": null,
         "mileage_km": null,
@@ -208,7 +217,7 @@
         "fuel": "",
         "paint_parts": null,
         "documents": null,
-        "storage_gb": null,
+        "storage_gb": 256,
         "battery_pct": null,
         "opened": null,
         "rooms": null,
@@ -224,8 +233,8 @@
       "failed_fields": [],
       "phone_masked": "+998 ** *** ** 33",
       "telegram_resolve": "pending_session",
-      "first_message_uz": "Assalomu alaykum! «Iphone 15pro max 256» e'loningizni ko'rdim (Ташкент, Яккасарайский район). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
-      "first_message_ru": "Здравствуйте! Видел ваше объявление «Iphone 15pro max 256» (Ташкент, Яккасарайский район). Ещё продаётся? Можно обсудить цену?",
+      "first_message_uz": "Assalomu alaykum! «Iphone 15pro max 256» e'loningizni ko'rdim (256 GB · Yakkasaroy). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+      "first_message_ru": "Здравствуйте! Видел ваше объявление «Iphone 15pro max 256» (256 GB · Yakkasaroy). Ещё продаётся? Можно обсудить цену?",
       "opening_offer_uzs": 5600000,
       "max_offer_uzs": 6400000,
       "simulation": {
@@ -262,7 +271,19 @@
         ]
       },
       "priority_score": 55.05,
-      "priority_rank": 2
+      "priority_rank": 2,
+      "freshness": {
+        "checked_at": "2026-12-20T09:42:05.568572+05:00",
+        "http_status": 200,
+        "live_status": "active",
+        "price_changed": false,
+        "title_changed": false,
+        "action": "kept_regenerated",
+        "notes": [
+          "regenerated: characteristics",
+          "storage_gb None -> 256"
+        ]
+      }
     },
     {
       "id": "66939631",
@@ -339,7 +360,16 @@
         ]
       },
       "priority_score": 55.02,
-      "priority_rank": 3
+      "priority_rank": 3,
+      "freshness": {
+        "checked_at": "2026-12-20T09:42:05.568572+05:00",
+        "http_status": 200,
+        "live_status": "active",
+        "price_changed": false,
+        "title_changed": false,
+        "action": "kept_unchanged",
+        "notes": []
+      }
     },
     {
       "id": "66992445",
@@ -416,7 +446,16 @@
         ]
       },
       "priority_score": 54.92,
-      "priority_rank": 4
+      "priority_rank": 4,
+      "freshness": {
+        "checked_at": "2026-12-20T09:42:05.568572+05:00",
+        "http_status": 200,
+        "live_status": "active",
+        "price_changed": false,
+        "title_changed": false,
+        "action": "kept_unchanged",
+        "notes": []
+      }
     },
     {
       "id": "67191625",
@@ -493,7 +532,16 @@
         ]
       },
       "priority_score": 54.88,
-      "priority_rank": 5
+      "priority_rank": 5,
+      "freshness": {
+        "checked_at": "2026-12-20T09:42:05.568572+05:00",
+        "http_status": 200,
+        "live_status": "active",
+        "price_changed": false,
+        "title_changed": false,
+        "action": "kept_unchanged",
+        "notes": []
+      }
     },
     {
       "id": "67105792",
@@ -570,7 +618,16 @@
         ]
       },
       "priority_score": 54.88,
-      "priority_rank": 6
+      "priority_rank": 6,
+      "freshness": {
+        "checked_at": "2026-12-20T09:42:05.568572+05:00",
+        "http_status": 200,
+        "live_status": "active",
+        "price_changed": false,
+        "title_changed": false,
+        "action": "kept_unchanged",
+        "notes": []
+      }
     },
     {
       "id": "67193815",
@@ -647,7 +704,16 @@
         ]
       },
       "priority_score": 54.88,
-      "priority_rank": 7
+      "priority_rank": 7,
+      "freshness": {
+        "checked_at": "2026-12-20T09:42:05.568572+05:00",
+        "http_status": 200,
+        "live_status": "active",
+        "price_changed": false,
+        "title_changed": false,
+        "action": "kept_unchanged",
+        "notes": []
+      }
     },
     {
       "id": "67192488",
@@ -724,7 +790,16 @@
         ]
       },
       "priority_score": 54.88,
-      "priority_rank": 8
+      "priority_rank": 8,
+      "freshness": {
+        "checked_at": "2026-12-20T09:42:05.568572+05:00",
+        "http_status": 200,
+        "live_status": "active",
+        "price_changed": false,
+        "title_changed": false,
+        "action": "kept_unchanged",
+        "notes": []
+      }
     },
     {
       "id": "67181736",
@@ -801,7 +876,16 @@
         ]
       },
       "priority_score": 54.88,
-      "priority_rank": 9
+      "priority_rank": 9,
+      "freshness": {
+        "checked_at": "2026-12-20T09:42:05.568572+05:00",
+        "http_status": 200,
+        "live_status": "active",
+        "price_changed": false,
+        "title_changed": false,
+        "action": "kept_unchanged",
+        "notes": []
+      }
     },
     {
       "id": "67193266",
@@ -878,7 +962,16 @@
         ]
       },
       "priority_score": 54.81,
-      "priority_rank": 10
+      "priority_rank": 10,
+      "freshness": {
+        "checked_at": "2026-12-20T09:42:05.568572+05:00",
+        "http_status": 200,
+        "live_status": "active",
+        "price_changed": false,
+        "title_changed": false,
+        "action": "kept_unchanged",
+        "notes": []
+      }
     },
     {
       "id": "67193179",
@@ -955,7 +1048,16 @@
         ]
       },
       "priority_score": 54.78,
-      "priority_rank": 11
+      "priority_rank": 11,
+      "freshness": {
+        "checked_at": "2026-12-20T09:42:05.568572+05:00",
+        "http_status": 200,
+        "live_status": "active",
+        "price_changed": false,
+        "title_changed": false,
+        "action": "kept_unchanged",
+        "notes": []
+      }
     },
     {
       "id": "64292688",
@@ -1032,7 +1134,16 @@
         ]
       },
       "priority_score": 54.75,
-      "priority_rank": 12
+      "priority_rank": 12,
+      "freshness": {
+        "checked_at": "2026-12-20T09:42:05.568572+05:00",
+        "http_status": 200,
+        "live_status": "active",
+        "price_changed": false,
+        "title_changed": false,
+        "action": "kept_unchanged",
+        "notes": []
+      }
     },
     {
       "id": "67106322",
@@ -1109,7 +1220,16 @@
         ]
       },
       "priority_score": 54.75,
-      "priority_rank": 13
+      "priority_rank": 13,
+      "freshness": {
+        "checked_at": "2026-12-20T09:42:05.568572+05:00",
+        "http_status": 200,
+        "live_status": "active",
+        "price_changed": false,
+        "title_changed": false,
+        "action": "kept_unchanged",
+        "notes": []
+      }
     },
     {
       "id": "66430067",
@@ -1186,7 +1306,16 @@
         ]
       },
       "priority_score": 54.71,
-      "priority_rank": 14
+      "priority_rank": 14,
+      "freshness": {
+        "checked_at": "2026-12-20T09:42:05.568572+05:00",
+        "http_status": 200,
+        "live_status": "active",
+        "price_changed": false,
+        "title_changed": false,
+        "action": "kept_unchanged",
+        "notes": []
+      }
     },
     {
       "id": "67012576",
@@ -1263,7 +1392,16 @@
         ]
       },
       "priority_score": 54.69,
-      "priority_rank": 15
+      "priority_rank": 15,
+      "freshness": {
+        "checked_at": "2026-12-20T09:42:05.568572+05:00",
+        "http_status": 200,
+        "live_status": "active",
+        "price_changed": false,
+        "title_changed": false,
+        "action": "kept_unchanged",
+        "notes": []
+      }
     },
     {
       "id": "66641766",
@@ -1340,7 +1478,16 @@
         ]
       },
       "priority_score": 54.68,
-      "priority_rank": 16
+      "priority_rank": 16,
+      "freshness": {
+        "checked_at": "2026-12-20T09:42:05.568572+05:00",
+        "http_status": 200,
+        "live_status": "active",
+        "price_changed": false,
+        "title_changed": false,
+        "action": "kept_unchanged",
+        "notes": []
+      }
     },
     {
       "id": "66833601",
@@ -1417,7 +1564,16 @@
         ]
       },
       "priority_score": 54.61,
-      "priority_rank": 17
+      "priority_rank": 17,
+      "freshness": {
+        "checked_at": "2026-12-20T09:42:05.568572+05:00",
+        "http_status": 200,
+        "live_status": "active",
+        "price_changed": false,
+        "title_changed": false,
+        "action": "kept_unchanged",
+        "notes": []
+      }
     },
     {
       "id": "67154930",
@@ -1494,7 +1650,16 @@
         ]
       },
       "priority_score": 54.61,
-      "priority_rank": 18
+      "priority_rank": 18,
+      "freshness": {
+        "checked_at": "2026-12-20T09:42:05.568572+05:00",
+        "http_status": 200,
+        "live_status": "active",
+        "price_changed": false,
+        "title_changed": false,
+        "action": "kept_unchanged",
+        "notes": []
+      }
     },
     {
       "id": "66580823",
@@ -1571,7 +1736,16 @@
         ]
       },
       "priority_score": 54.61,
-      "priority_rank": 19
+      "priority_rank": 19,
+      "freshness": {
+        "checked_at": "2026-12-20T09:42:05.568572+05:00",
+        "http_status": 200,
+        "live_status": "active",
+        "price_changed": false,
+        "title_changed": false,
+        "action": "kept_unchanged",
+        "notes": []
+      }
     },
     {
       "id": "67112835",
@@ -1648,7 +1822,19 @@
         ]
       },
       "priority_score": 54.58,
-      "priority_rank": 20
+      "priority_rank": 20,
+      "freshness": {
+        "checked_at": "2026-12-20T09:42:05.568572+05:00",
+        "http_status": 200,
+        "live_status": "active",
+        "price_changed": false,
+        "title_changed": false,
+        "action": "dropped_ineligible",
+        "notes": [
+          "mileage_km 2022 -> 108000 (structured OLX param)",
+          "verdict=fails"
+        ]
+      }
     },
     {
       "id": "66140864",
@@ -1725,7 +1911,16 @@
         ]
       },
       "priority_score": 54.54,
-      "priority_rank": 21
+      "priority_rank": 21,
+      "freshness": {
+        "checked_at": "2026-12-20T09:42:05.568572+05:00",
+        "http_status": 200,
+        "live_status": "active",
+        "price_changed": false,
+        "title_changed": false,
+        "action": "kept_unchanged",
+        "notes": []
+      }
     },
     {
       "id": "66999710",
@@ -1802,7 +1997,16 @@
         ]
       },
       "priority_score": 54.54,
-      "priority_rank": 22
+      "priority_rank": 22,
+      "freshness": {
+        "checked_at": "2026-12-20T09:42:05.568572+05:00",
+        "http_status": 200,
+        "live_status": "active",
+        "price_changed": false,
+        "title_changed": false,
+        "action": "kept_unchanged",
+        "notes": []
+      }
     },
     {
       "id": "67010549",
@@ -1879,7 +2083,16 @@
         ]
       },
       "priority_score": 54.53,
-      "priority_rank": 23
+      "priority_rank": 23,
+      "freshness": {
+        "checked_at": "2026-12-20T09:42:05.568572+05:00",
+        "http_status": 200,
+        "live_status": "active",
+        "price_changed": false,
+        "title_changed": false,
+        "action": "kept_unchanged",
+        "notes": []
+      }
     },
     {
       "id": "66782319",
@@ -1956,7 +2169,16 @@
         ]
       },
       "priority_score": 54.53,
-      "priority_rank": 24
+      "priority_rank": 24,
+      "freshness": {
+        "checked_at": "2026-12-20T09:42:05.568572+05:00",
+        "http_status": 200,
+        "live_status": "active",
+        "price_changed": false,
+        "title_changed": false,
+        "action": "kept_unchanged",
+        "notes": []
+      }
     },
     {
       "id": "67145323",
@@ -2033,7 +2255,18 @@
         ]
       },
       "priority_score": 54.48,
-      "priority_rank": 25
+      "priority_rank": 25,
+      "freshness": {
+        "checked_at": "2026-12-20T09:42:05.568572+05:00",
+        "http_status": 410,
+        "live_status": "removed_by_user",
+        "price_changed": null,
+        "title_changed": null,
+        "action": "dropped_dead",
+        "notes": [
+          "OLX status removed_by_user (HTTP 410)"
+        ]
+      }
     },
     {
       "id": "62041046",
@@ -2110,7 +2343,16 @@
         ]
       },
       "priority_score": 54.48,
-      "priority_rank": 26
+      "priority_rank": 26,
+      "freshness": {
+        "checked_at": "2026-12-20T09:42:05.568572+05:00",
+        "http_status": 200,
+        "live_status": "active",
+        "price_changed": false,
+        "title_changed": false,
+        "action": "kept_unchanged",
+        "notes": []
+      }
     },
     {
       "id": "67139356",
@@ -2187,7 +2429,16 @@
         ]
       },
       "priority_score": 54.42,
-      "priority_rank": 27
+      "priority_rank": 27,
+      "freshness": {
+        "checked_at": "2026-12-20T09:42:05.568572+05:00",
+        "http_status": 200,
+        "live_status": "active",
+        "price_changed": false,
+        "title_changed": false,
+        "action": "kept_unchanged",
+        "notes": []
+      }
     },
     {
       "id": "65861247",
@@ -2264,7 +2515,16 @@
         ]
       },
       "priority_score": 54.42,
-      "priority_rank": 28
+      "priority_rank": 28,
+      "freshness": {
+        "checked_at": "2026-12-20T09:42:05.568572+05:00",
+        "http_status": 200,
+        "live_status": "active",
+        "price_changed": false,
+        "title_changed": false,
+        "action": "kept_unchanged",
+        "notes": []
+      }
     },
     {
       "id": "66979731",
@@ -2341,7 +2601,16 @@
         ]
       },
       "priority_score": 54.38,
-      "priority_rank": 29
+      "priority_rank": 29,
+      "freshness": {
+        "checked_at": "2026-12-20T09:42:05.568572+05:00",
+        "http_status": 200,
+        "live_status": "active",
+        "price_changed": false,
+        "title_changed": false,
+        "action": "kept_unchanged",
+        "notes": []
+      }
     },
     {
       "id": "66992689",
@@ -2418,7 +2687,16 @@
         ]
       },
       "priority_score": 54.35,
-      "priority_rank": 30
+      "priority_rank": 30,
+      "freshness": {
+        "checked_at": "2026-12-20T09:42:05.568572+05:00",
+        "http_status": 200,
+        "live_status": "active",
+        "price_changed": false,
+        "title_changed": false,
+        "action": "kept_unchanged",
+        "notes": []
+      }
     },
     {
       "id": "67014653",
@@ -2432,11 +2710,11 @@
       "posted_at": "2026-12-04T22:59:47+05:00",
       "price_uzs": 78114560,
       "price_usd": 6400.0,
-      "chars_line": "avtomat · 3 ming km · benzin",
-      "chars_line_en": "automatic · 3,201 km · petrol",
+      "chars_line": "avtomat · 132 ming km · benzin · Yunusobod",
+      "chars_line_en": "automatic · 132,000 km · petrol · Yunusobod",
       "characteristics": {
         "year": 2017,
-        "mileage_km": 3201,
+        "mileage_km": 132000,
         "transmission": "automatic",
         "fuel": "petrol",
         "paint_parts": null,
@@ -2457,8 +2735,8 @@
       "failed_fields": [],
       "phone_masked": "+998 ** *** ** 65",
       "telegram_resolve": "pending_session",
-      "first_message_uz": "Assalomu alaykum! «Нексия 3. Nexia 3 белого цвета. ок ранг 2017 йил 132 минг пробег  ,» e'loningizni ko'rdim (avtomat · 3 ming km · benzin). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
-      "first_message_ru": "Здравствуйте! Видел ваше объявление «Нексия 3. Nexia 3 белого цвета. ок ранг 2017 йил 132 минг пробег  ,» (автомат · 3 тыс. км · бензин). Ещё продаётся? Можно обсудить цену?",
+      "first_message_uz": "Assalomu alaykum! «Нексия 3. Nexia 3 белого цвета. ок ранг 2017 йил 132 минг пробег  ,» e'loningizni ko'rdim (avtomat · 132 ming km · benzin · Yunusobod). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+      "first_message_ru": "Здравствуйте! Видел ваше объявление «Нексия 3. Nexia 3 белого цвета. ок ранг 2017 йил 132 минг пробег  ,» (автомат · 132 тыс. км · бензин · Yunusobod). Ещё продаётся? Можно обсудить цену?",
       "opening_offer_uzs": 68700000,
       "max_offer_uzs": 90000000,
       "simulation": {
@@ -2495,7 +2773,19 @@
         ]
       },
       "priority_score": 54.34,
-      "priority_rank": 31
+      "priority_rank": 31,
+      "freshness": {
+        "checked_at": "2026-12-20T09:42:05.568572+05:00",
+        "http_status": 200,
+        "live_status": "active",
+        "price_changed": false,
+        "title_changed": false,
+        "action": "promoted",
+        "notes": [
+          "mileage_km 3201 -> 132000 (structured OLX param)",
+          "regenerated: characteristics"
+        ]
+      }
     },
     {
       "id": "67184608",
@@ -2572,7 +2862,18 @@
         ]
       },
       "priority_score": 54.34,
-      "priority_rank": 32
+      "priority_rank": 32,
+      "freshness": {
+        "checked_at": "2026-12-20T09:42:05.568572+05:00",
+        "http_status": 200,
+        "live_status": "active",
+        "price_changed": false,
+        "title_changed": false,
+        "action": "skipped_ineligible",
+        "notes": [
+          "same seller already in queue (one conversation per seller)"
+        ]
+      }
     },
     {
       "id": "67183817",
@@ -2649,7 +2950,16 @@
         ]
       },
       "priority_score": 54.34,
-      "priority_rank": 33
+      "priority_rank": 33,
+      "freshness": {
+        "checked_at": "2026-12-20T09:42:05.568572+05:00",
+        "http_status": 200,
+        "live_status": "active",
+        "price_changed": false,
+        "title_changed": false,
+        "action": "promoted",
+        "notes": []
+      }
     },
     {
       "id": "66948665",
@@ -7912,5 +8222,21 @@
       "priority_score": 25.0,
       "priority_rank": 100
     }
-  ]
+  ],
+  "freshness_refresh": {
+    "checked_at": "2026-12-20T09:42:05.568572+05:00",
+    "counts": {
+      "checked": 30,
+      "live": 29,
+      "dead": 1,
+      "price_changed": 0,
+      "title_changed": 0,
+      "dropped": 2,
+      "replaced": 2,
+      "regenerated": 1,
+      "unverified": 0
+    },
+    "log": "data/queue_freshness_dec20.md",
+    "totals_note": "Totals remain the generation snapshot (2026-12-20T05:23:42.984930+05:00); freshness corrections that flip a verdict are recorded per item under freshness and remove the listing from the queue."
+  }
 }
