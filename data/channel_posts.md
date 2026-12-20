@@ -126,3 +126,6 @@ Bozor narx oralig'i ham ko'rinadi: eng arzon ishonchli narx, o'rtacha va sizning
 
 EN: Round 2. Seller page at /seller with one-word STOP opt-out. Every card carries a risk check; high-risk listings never become Best. Demo invoice, receipt and savings proof card after payment; no savings means no fee. Market price band shows floor, median and your budget. 364 tests passing.
 ```
+
+## (h) round 2 hardening update (ready to post)
+Savdo AI tungi yangilanish: sotuvchilar uchun alohida sahifa (/seller) tayyor, har bir kartada risk tekshiruvi va "nega bu eng yaxshi variant" izohi bor. Narx bandi bozorning haqiqiy oralig'ini ko'rsatadi. To'lovdan keyin demo chek va tejash kartasi chiqadi. 371 ta test yashil. Jonli demo bugun 18:00 da.

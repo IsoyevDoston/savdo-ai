@@ -83,6 +83,12 @@ Optional 5-second line: "Searches and haggles earn Savdo Coins. Early access is 
 3. If the network itself is the problem, play the 66-second video on /demo (or the local static/demo-video.mp4) and narrate over it. The video shows the same flow with voiceover and ends with a QR call to action.
 4. Never restart or redeploy mid-demo. Counters and caches reset on redeploy.
 
+## Honest edge cases to say out loud if asked
+
+- Battery minimums: "iPhone 15 Pro Max, batareya 90" parses the 90% floor even without a % sign. Listings that do not state battery go to clarification and stay unconfirmed; Savdo does not invent a battery number to force a deal.
+- Rent: shared/roommate listings fail a normal flat request; per-day rentals (kunlik/sutka) fail a monthly budget. They only pass when the buyer explicitly asks for shared or daily.
+- Strict filters can honestly find no deal (for example some Nexia/Spark budgets). Then the budget-gap panel shows the market floor and the gap instead of a fake agreement.
+
 ## Q&A answers
 
 **How do you make money?**
