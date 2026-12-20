@@ -1811,6 +1811,52 @@ class Handler(BaseHTTPRequestHandler):
         if parsed.path == "/api/waitlist":
             self._send_json({"ok": True, **stats.waitlist_status()})
             return
+        if parsed.path == "/api/export":
+            # Token-gated full export for backups (round 5). Disabled
+            # (404) unless SAVDO_EXPORT_TOKEN is set on the server;
+            # the token is compared in constant time and never logged.
+            import hmac as _hmac
+            import os as _os
+            from datetime import datetime as _dt, timezone as _tz
+
+            expected = _os.environ.get("SAVDO_EXPORT_TOKEN", "").strip()
+            given = (self.headers.get("X-Savdo-Export-Token") or "").strip()
+            if not expected:
+                self._send_json({"ok": False, "error": "export disabled"},
+                                status=404)
+                return
+            if not given or not _hmac.compare_digest(given, expected):
+                self._send_json({"ok": False, "error": "unauthorized"},
+                                status=401)
+                return
+            proof_path = (_os.environ.get("SAVDO_PROOF_LOG", "").strip()
+                          or _os.path.join(
+                              _os.environ.get("SAVDO_DATA_DIR", "").strip()
+                              or "data", "proof_log.jsonl"))
+            proof_records = []
+            try:
+                from bot.outreach import ProofLog
+
+                proof_records = ProofLog(proof_path).read_all()
+            except Exception:
+                proof_records = []
+            suppression = []
+            try:
+                from bot.suppression import load_suppressions
+
+                suppression = sorted(
+                    {"kind": kind, "sha256": digest}
+                    for kind, digest in load_suppressions())
+            except Exception:
+                suppression = []
+            self._send_json({
+                "ok": True,
+                "exported_at": _dt.now(_tz.utc).isoformat(),
+                **stats.export_snapshot(),
+                "proof_log": proof_records,
+                "suppression": suppression,
+            })
+            return
         if parsed.path == "/proof":
             self._send(pages.render_proof(_page, _header, lang), "text/html; charset=utf-8")
             return

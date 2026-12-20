@@ -23,7 +23,17 @@ backup copies them so a snapshot is self-contained.
 
 ## What can and cannot be pulled over HTTP today
 
-There is **no export endpoint**. Public reads:
+**Token-gated export (shipped Dec 20, round 5):** `GET /api/export`
+returns counters, waitlist entries, feedback, the full proof log
+(phones already masked at write), and suppression hashes. It is
+disabled (404) unless `SAVDO_EXPORT_TOKEN` is set on the server, and
+requires that token in the `X-Savdo-Export-Token` header (constant-time
+compare; wrong token gets 401). To enable: set `SAVDO_EXPORT_TOKEN`
+in Railway Variables to a long random value, redeploy, then
+`curl -H "X-Savdo-Export-Token: ..." .../api/export`. Treat the
+response as secret-bearing (real contacts): store outside git, 0600.
+
+Public reads (no token):
 
 - `GET /api/waitlist` - stored count + by-category. Contacts are never
   returned (by design, `stats.waitlist_status`).
@@ -56,11 +66,9 @@ render, masked), counter history (only current totals render).
    secret-bearing (it contains real contacts): store it outside git,
    0600, and feed it to `backup_data.py --data-dir` to produce the
    masked, committable snapshot.
-3. **Recommended code change (not built yet, needs parent/David go):** an
-   authenticated export endpoint (token header, constant-time compare)
-   returning masked-by-default JSON, so backups stop depending on
-   dashboard access. Until then, schedule a volume snapshot before every
-   deploy and a masked backup after every outreach day.
+3. **Authenticated export endpoint (built Dec 20, round 5):** see
+   above. With the token set, backups no longer depend on dashboard
+   access; keep the volume snapshot before risky deploys anyway.
 
 ## Backup procedure
 

@@ -30,7 +30,7 @@ Site: savdo-ai-production.up.railway.app · Offline mode: savdo-ai-production.up
 - "14% of online shoppers name Telegram their most-used shopping service (RGCA survey, Feb 2024). OLX reports 5.4M monthly users and 2.2M listings in Uzbekistan (OLX Group, Aug 2025), and Telegram reaches over 70% of the population (U.S. ITA eCommerce guide, Dec 2025)."
 - Slide 6's "1 in 4 buys via Telegram" has no primary source; if asked: "We could not verify it, so we replaced it with the sourced 14%."
 - Real estate (slide 11): "Apartment purchase is in build: the structured request and waitlist are live at /realestate; the agent buys cars and phones and handles rent today."
-- Tests: read the count on /proof before the demo (505 in the round-5 repo count, proof.json); one script recomputes every number.
+- Tests: read the count on /proof before the demo (508 in the round-5 repo count, proof.json); one script recomputes every number.
 
 ## Numbers to say (exact, verified live Dec 20 morning)
 

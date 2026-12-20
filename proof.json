@@ -1,5 +1,5 @@
 {
- "tests_total": 505,
+ "tests_total": 508,
  "tests_per_file": {
   "test_adversarial.py": 23,
   "test_agent_run.py": 5,
@@ -9,6 +9,7 @@
   "test_buyer_bot_i18n.py": 20,
   "test_deck_alignment.py": 28,
   "test_engine.py": 11,
+  "test_export.py": 3,
   "test_gemini_writer.py": 16,
   "test_growth.py": 12,
   "test_humanizer.py": 26,

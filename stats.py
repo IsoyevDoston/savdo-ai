@@ -110,7 +110,7 @@ def validate_contact(contact: str) -> tuple[str, str]:
     digits = re.sub(r"[\s\-()]", "", raw)
     if _PHONE_RE.match(digits):
         return "phone", digits
-    raise ValueError("enter a Telegram username (@yourname), an email, or a phone like +998901234567")
+    raise ValueError("enter a Telegram username (@yourname), an email, or a phone like +998 90 *** ** 67")
 
 
 def _waitlist_entries(data: dict | None = None) -> list[dict]:
@@ -142,6 +142,21 @@ def _waitlist_entries(data: dict | None = None) -> list[dict]:
         if contact and contact not in seen:
             seen[contact] = entry
     return list(seen.values())
+
+
+def export_snapshot() -> dict:
+    """Full data export for the token-gated /api/export endpoint only.
+
+    Includes waitlist contacts: callers must authenticate first.
+    Public surfaces keep using waitlist_status()/counters().
+    """
+    with _LOCK:
+        data = _load()
+        return {
+            "counters": dict(data["counters"]),
+            "waitlist": _waitlist_entries(data),
+            "feedback": list(data["feedback"]),
+        }
 
 
 def waitlist_status() -> dict:
