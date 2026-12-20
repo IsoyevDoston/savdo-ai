@@ -258,14 +258,23 @@ def _pipeline_card(it: dict) -> str:
     phone = it.get("phone_masked")
     phone_html = (f"<p class='line'>Seller phone: <strong>{html.escape(str(phone))}</strong> "
                   "(full number opens after payment)</p>") if phone else ""
-    first_msg = (it.get("first_message_uz") or "").strip()
+    # Show the exact casual wording Savdo sends (human voice layer);
+    # seller lines stay as the simulated seller wrote them.
+    from engine.humanizer import detect_language, humanize_message
+    _lang = detect_language(it.get("title") or "")
+    _src = it.get(f"first_message_{_lang}") or it.get("first_message_uz") or ""
+    first_msg = humanize_message(_src, language=_lang,
+                                 listing_text=it.get("title") or "").strip()
     first_html = (f"<p class='line'>First message ready: “{html.escape(first_msg[:160])}”</p>"
                   if first_msg else "")
     transcript = sim.get("transcript") or []
     chat = ""
     if transcript:
+        humanized = [[str(w), humanize_message(str(t),
+                                               listing_text=it.get("title") or "")
+                      if str(w) == "bot" else str(t)] for w, t in transcript]
         chat = ("<details><summary>See the simulated negotiation</summary>"
-                + _transcript_bubbles([[str(w), str(t)] for w, t in transcript])
+                + _transcript_bubbles(humanized)
                 + "</details>")
     kind = it.get("request_label") or it.get("verdict") or "listing"
     rank = it.get("priority_rank")
