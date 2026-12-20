@@ -103,7 +103,8 @@ class ResultCard:
             "commission": fmt_uzs(self.commission_uzs),
             "commission_note": (
                 "10% of savings, pay only on success" if self.commission_uzs
-                else "No savings, commission 0"
+                else "Savings are small, so the 10% commission rounds to 0"
+                if self.savings_uzs else "No savings, commission 0"
             ),
             "status": self.status,
             "outcome": self.outcome,
@@ -434,7 +435,10 @@ def demo_pay(card_id: str) -> ResultCard | None:
     # The contact opens only through the commission step on a real
     # agreed deal. A no-deal or unconfirmed card has no commission to
     # pay, so a direct POST must not reveal its contact for free.
-    if card.outcome != "agreed" or not card.commission_uzs:
+    # An agreed deal whose tiny savings round the 10% fee to 0
+    # (savings under ~5,000 so'm) unlocks free through the same
+    # step: the fee is honestly 0, not a locked contact (judge R6).
+    if card.outcome != "agreed":
         return None
     card.paid = True
     return card

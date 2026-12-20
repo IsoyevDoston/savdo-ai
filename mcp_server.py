@@ -240,11 +240,21 @@ def tool_search_listings(args: dict) -> dict:
 
 
 def tool_haggle_simulate(args: dict) -> dict:
+    import math
+
+    from search.normalize import MAX_PLAUSIBLE_UZS
+
     title = str(args.get("listing_title") or "").strip()
-    seller_usd = float(args.get("seller_price_usd") or 0)
-    max_usd = float(args.get("max_price_usd") or 0)
+    try:
+        seller_usd = float(args.get("seller_price_usd") or 0)
+        max_usd = float(args.get("max_price_usd") or 0)
+    except (TypeError, ValueError):
+        raise ValueError("seller_price_usd and max_price_usd must be numbers")
     lang = str(args.get("language") or "uz")
-    if not title or seller_usd <= 0 or max_usd <= 0:
+    cap_usd = MAX_PLAUSIBLE_UZS / uzs_per_usd()
+    if not title or not math.isfinite(seller_usd) or not math.isfinite(max_usd) \
+            or seller_usd <= 0 or max_usd <= 0 \
+            or seller_usd > cap_usd or max_usd > cap_usd:
         raise ValueError("listing_title, seller_price_usd and max_price_usd are required")
     if lang not in ("uz", "ru", "en"):
         lang = "uz"

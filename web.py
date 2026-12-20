@@ -254,6 +254,7 @@ _NOTE_KEYS = {
 
 _REASON_KEYS = {
     "Service, not a phone": "reason_service",
+    "Does not match your request": "reason_mismatch",
     "Accessory, not a phone": "reason_accessory",
     "Parts/accessory, not a car": "reason_parts",
     "Motorcycle, not a car": "reason_moto",
@@ -506,10 +507,22 @@ def render_card_html(card: dict, lang: str = "en") -> str:
             f"<div class='kv'><span>{e(s.get('card_seller', 'Seller'))}</span><b>{e(card['seller_contact'] or s.get('card_via_listing', 'via listing link'))}</b></div>"
             f"<p class='paid-note'>{e(s.get('card_paid_note', 'Demo payment successful (Click/Payme simulation, no real money). Contact revealed.'))}</p>"
         )
-    elif card["contact_gated"] and not card.get("commission_uzs"):
+    elif card["contact_gated"] and not card.get("commission_uzs") \
+            and card.get("outcome") != "agreed":
         contact_html = (
             f"<div class='kv'><span>{e(s.get('card_seller', 'Seller'))}</span><b class='gated'>{e(s.get('card_hidden', 'hidden until payment'))}</b></div>"
             f"<p class='line'>{e(s.get('card_nodeal_note', 'No deal and no savings, so there is nothing to pay. Savdo only earns when you save.'))}</p>"
+        )
+    elif card["contact_gated"] and not card.get("commission_uzs"):
+        # Agreed deal, fee rounds to 0: free unlock through the
+        # same commission step (judge R6).
+        contact_html = (
+            f"<div class='kv'><span>{e(s.get('card_seller', 'Seller'))}</span><b class='gated'>{e(s.get('card_hidden', 'hidden until payment'))}</b></div>"
+            f"<p class='line'>{e(s.get('card_free_unlock', 'Savings are small, so the 10% commission rounds to 0. The contact opens free.'))}</p>"
+            "<form action='/card/pay' method='post' style='margin-top:12px'>"
+            f"<input type='hidden' name='card_id' value='{e(card['id'], quote=True)}'>"
+            f"<input type='hidden' name='lang' value='{e(lang, quote=True)}'>"
+            f"<button type='submit' class='paybtn'>{e(s.get('card_pay_btn', 'Pay 10% (demo)'))}: {e(card['commission'] or '0')}</button></form>"
         )
     elif card["contact_gated"]:
         contact_html = (
@@ -572,6 +585,8 @@ def render_card_html(card: dict, lang: str = "en") -> str:
         why_html = f"<p class='line'><strong>{e(s.get('card_why_best', 'Why this is the best option'))}</strong></p><ul class='line'>{items}</ul>"
     comm_note = (s.get("comm_note_success", "10% of savings, pay only on success")
                  if card.get("commission_uzs")
+                 else s.get("card_free_unlock", "Savings are small, so the 10% commission rounds to 0. The contact opens free.")
+                 if card.get("savings_uzs")
                  else s.get("comm_note_zero", "No savings, commission 0"))
     return (
         "<article class='card'>"

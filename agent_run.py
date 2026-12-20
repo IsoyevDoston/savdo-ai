@@ -289,6 +289,32 @@ def must_haves_warnings(text: str) -> list[str]:
     return warnings
 
 
+def _parse_usd_amount(raw: str) -> float | None:
+    """Console budget text -> USD float, locale-safe.
+
+    "500,50" is five hundred and a half dollars in this market's
+    decimal-comma writing, never 50,050 (judge simulation Dec 20:
+    stripping commas made the budget 100x and could agree above the
+    buyer's real max). "1,000" and "1 000" are thousands. Non-finite
+    values (inf/nan) are no budget, never a crash.
+    """
+    import math
+
+    text = str(raw or "").strip().replace("\u00a0", " ").replace("$", "").strip()
+    text = text.replace(" ", "")
+    if not text:
+        return None
+    if re.fullmatch(r"\d+,\d{1,2}", text):
+        text = text.replace(",", ".")
+    elif re.fullmatch(r"\d{1,3}(,\d{3})+(\.\d+)?", text):
+        text = text.replace(",", "")
+    try:
+        value = float(text)
+    except ValueError:
+        return None
+    return value if math.isfinite(value) else None
+
+
 def build_request(params: dict) -> BuyerRequest:
     """Agent Console input (free text + budget) -> structured request.
 
@@ -350,15 +376,17 @@ def build_request(params: dict) -> BuyerRequest:
 
     # Budget precedence: budget_usd (console) > budget_uzs > budget
     # (mln UZS in the structured form) > budget parsed from free text.
-    usd_raw = str(params.get("budget_usd") or "").replace(",", "").strip()
+    usd_raw = str(params.get("budget_usd") or "").strip()
     if usd_raw:
         from search.normalize import MAX_PLAUSIBLE_UZS, uzs_per_usd
-        try:
-            value = int(round(float(usd_raw) * uzs_per_usd()))
+
+        usd = _parse_usd_amount(usd_raw)
+        if usd is not None:
+            value = int(round(usd * uzs_per_usd()))
             # Negative, zero and absurd console budgets are no budget.
             req.budget_uzs = value if 0 < value <= MAX_PLAUSIBLE_UZS else None
-        except ValueError:
-            pass
+        else:
+            req.budget_uzs = None
     elif _present("budget_uzs"):
         # budget_uzs is literal so'm (API semantics). The mln
         # scaling in parse_budget_uzs belongs to the structured
@@ -930,7 +958,28 @@ def _execute(run: dict, sources=None, seller_factory=None):
                 if _r.get("url") in _agreed_urls:
                     _r["url"] = None
                     _r["url_gated"] = True
+        # Annotate search-grid rows with the filter verdict so a
+        # wrong-room or wrong-model listing never reads as a clean
+        # recommendation (judge R6): matches first, mismatches keep
+        # their place but carry an honest reason.
+        _verdict_by_url = {}
+        for _f in flows:
+            if _f.listing.url:
+                _verdict_by_url[_f.listing.url] = (
+                    _f.verdict_status != "fails"
+                    and _f.outcome != "filter_fail")
+        for _r in search["results"]:
+            _matches = _verdict_by_url.get(_r.get("url"), True)
+            _r["matches_request"] = bool(_matches)
+            if not _matches:
+                _r["reason"] = "Does not match your request"
+        search["results"].sort(key=lambda r: not r["matches_request"])
         budget_gap = _budget_gap(search["results"], request)
+        if any(c.outcome == "agreed" for c in cards):
+            # A deal inside budget contradicts a budget-gap panel:
+            # the floor rule excluded the dealt listing, but the
+            # buyer has a deal, so there is no gap to explain.
+            budget_gap = None
         price_band = _price_band(search["results"], request)
         # Only a clean agreed card may be called "best". A flagged,
         # unconfirmed or no-deal card first in the list is not a best

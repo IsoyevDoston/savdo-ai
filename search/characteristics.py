@@ -78,6 +78,9 @@ _SHARED_MARKERS = (
     "qizlarga", "qizlar uchun", "qiz olamiz", "qizlarni olamiz",
     "девушкам", "для девушек", "девушек бер", "yigitlarga", "парням",
     "для парней", "studentlarga", "talabalarga", "для студентов", "студентам",
+    # "4 bola olamiz" (we take 4 guys) roommate posts (judge R6).
+    "bola olamiz", "bolalarni olamiz", "yigit olamiz", "yigitlarni olamiz",
+    "sheriklikka", "sherik olamiz", "birga turish", "birga yashashga",
 )
 # Tashkent districts: variant spellings (Latin/Cyrillic) -> canonical name.
 _DISTRICT_VARIANTS = {
@@ -434,7 +437,8 @@ def classify(chars: Characteristics, request: BuyerRequest) -> FilterVerdict:
     # missing battery data.
     if request.category == "phone" and not chars.model_seen \
             and not chars.model_brand \
-            and (chars.rooms or chars.area_sqm or chars.floor):
+            and (chars.rooms or chars.area_sqm or chars.floor
+                 or chars.car_model):
         check("category", "fail")
     elif request.category == "car" and chars.model_seen \
             and not chars.car_model:

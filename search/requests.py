@@ -269,7 +269,14 @@ class BuyerRequest:
             return str(value).strip()
 
         category = g("category", "car").lower()
-        budget = parse_budget_uzs(g("budget_uzs") or g("budget"))
+        if g("budget_uzs"):
+            # budget_uzs is literal so'm everywhere (API + MCP
+            # schema). Only the form's "budget" field means mln:
+            # budget_uzs=500 must never become 500 mln (judge R6).
+            raw_uzs = _int_or_none(g("budget_uzs"))
+            budget = raw_uzs if raw_uzs and 0 < raw_uzs <= MAX_PLAUSIBLE_UZS else None
+        else:
+            budget = parse_budget_uzs(g("budget"))
         mileage = _int_or_none(g("max_mileage_km") or g("mileage"))
         if mileage is not None and mileage < 1000:  # typed in thousands
             mileage *= 1000

@@ -87,6 +87,22 @@ def test_demo_pay_reveals_contact_and_link():
     assert d["url_gated"] is False
 
 
+def test_tiny_savings_deal_unlocks_free_not_locked_forever():
+    # Savings of 4,000 so'm round the 10% fee to 0; the contact
+    # must still open through the commission step (judge R6).
+    card = ResultCard(
+        id="judge-tiny", title="iPhone 15", characteristics_line="",
+        seller_price_uzs=5_200_000, agreed_price_uzs=5_196_000,
+        seller_contact="@seller_test", savings_uzs=4_000,
+        commission_uzs=0, status="best", outcome="agreed",
+        url="https://www.olx.uz/x")
+    register_cards([card])
+    paid = demo_pay("judge-tiny")
+    assert paid is not None and paid.paid
+    assert paid.to_dict()["seller_contact"] == "@seller_test"
+    assert "rounds to 0" in paid.to_dict()["commission_note"]
+
+
 def test_redact_contacts_masks_phone_and_username():
     out = redact_contacts("Qo'ng'iroq qiling 90 123 45 67 yoki @seller_test")
     assert "90 123" not in out and "@seller_test" not in out
@@ -181,6 +197,70 @@ def test_must_haves_contradictions_warn_and_resolve():
     assert "battery_100" in warnings
     assert "repair_conflict" in warnings
     assert agent_run.must_haves_warnings("256GB, battery 85%+") == []
+
+
+def test_budget_usd_decimal_comma_and_finite():
+    # "500,50" is $500.50 in decimal-comma locales, never $50,050.
+    req = agent_run.build_request({"q": "iPhone 15", "budget_usd": "500,50"})
+    assert req.budget_usd() == 500.5
+    req = agent_run.build_request({"q": "iPhone 15", "budget_usd": "1,000"})
+    assert req.budget_usd() == 1000.0
+    req = agent_run.build_request({"q": "iPhone 15", "budget_usd": "1 000"})
+    assert req.budget_usd() == 1000.0
+    for raw in ("inf", "nan", "-inf"):
+        req = agent_run.build_request({"q": "iPhone 15", "budget_usd": raw})
+        assert req.budget_uzs is None, raw
+
+
+def test_from_params_budget_uzs_literal():
+    req = BuyerRequest.from_params({"category": "phone", "model": "iPhone 15",
+                                    "budget_uzs": "6400000"})
+    assert req.budget_uzs == 6_400_000
+    req = BuyerRequest.from_params({"category": "phone", "model": "iPhone 15",
+                                    "budget_uzs": "500"})
+    assert req.budget_uzs == 500
+
+
+def test_mcp_haggle_simulate_rejects_nonfinite():
+    from mcp_server import tool_haggle_simulate
+
+    for bad in (float("inf"), float("nan")):
+        try:
+            tool_haggle_simulate({"listing_title": "x",
+                                  "seller_price_usd": bad,
+                                  "max_price_usd": 500})
+            raise AssertionError("non-finite accepted")
+        except ValueError:
+            pass
+
+
+def test_shared_roommate_post_fails_solo_rent_request():
+    listing = Listing(
+        source="olx", title="Kvartira arenda 4 bola olamiz",
+        url="https://www.olx.uz/z", price_uzs=650_000,
+        description="2 xonali kvartira arenda, 4 bola olamiz, Toshkent",
+    ).fill_prices()
+    req = BuyerRequest(category="rent", rooms=2, budget_uzs=640_000,
+                       shared_ok=False)
+    verdict = classify(characteristics_of(listing), req)
+    assert verdict.status == "fails"
+    assert "shared" in verdict.failed_fields
+
+
+def test_budget_gap_suppressed_when_deal_exists():
+    def fake_source(_q):
+        return [Listing(source="olx", title="iPhone 15 128 GB",
+                        url="https://www.olx.uz/y", price_uzs=5_200_000,
+                        description="iPhone 15 128 GB batareya 90% ochilmagan").fill_prices()]
+
+    run = agent_run.start_run(
+        {"q": "iPhone 15", "budget_usd": "500"},
+        sources={"olx": fake_source}, sync=True)
+    assert run["status"] == "done", run["error"]
+    assert any(c["outcome"] == "agreed" for c in run["result"]["cards"])
+    assert run["result"]["budget_gap"] is None
+    for row in run["result"]["search"]["results"]:
+        assert "matches_request" in row
 
 
 # -- activity privacy ------------------------------------------------------
