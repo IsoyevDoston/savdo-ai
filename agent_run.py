@@ -626,9 +626,21 @@ def _execute(run: dict, sources=None, seller_factory=None):
         if os.environ.get("SAVDO_SOURCES_DOWN", "").strip().lower() in ("1", "true", "yes"):
             # Test stub: simulate a full source outage (all sources empty).
             fns = {name: (lambda q: []) for name in fns}
+        # Fetch sources concurrently (round 5): sequential fetching
+        # made the all-sources-slow worst case 3x the 12s deadline
+        # (36s). Results merge in the fixed fns order, so listing
+        # order, dedupe, and Best selection stay deterministic and
+        # identical to the sequential path.
+        fetched: dict = {}
+        with concurrent.futures.ThreadPoolExecutor(max_workers=len(fns)) as pool:
+            futures = {name: pool.submit(_fetch_source, name, fn,
+                                         request.query_text())
+                       for name, fn in fns.items()}
+            for name in fns:
+                fetched[name] = futures[name].result()
         listings, source_counts = [], {}
         for name, fn in fns.items():
-            found, timed_out = _fetch_source(name, fn, request.query_text())
+            found, timed_out = fetched[name]
             source_counts[name] = len(found)
             listings.extend(found)
             _label = {"olx": "OLX", "birbir": "Birbir", "telegram": "Telegram markets"}.get(name, name)
@@ -707,7 +719,7 @@ def _execute(run: dict, sources=None, seller_factory=None):
             text_match += 1
             verdict_rows.append({"title": listing.title, "verdict": verdict.status,
                                  "missing": list(verdict.missing_fields)})
-            pending.append(listing)
+            pending.append((listing, verdict.status, list(verdict.missing_fields)))
         _emit(run, "filtering", _t(_lang, "step_filtering", "Filtering by characteristics"),
               _t(_lang, "step_filter_detail", "{seen} seen · {match} match your request", seen=seen, match=text_match),
               {"seen": seen, "text_match": text_match, "verdicts": verdict_rows[:12]})
@@ -719,9 +731,23 @@ def _execute(run: dict, sources=None, seller_factory=None):
         confirmed = agreed = 0
         haggle_rows = []
         deadline_hit = False
-        for listing in pending:
+        for idx, (listing, verdict_status, missing_fields) in enumerate(pending):
             if _elapsed(run) > RUN_DEADLINE_S:
                 deadline_hit = True
+                # Round 5: listings the deadline skipped still get an
+                # honest unconfirmed card ("not reached before the
+                # time limit") instead of vanishing from the results.
+                for rest_listing, rest_status, rest_missing in pending[idx:]:
+                    flows.append(FlowResult(
+                        listing=rest_listing, verdict_status=rest_status,
+                        outcome="unconfirmed",
+                        seller_price_uzs=rest_listing.price_uzs,
+                        chars=characteristics_of(rest_listing),
+                        missing_fields=rest_missing,
+                        transcript=[("system", _t(
+                            _lang, "sys_deadline_skip",
+                            "Time limit reached before this listing could be "
+                            "checked with the seller. No haggle was started."))]))
                 break
             flow = run_flow(request, listing, seller=factory(request, listing))
             flows.append(flow)
@@ -763,7 +789,12 @@ def _execute(run: dict, sources=None, seller_factory=None):
             paint = chars.paint_parts if chars and chars.paint_parts is not None else 1
             mileage = chars.mileage_km if chars and chars.mileage_km is not None else 10**9
             battery = -(chars.battery_pct or 0) if chars else 0
-            return (paint, mileage, battery, flow.agreed_price_uzs or 10**18)
+            # Round 5: deterministic tiebreakers (seller ask, URL,
+            # title) so equal-quality flows pick the same Best on
+            # every run regardless of source return order.
+            return (paint, mileage, battery, flow.agreed_price_uzs or 10**18,
+                    flow.seller_price_uzs or 10**18,
+                    flow.listing.url or "", flow.listing.title or "")
 
         from search.funnel import is_flagged_listing
         agreed_flows = sorted((f for f in flows if f.agreed), key=_quality)

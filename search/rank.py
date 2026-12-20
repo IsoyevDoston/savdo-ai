@@ -294,8 +294,11 @@ def rank_listings(
         sink = parts or (not car_query and (is_service_listing(listing)
                                            or is_accessory_listing(listing)))
         scored.append((score, within, listing, sink, bm))
-    # Real items before parts/services, then within budget, score, cheaper.
-    scored.sort(key=lambda x: (x[3], not x[1], -x[0], x[2].price_usd or 9e9))
+    # Real items before parts/services, then within budget, score,
+    # cheaper. Round 5: URL/title break exact ties so ranking is
+    # identical for any input order (stage determinism).
+    scored.sort(key=lambda x: (x[3], not x[1], -x[0], x[2].price_usd or 9e9,
+                               x[2].url or "", x[2].title or ""))
     ranked = []
     for i, (score, within, listing, sink, bm) in enumerate(scored[:top_n]):
         ranked.append(RankedListing(

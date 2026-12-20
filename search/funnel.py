@@ -331,11 +331,15 @@ def run_request_funnel(request: BuyerRequest, sources: dict | None = None,
     def _quality(flow):
         # Deck slide 5: "best" is the cleanest car, not just cheapest:
         # no paint first, then lower mileage / higher battery, then price.
+        # Round 5: seller ask, URL, and title break remaining ties so
+        # Best selection never depends on source return order.
         chars = flow.chars
         paint = chars.paint_parts if chars and chars.paint_parts is not None else 1
         mileage = chars.mileage_km if chars and chars.mileage_km is not None else 10**9
         battery = -(chars.battery_pct or 0) if chars else 0
-        return (paint, mileage, battery, flow.agreed_price_uzs or 10**18)
+        return (paint, mileage, battery, flow.agreed_price_uzs or 10**18,
+                flow.seller_price_uzs or 10**18,
+                flow.listing.url or "", flow.listing.title or "")
 
     agreed_flows = sorted((f for f in flows if f.agreed), key=_quality)
     clean_agreed = [f for f in agreed_flows if not is_flagged_listing(f.listing)]

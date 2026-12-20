@@ -30,7 +30,7 @@ Site: savdo-ai-production.up.railway.app · Offline mode: savdo-ai-production.up
 - "14% of online shoppers name Telegram their most-used shopping service (RGCA survey, Feb 2024). OLX reports 5.4M monthly users and 2.2M listings in Uzbekistan (OLX Group, Aug 2025), and Telegram reaches over 70% of the population (U.S. ITA eCommerce guide, Dec 2025)."
 - Slide 6's "1 in 4 buys via Telegram" has no primary source; if asked: "We could not verify it, so we replaced it with the sourced 14%."
 - Real estate (slide 11): "Apartment purchase is in build: the structured request and waitlist are live at /realestate; the agent buys cars and phones and handles rent today."
-- Tests: 463 automated tests pass; one script recomputes every number.
+- Tests: read the count on /proof before the demo (499 in the round-5 repo count, proof.json); one script recomputes every number.
 
 ## Numbers to say (exact, verified live Dec 20 morning)
 
@@ -41,22 +41,61 @@ Site: savdo-ai-production.up.railway.app · Offline mode: savdo-ai-production.up
 - Commission: 10% of savings, only on success. No savings = 0. Demo payments move no real money.
 - Never read a full phone number. Never quote site counters as traction.
 
-## Rehearsal timings (measured Dec 20, live site, warm cache)
+## Rehearsal results, round 5 (Dec 20, 08:18-08:25 +05, production)
 
-| Step | Measured | Script budget | Risk |
+Three runs of the full flow. Run A fresh (first runs; agent runs always fetch live
+sources, the 10-minute cache only covers /api/search), Run B warm (immediate repeat),
+Run C slow-source (local mocked source: production cannot inject a slow source, so the
+12s source deadline was exercised locally with a 20s source). Script: scripts/rehearsal_r5.py.
+
+| Step | A fresh | B warm | Numbers (identical A and B) |
 |---|---|---|---|
-| Home load | 0.46s | instant | none |
-| iPhone 15 run (click to Best card) | 4.2s (steps land together at ~4s; narrate during search) | 35s slot | none |
-| Results fragment under console | 0.3s | n/a | none |
-| Cobalt run | 4.1s | 30s slot | none |
-| iPhone 17 run | 4.1s | 20s slot | none |
-| /proof load | 0.60s | 15s slot | none |
-| /demo load, video start (Range) | 0.52s / 0.24s | fallback only | none |
+| Home load | 0.45s | 0.60s | n/a |
+| iPhone 15 run (click to Best card, wall) | 4.84s (card step 3.87s) | 5.14s (card step 3.40s) | Best 5,670,000, saves 630,000, fee 63,000; backup 5,821,976 / 646,886 / 65,000 |
+| Cobalt run | 5.08s (3.80s) | 5.15s (3.71s) | Best 112,045,572, saves 12,449,508, fee 1,245,000 |
+| iPhone 17 run | 5.33s (3.63s) | 5.12s (3.63s) | floor $899, gap $399, no deal |
+| Rent preset (not in the 2-min flow) | 4.41s | 5.07s | no agreed deal either run (see variance) |
+| Results fragment | 0.53-0.70s | same | n/a |
+| /proof load | 0.68s | 0.82s | 100 / 79 / $41,431 on screen |
+| /demo + video Range start | 0.68s / 206 in 0.36s | 0.65s / 0.53s | fallback only |
+| /api/search (3 demo queries) | cached, age ~170s; cache-bust probe 3.79s uncached | cached, age ~210s | 12 results each |
 
-Total machine time is about 13s of the 120s. The demo is narration-bound, not load-bound.
-One adjustment from rehearsal: filtering/asking/haggling steps appear in one batch at about
-4s, so keep narrating through the search seconds instead of waiting for each stage to tick.
-Cold (first) runs measured 4.5s / 4.3s / 3.5s, same shape. No step risks overrun.
+Run C, slow source (local, mocked): one source sleeping 20s against the 12s deadline
+finished in 12.04s with an honest "OLX source slow, continuing" step and the correct
+Best (5,670,000 / 630,000 / 63,000) from the remaining sources. All three sources slow:
+12.0s total after the round-5 parallel-fetch fix (36.0s before it), done with zero
+cards and no fake deal. Run-deadline path (45s in production; forced to 0 locally):
+partial-results step plus unconfirmed cards for matches not reached. On stage, a hung
+source costs at most about 15s; keep narrating, the run finishes on its own.
+
+Variance notes (what moved, what did not):
+
+- Best numbers were identical across fresh, warm, and offline runs for all three demo
+  presets. Zero over-budget offers and zero phone leaks in every run.
+- Cobalt funnel text_match moved 16 to 17 between runs (live pool churn); the Best
+  card did not change. Funnel counts may wobble by one; read them off the screen.
+- Rent preset: no agreed deal in either live run (3 sellers confirmed, all haggle
+  floors stayed above the $400 budget). Do not promise a rent Best on stage; the rent
+  chip honestly shows the watching/no-deal state. The 2-minute flow does not use it.
+- Offline fallback (`/?demo=offline`): 0.94-1.18s per preset, Best numbers identical
+  to live; the iPhone backup card is absent offline (snapshot captured one agreed
+  card), and rent has no snapshot (honest empty state). Safe fallback for the 3 cases.
+- Telegram channel previews are the latency driver (about 3s of the ~3.8s server
+  time; OLX answers in 0.6-0.8s). Steps still land in one batch at 3.4-3.9s: narrate
+  through the search seconds.
+- Round 5 determinism fixes (Best/ranking tiebreakers, order-independent dedupe,
+  fixed-order parallel source merge) are regression-tested: the same listing pool in
+  any source order now picks the same Best.
+
+Watcher (round 5, after deploy): /watch shows a "New matching posts" section fed by
+the read-only daemon (60s polls of the 3 public channels, watching the iPhone 15,
+Cobalt, iPhone 17, and rent requests; each post alerts once, titles phone-masked).
+If asked: "The watcher only watches. It never writes to sellers; first contact is
+supervised." A "stale" note on /watch means no poll cycle finished recently; say so
+honestly and move on.
+
+Total machine time is about 16s of the 120s. The demo is narration-bound, not load-bound.
+No step risks overrun.
 
 ## Fallback lines (say exactly this, then move)
 

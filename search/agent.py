@@ -33,9 +33,13 @@ def _url_ad_id(url: str) -> str:
 
 
 def dedupe(listings):
+    # Round 5: the surviving twin must not depend on source return
+    # order. On a key collision keep the listing with the smaller
+    # (url, title); output order follows first key appearance, which
+    # the fixed source merge order makes deterministic.
     seen_urls: set[str] = set()
-    seen_keys: set[tuple] = set()
-    out = []
+    by_key: dict[tuple, object] = {}
+    order: list[tuple] = []
     for listing in listings:
         # Same ad reposted under a new title still carries its ad id;
         # title+price alone let a Cobalt twin through (round-3 flag).
@@ -45,12 +49,15 @@ def dedupe(listings):
             listing.price_uzs or listing.price_usd)
         if listing.url and listing.url in seen_urls:
             continue
-        if key in seen_keys:
-            continue
         seen_urls.add(listing.url)
-        seen_keys.add(key)
-        out.append(listing)
-    return out
+        current = by_key.get(key)
+        if current is None:
+            by_key[key] = listing
+            order.append(key)
+        elif (listing.url or "", listing.title or "") < (
+                current.url or "", current.title or ""):
+            by_key[key] = listing
+    return [by_key[key] for key in order]
 
 
 def search_market(
