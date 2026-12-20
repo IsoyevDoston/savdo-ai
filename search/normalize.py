@@ -14,6 +14,12 @@ from dataclasses import dataclass, field
 
 DEFAULT_UZS_PER_USD = 12800
 
+# Plausibility ceiling: no car, phone or rent in this market costs
+# five trillion so'm (~$390M). Amounts above it are typos, merges or
+# adversarial input; they parse as "no price" (honest empty state)
+# instead of becoming a budget every deal trivially fits.
+MAX_PLAUSIBLE_UZS = 5_000_000_000_000
+
 
 def uzs_per_usd() -> float:
     """Config rate (env UZS_PER_USD). A config value, not a live FX feed."""
@@ -93,11 +99,26 @@ def _drop_leading_year(token: str) -> str:
     return token
 
 
+def _minus_before(text: str, start: int) -> bool:
+    i = start - 1
+    while i >= 0 and text[i] == " ":
+        i -= 1
+    return i >= 0 and text[i] in "-−–"
+
+
+def _sane_uzs(uzs: int) -> bool:
+    return 0 < uzs <= MAX_PLAUSIBLE_UZS
+
+
 def parse_price_text(text: str) -> tuple[float | None, int | None]:
     """Extract (price_usd, price_uzs) from free text. Either may be None.
 
     Handles: "$500", "500$", "500 USD", "6 400 000 so'm", "6.4 mln",
     "6,4 млн", "500 ming", and a bare large number as UZS.
+
+    Hardening (round 3 adversarial sweep): a minus-signed amount is
+    not a price ("-500$" never becomes a $500 budget), zero is not a
+    price, and amounts above MAX_PLAUSIBLE_UZS parse as no price.
     """
     if not text:
         return None, None
@@ -105,19 +126,23 @@ def parse_price_text(text: str) -> tuple[float | None, int | None]:
     rate = uzs_per_usd()
 
     m = _MLN_RE.search(low)
-    if m:
+    if m and not _minus_before(low, m.start(1)):
         v = _num_value(_drop_leading_year(m.group(1)), decimal_ok=True)
         if v:
             uzs = int(round(v * 1_000_000))
-            return round(uzs / rate, 2), uzs
+            if _sane_uzs(uzs):
+                return round(uzs / rate, 2), uzs
+            return None, None
     m = _MING_RE.search(low)
-    if m:
+    if m and not _minus_before(low, m.start(1)):
         v = _num_value(_drop_leading_year(m.group(1)), decimal_ok=True)
         if v:
             uzs = int(round(v * 1_000))
-            return round(uzs / rate, 2), uzs
+            if _sane_uzs(uzs):
+                return round(uzs / rate, 2), uzs
+            return None, None
     m = _USD_RE.search(low)
-    if m:
+    if m and not _minus_before(low, m.start(1) if m.group(1) else m.start(2)):
         token = m.group(1) or m.group(2)
         # "iPhone 15 500$": the greedy token spans model + price and
         # would read 15,500 USD. "Samsung S23 12/256 400$": the token
@@ -132,17 +157,19 @@ def parse_price_text(text: str) -> tuple[float | None, int | None]:
                                            "redmi", "pixel", "pro max", "айфон"))):
             token = parts[-1]
         v = _num_value(token)
-        if v and v >= 10:
+        if v and v >= 10 and _sane_uzs(int(round(v * rate))):
             return float(v), int(round(v * rate))
     m = _UZS_RE.search(low)
-    if m:
+    if m and not _minus_before(low, m.start(1)):
         v = _num_value(m.group(1))
-        if v and v >= 10_000:
+        if v and v >= 10_000 and _sane_uzs(int(v)):
             return round(v / rate, 2), int(v)
     # Bare large number: treat as UZS (phone/car prices in som).
     for m in _BARE_RE.finditer(low):
+        if _minus_before(low, m.start(1)):
+            continue
         v = _num_value(m.group(1))
-        if v and v >= 100_000:
+        if v and v >= 100_000 and _sane_uzs(int(v)):
             return round(v / rate, 2), int(v)
     return None, None
 
@@ -156,12 +183,12 @@ def parse_budget(text: str) -> float | None:
     if usd:
         return usd
     m = _BARE_RE.search(low)
-    if m:
+    if m and not _minus_before(low, m.start(1)):
         v = _num_value(m.group(1))
         if v:
             if v >= 100_000:
-                return round(v / uzs_per_usd(), 2)
-            return float(v)
+                return round(v / uzs_per_usd(), 2) if _sane_uzs(int(v)) else None
+            return float(v) if _sane_uzs(int(round(v * uzs_per_usd()))) else None
     return None
 
 

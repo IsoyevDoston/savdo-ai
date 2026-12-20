@@ -51,7 +51,13 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from enum import Enum
 
-from .haggle import detect_lang, fmt, parse_price
+from .haggle import (
+    detect_lang,
+    detect_prepayment_scam,
+    fmt,
+    parse_price,
+    plausible_seller_price,
+)
 from .humanizer import humanize_message
 
 SUPPORTED_LANGS = ("uz", "ru", "en")
@@ -85,6 +91,7 @@ class ReplyKind(Enum):
     OPT_OUT = "opt_out"
     QUESTION = "question"
     UNCLEAR = "unclear"
+    SCAM_PREPAYMENT = "scam_prepayment"
 
 
 @dataclass
@@ -182,6 +189,7 @@ LINES = {
         "final": "Mayli, {x} ga kelishaylik, oxirgi narx shu. Bundan ortiq bera olmayman.",
         "accept": "Kelishdik, {x}. Qachon ko'rishamiz?",
         "walk": "Tushundim, rahmat. Agar narx tushsa, yozing.",
+        "scam_refuse": "Kechirasiz, oldindan to'lov qilmayman. Pulni faqat uchrashuvda, tovarni tekshirgandan keyin beraman.",
         "optout": "Tushundim, rahmat. Boshqa yozmayman.",
         "question_ack": "Yaxshi savol, aniqlashtirib yozaman. Bir daqiqa.",
         "clarify": "Kechirasiz, aniq tushunmadim. Narxni aniq ayta olasizmi?",
@@ -196,6 +204,7 @@ LINES = {
         "final": "Давайте на {x} сойдёмся, это моя последняя цена. Больше не потяну.",
         "accept": "Договорились, {x}. Когда можно встретиться?",
         "walk": "Понял, спасибо. Если цена снизится, напишите.",
+        "scam_refuse": "Извините, предоплату не делаю. Плачу только при встрече, после проверки товара.",
         "optout": "Понял, спасибо. Больше не напишу.",
         "question_ack": "Хороший вопрос, уточню и напишу. Минуту.",
         "clarify": "Извините, не совсем понял. Уточните цену, пожалуйста.",
@@ -210,6 +219,7 @@ LINES = {
         "final": "Let's meet at {x}, that's my last price. I can't go higher.",
         "accept": "Deal, {x}. When can we meet?",
         "walk": "Understood, thanks. Let me know if the price drops.",
+        "scam_refuse": "Sorry, I don't do prepayment. I pay only at the meeting, after checking the item.",
         "optout": "Understood, thanks. I won't message again.",
         "question_ack": "Good question, let me check and reply. One moment.",
         "clarify": "Sorry, I didn't quite get that. Could you confirm the price?",
@@ -367,9 +377,12 @@ _CHAR_WORDS = (
     "battery", "mileage", "condition", "automatic", "manual",
 )
 _PRICE_MARKERS = (
-    "narx", "цена", "цену", "price", "mln", "млн", "ming", "тыс",
+    "narx", "цена", "цену", "price", "mln", "млн",
     "so'm", "som", "сум", "beraman", "отдам", "продам", "ga ber",
 )
+# "109 ming km" / "132 тыс км" is mileage, not a price: the thousand
+# words only count as price markers when no km context is present.
+_THOUSAND_MARKERS = ("ming", "тыс")
 
 
 def _is_characteristic_answer(text: str, price: int | None,
@@ -380,6 +393,8 @@ def _is_characteristic_answer(text: str, price: int | None,
     low = _normalize(text)
     if _contains(low, _PRICE_MARKERS):
         return False
+    if _contains(low, _THOUSAND_MARKERS) and not _contains(low, ("km", "км")):
+        return False
     if price is not None and price >= buyer_max * 0.25:
         return False
     return bool(_contains(low, _CHAR_WORDS))
@@ -389,10 +404,11 @@ def classify_seller_reply(text: str, *, current_offer: int | None = None,
                           language: str = "uz") -> Classification:
     """Classify one seller reply. Pure; price math happens in the FSM.
 
-    Precedence (safety first): sold/refuse-strong, opt-out, firm
-    price, non-price question, accept, price counter, weak refuse,
-    unclear. A bare price is a counter; the FSM accepts it when it
-    is at or under the buyer max.
+    Precedence (safety first): sold/refuse-strong, opt-out,
+    prepayment scam, firm price, non-price question, accept, price
+    counter, weak refuse, unclear. A bare price is a counter; the
+    FSM accepts it when it is at or under the buyer max. A scam
+    deposit amount is never a price (price_uzs stays None).
     """
     raw = text or ""
     low = _normalize(raw)
@@ -420,6 +436,10 @@ def classify_seller_reply(text: str, *, current_offer: int | None = None,
     if hit:
         return Classification(ReplyKind.OPT_OUT, language=lang,
                               reason=f"opt-out: {hit}")
+
+    if detect_prepayment_scam(raw):
+        return Classification(ReplyKind.SCAM_PREPAYMENT, language=lang,
+                              reason="prepayment demand (scam)")
 
     firm_hit = _contains(low, _FIRM_PHRASES)
     if firm_hit and price is not None:
@@ -664,6 +684,23 @@ class SellerFSM:
             self.ctx.language = classification.language
         price = classification.price_uzs
 
+        if classification.kind is ReplyKind.SCAM_PREPAYMENT:
+            # Refuse prepayment, warn the buyer, close. The deposit
+            # amount is never a price and never agreed.
+            self.state = SellerState.REFUSED
+            raw, out, _ = self._say("scam_refuse")
+            ping = (
+                "SCAM WARNING: the seller of "
+                f"{self.ctx.item or 'item'} asks for prepayment before "
+                f"inspection: \"{text}\" Do not send any money. The "
+                "agent refused prepayment and closed the conversation; "
+                "pay only at a meeting after checking the item."
+            )
+            return self._result(previous, classification=classification,
+                                raw=raw, outgoing=out, ping=ping,
+                                guard=True,
+                                reason="prepayment scam blocked; refused and closed")
+
         if previous is SellerState.CLARIFYING and classification.kind in (
                 ReplyKind.COUNTER, ReplyKind.UNCLEAR) and \
                 _is_characteristic_answer(text, price, self.ctx.buyer_max):
@@ -675,6 +712,13 @@ class SellerFSM:
                                 raw=raw, outgoing=out,
                                 topic=classification.question_topic,
                                 reason="clarification answered; asking price")
+        if price is not None and classification.kind in (
+                ReplyKind.COUNTER, ReplyKind.ACCEPT) and \
+                not plausible_seller_price(price, self.ctx.buyer_max):
+            # A year, mileage or bait number is not a counter. Ask
+            # for the real price; never agree at a misparsed number.
+            return self._clarify(previous, classification,
+                                 "implausible seller price; asking to confirm")
         if price is not None:
             prev_best = self.ctx.seller_last_price
             self.ctx.seller_last_price = (

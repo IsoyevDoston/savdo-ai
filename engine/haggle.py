@@ -46,6 +46,8 @@ LINES = {
         "concede": "Mayli, {x} ga kelishaylik, oxirgi narx shu.",
         "accept": "Kelishdik, {x}. Qachon ko'rishamiz?",
         "walk": "Tushundim, rahmat. Agar narx tushsa, yozing.",
+        "scam_refuse": "Kechirasiz, oldindan to'lov qilmayman. Pulni faqat uchrashuvda, tovarni tekshirgandan keyin beraman.",
+        "clarify_price": "Kechirasiz, narxni aniq ayta olasizmi?",
         "ping": "Topdim: {item} {x} ga kelishildi. Sotuvchi bilan bog'laning.",
     },
     "ru": {
@@ -54,6 +56,8 @@ LINES = {
         "concede": "Давайте на {x} сойдёмся, это моя последняя цена.",
         "accept": "Договорились, {x}. Когда можно встретиться?",
         "walk": "Понял, спасибо. Если цена снизится, напишите.",
+        "scam_refuse": "Извините, предоплату не делаю. Плачу только при встрече, после проверки товара.",
+        "clarify_price": "Извините, уточните цену, пожалуйста.",
         "ping": "Нашёл: {item} договорились за {x}. Свяжитесь с продавцом.",
     },
     "en": {
@@ -62,6 +66,8 @@ LINES = {
         "concede": "Let's meet at {x}, that's my last price.",
         "accept": "Deal, {x}. When can we meet?",
         "walk": "Understood, thanks. Let me know if the price drops.",
+        "scam_refuse": "Sorry, I don't do prepayment. I pay only at the meeting, after checking the item.",
+        "clarify_price": "Sorry, could you confirm the price?",
         "ping": "Found it: {item} agreed at {x}. Message the seller.",
     },
 }
@@ -96,38 +102,131 @@ def fmt(n: int) -> str:
     return f"{n:,}".replace(",", " ")
 
 
+# Phone-shaped digit runs ("90 123 45 67", "+998 90 123 45 67") are
+# contact details, never prices. They are stripped before price
+# extraction so a seller sharing a number cannot set the price.
+_PHONE_SHAPE_RE = re.compile(
+    r"\+\d[\d\s\-()]{7,}\d"
+    r"|(?:\+?998[\s\-]?)?\b\d{2}[\s\-]\d{3}[\s\-]\d{2}[\s\-]\d{2}\b"
+    r"|\b998\d{9}\b"
+)
+
+_PRICE_MARKER_RE = re.compile(
+    r"narx|цена|цену|price|mln|млн|ming|тыс|so['ʼ’]?m|сум|beraman|отдам|продам|ga ber|som\b"
+)
+
+
 def parse_price(text: str) -> int | None:
     """Extract a UZS price from free seller text.
 
     Handles the ways sellers actually write prices:
     "3 500 000", "3500000", "3.5 mln", "3,5 млн", "105 mln",
     "500 ming", "Цена 125 000 000". Returns None when no price found.
+
+    Hardening (round 3 adversarial sweep): phone-shaped numbers are
+    stripped first (a seller's phone number is not a price), a bare
+    model year ("2024 yil") is not a price, and a minus-signed amount
+    is not a price.
     """
     if not text:
         return None
     low = text.lower().replace("\u00a0", " ")
+    low = _PHONE_SHAPE_RE.sub(" ", low)
 
     # "3.5 mln" / "3,5 млн" / "105 mln" style.
     m = re.search(r"(\d+(?:[.,]\d+)?)\s*(?:mln|млн|million|миллион)\b", low)
-    if m:
+    if m and not _minus_before(low, m.start(1)):
         return int(float(m.group(1).replace(",", ".")) * 1_000_000)
     # "500 ming" / "500 тыс" style.
     m = re.search(r"(\d+(?:[.,]\d+)?)\s*(?:ming|тыс|тысяч)\b", low)
-    if m:
+    if m and not _minus_before(low, m.start(1)):
         return int(float(m.group(1).replace(",", ".")) * 1_000)
 
     # Plain numbers, possibly space-grouped: "3 500 000", "3500000".
-    # Take the longest digit run (with internal spaces) in the text.
-    candidates = re.findall(r"\d[\d ]*\d|\d", low)
+    # Take the largest plausible digit run (with internal spaces).
+    has_marker = bool(_PRICE_MARKER_RE.search(low))
     best = None
-    for cand in candidates:
+    for m in re.finditer(r"\d[\d ]*\d|\d", low):
+        cand = m.group(0)
         digits = cand.replace(" ", "")
-        if len(digits) < 4:  # ignore years, counts, phone fragments
+        if len(digits) < 4:  # ignore counts, phone fragments
+            continue
+        if _minus_before(low, m.start()):
             continue
         value = int(digits)
+        # A bare 4-digit year is a model year, not a price, unless
+        # the text actually talks about price ("narxi 2024" stays
+        # implausible either way; the FSM floor guard clarifies).
+        if len(digits) == 4 and 1900 <= value <= 2099 and not has_marker:
+            continue
         if best is None or value > best:
             best = value
     return best
+
+
+def _minus_before(text: str, start: int) -> bool:
+    """True when a '-' or unicode minus directly precedes position."""
+    i = start - 1
+    while i >= 0 and text[i] == " ":
+        i -= 1
+    return i >= 0 and text[i] in "-−–"
+
+
+# ------------------------------------------------------------------ scams
+
+# Prepayment demands: money before the goods change hands. Strong
+# markers are scams in any phrasing; weak card-transfer imperatives
+# are scams unless phrased as a payment-method question ("karta
+# orqali bo'ladimi?" asks about method, it does not demand money).
+_SCAM_STRONG_RES = (
+    re.compile(r"oldindan\s*(to['ʼ’]?lov|tolov|yubor|tashla|o['ʼ’]?tkaz|ber|pul)"),
+    re.compile(r"oldindan\s+\d"),
+    re.compile(r"pulni\s*oldin|oldin\s*pul|avval\s*pul|avval\s*to['ʼ’]?la"),
+    re.compile(r"\b(avans|zakalat)\b|аванс|задаток|предоплат\w*"),
+    re.compile(r"сначала\s*деньги|оплата\s*впер[её]д|скинь\s*на\s*карту|переведи\s*на\s*карту"),
+    re.compile(r"prepayment|pay\s*(in\s*)?advance|deposit\s*first|pay\s*first|send\s*(the\s*)?money\s*first|wire\s*(the\s*)?money|card\s*transfer\s*first"),
+    re.compile(r"(oldin|avval|сначала|first).{0,25}(kartaga|на\s*карту|pul|деньги|money)"),
+    re.compile(r"(kartaga|на\s*карту).{0,25}(oldin|avval|сначала|first)"),
+)
+_SCAM_WEAK_RES = (
+    re.compile(r"kartaga\s*(tashla|yubor|o['ʼ’]?tkaz|otkaz)"),
+    re.compile(r"karta\s*orqali\s*(yubor|tashla|o['ʼ’]?tkaz|otkaz)"),
+    re.compile(r"(скинь|переведи|переведите).{0,15}карт"),
+)
+_SCAM_QUESTION_GUARD_RE = re.compile(
+    r"bo['ʼ’]?ladimi|boladimi|mumkinmi|можно\s*ли|можно\?|ok\?|bo['ʼ’]?ladi\?"
+)
+
+
+def detect_prepayment_scam(text: str) -> bool:
+    """True when a seller message demands money before inspection.
+
+    Covers Uzbek (oldindan to'lov, avans, zakalat, kartaga tashlang),
+    Russian (предоплата, задаток, скинь на карту) and English
+    (deposit first, pay in advance). A payment-method question
+    ("karta orqali bo'ladimi?", "оплата как будет?") is not a scam.
+    """
+    low = (text or "").lower().replace("\u00a0", " ")
+    if not low.strip():
+        return False
+    if any(rx.search(low) for rx in _SCAM_STRONG_RES):
+        return True
+    if _SCAM_QUESTION_GUARD_RE.search(low):
+        return False
+    return any(rx.search(low) for rx in _SCAM_WEAK_RES)
+
+
+def plausible_seller_price(price: int | None, buyer_max: int) -> bool:
+    """A seller price the agent may treat as a real counter.
+
+    Prices under 5% of the buyer max (or under 10 000 so'm) are
+    misparses (mileage, year, battery) or bait, never a counter to
+    accept. The caller clarifies instead of agreeing.
+    """
+    if not price or price <= 0:
+        return False
+    floor = max(10_000, int(buyer_max * 0.05))
+    return price >= floor
 
 
 def detect_lang(text: str, default: str = "uz") -> str:
@@ -206,15 +305,47 @@ class HaggleEngine:
         low = (seller_text or "").lower()
         self.log.append(("seller", seller_text))
 
-        if any(w in low for w in HANDOFF_WORDS):
+        # Prepayment scam: refuse politely, warn the buyer, never
+        # treat the deposit amount as a price and never agree.
+        if detect_prepayment_scam(seller_text):
             self.state = State.HANDOFF
-            ping = self._ping(f"Seller asks: '{seller_text}' Buyer, your call.")
-            return None, self.state, ping
+            text = self.say("scam_refuse")
+            ping = self._ping(
+                "SCAM WARNING: the seller asks for prepayment before "
+                f"inspection: '{seller_text}' Do not send any money. "
+                "The agent refused prepayment and stopped; pay only at "
+                "a meeting after checking the item."
+            )
+            return text, self.state, ping
+
+        if any(w in low for w in HANDOFF_WORDS):
+            # Handoff is for questions the bot must not guess at. A
+            # statement that merely mentions documents/payment while
+            # naming a price is a counter (price decides, mirroring
+            # the seller FSM); a specs statement with no price gets
+            # a polite price ask, not a dead conversation.
+            probe = seller_price if seller_price is not None else parse_price(seller_text)
+            question_like = "?" in (seller_text or "") or any(
+                w in low for w in ("qachon", "qayer", "qanday", "qancha",
+                                   "сколько", "когда", "где", "как", "можно",
+                                   "when", "where", "how", "can you"))
+            if probe is not None and plausible_seller_price(probe, self.max_price):
+                seller_price = probe
+            elif question_like:
+                self.state = State.HANDOFF
+                ping = self._ping(f"Seller asks: '{seller_text}' Buyer, your call.")
+                return None, self.state, ping
+            else:
+                return self.say("clarify_price"), self.state, None
 
         if seller_price is None:
             seller_price = parse_price(seller_text)
         if seller_price is None:
             return None, self.state, None
+        if not plausible_seller_price(seller_price, self.max_price):
+            # Mileage/year/battery numbers and bait prices are not
+            # counters: ask for the real price instead of agreeing.
+            return self.say("clarify_price"), self.state, None
 
         if self.best_seller_price is None:
             self.best_seller_price = seller_price

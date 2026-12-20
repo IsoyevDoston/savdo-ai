@@ -14,8 +14,10 @@ from .haggle import (
     State,
     TERMINAL_STATES,
     detect_lang,
+    detect_prepayment_scam,
     fmt,
     parse_price,
+    plausible_seller_price,
     run_haggle,
 )
 
@@ -27,8 +29,10 @@ __all__ = [
     "State",
     "TERMINAL_STATES",
     "detect_lang",
+    "detect_prepayment_scam",
     "fmt",
     "parse_price",
+    "plausible_seller_price",
     "run_flow",
     "run_haggle",
     "GeminiWriter",

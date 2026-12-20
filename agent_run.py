@@ -178,8 +178,8 @@ def _category_of(query: str, params: dict) -> str:
                  "кoбальт", "кобальт", "нексия", "лачетти", "спарк", "малибу")
     if any(w in q for w in car_words):
         return "car"
-    if any(w in q for w in ("iphone", "айфон", "samsung", "самсунг", "galaxy",
-                            "redmi", "poco", "pixel", "telefon", "телефон", "phone")):
+    if any(w in q for w in ("iphone", "айфон", "ayfon", "samsung", "самсунг", "galaxy",
+                            "galaksi", "redmi", "poco", "pixel", "telefon", "телефон", "phone")):
         return "phone"
     parsed = BuyerRequest.parse_free_text(query) if query else None
     if parsed and parsed.category in ("rent", "car"):

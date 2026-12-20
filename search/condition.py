@@ -98,20 +98,31 @@ _BATTERY_RES = [
     re.compile(r"\b(?:bh|battery)\s*[:\-]?\s*(\d{2,3})\b", re.I),
 ]
 
-_STORAGE_RE = re.compile(r"\b(64|128|256|512|1024)\s*(?:gb|гб|g)\b", re.I)
+# 32 GB is a real (older-phone) size: dropping it turned a
+# contradictory request ("iPhone 15 Pro Max 32GB") into a 256 GB
+# match. Parsing it makes the filter answer honestly.
+_STORAGE_RE = re.compile(r"\b(32|64|128|256|512|1024)\s*(?:gb|гб|g)\b", re.I)
 _STORAGE_TB_RE = re.compile(r"\b(1|2)\s*(?:tb|тб)\b", re.I)
 # "12/256" or "12/256GB": RAM/storage pair used by Android sellers.
-_RAM_STORAGE_RE = re.compile(r"\b(\d{1,2})\s*/\s*(64|128|256|512|1024)(?!\d)")
+_RAM_STORAGE_RE = re.compile(r"\b(\d{1,2})\s*/\s*(32|64|128|256|512|1024)(?!\d)")
 # Bare storage token: "iPhone 15 Pro Max 256", "Samsung Galaxy S23 256".
 # Guards keep mileage ("256 ming km"), prices ("256 mln") and battery
 # percentages from being read as storage.
 _STORAGE_BARE_RE = re.compile(
-    r"\b(64|128|256|512|1024)\b(?!\s*(?:ming|тыс|km|км|mln|млн|%|so['ʼ’]?m|сум|ming\s*km))", re.I)
+    r"\b(32|64|128|256|512|1024)\b(?!\s*(?:ming|тыс|km|км|mln|млн|%|so['ʼ’]?m|сум|ming\s*km))", re.I)
 _RAM_RES = [
     _RAM_STORAGE_RE,
     re.compile(r"\b(\d{1,2})\s*(?:gb|гб)\s*(?:ram|оператив\w*|ozu|озу|operativ\w*)", re.I),
     re.compile(r"\b(?:ram|оператив\w*|ozu|озу|operativ\w*)\D{0,8}?(\d{1,2})\s*(?:gb|гб)?\b", re.I),
 ]
+
+
+# Sellers answering clarification often write "batareya 92 foiz" or
+# "батарея 92" with no % sign. The buyer-side parser already accepts
+# that form; the seller-answer extractor must too, or a confirmed
+# battery reads as missing and the conversation stalls into handoff.
+_BATTERY_BARE_RE = re.compile(
+    r"(?:battery|batareya|батарея|аккумулятор|акб)\D{0,12}?(\d{2,3})\s*(?:foiz|процент\w*|%)?\b", re.I)
 
 
 def extract_battery_pct(text: str) -> int | None:
@@ -121,6 +132,11 @@ def extract_battery_pct(text: str) -> int | None:
             value = int(m.group(1))
             if 40 <= value <= 100:
                 return value
+    m = _BATTERY_BARE_RE.search(text or "")
+    if m:
+        value = int(m.group(1))
+        if 50 <= value <= 100:
+            return value
     return None
 
 

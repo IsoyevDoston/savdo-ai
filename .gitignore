@@ -28,6 +28,8 @@ data/*
 !data/channel_posts.md
 !data/demo_snapshots.json
 !data/channel_calendar.md
+!data/rehearsal_transcripts.jsonl
+!data/rehearsal_channel_posts.md
 # Re-assert the phone file stays ignored after the negations above.
 data/outreach_phones.local.json
 data/*.local.json

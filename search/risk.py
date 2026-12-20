@@ -42,6 +42,7 @@ REASON_CODES = (
 PREPAYMENT_PATTERNS = (
     # Uzbek
     r"oldindan\s*to['ʼ’]?lov", r"oldindan\s*tolov", r"avval\s*to['ʼ’]?lang",
+    r"oldindan\s*(yubor|tashla|o['ʼ’]?tkaz|ber|pul)", r"oldindan\s+\d",
     r"karta\s*orqali\s*(yuboring|o['ʼ’]?tkazing|tashlang)", r"kartaga\s*(o['ʼ’]?tkazing|tashlang|yuboring)",
     r"zakalat", r"avans\s*(kerak|yuboring|tashlang)", r"pulni\s*oldin\s*yubor",
     # Russian

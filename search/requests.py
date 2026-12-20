@@ -14,7 +14,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-from .normalize import parse_price_text, uzs_per_usd
+from .normalize import MAX_PLAUSIBLE_UZS, parse_price_text, uzs_per_usd
 
 CATEGORIES = ("car", "phone", "rent")
 
@@ -72,11 +72,18 @@ def parse_budget_uzs(text) -> int | None:
         value = float(raw.replace(" ", "").replace(",", "."))
     except ValueError:
         return None
+    # Zero, negative and absurd budgets are no budget at all: the
+    # pipeline then reports an honest no-budget state instead of
+    # haggling against a nonsense max.
+    if value <= 0:
+        return None
     # A bare small number in a UZS budget field means millions
     # ("120" in the deck form = 120 mln so'm; "3.5" = 3.5 mln).
     if value < 100_000:
-        return int(round(value * 1_000_000))
-    return int(value)
+        value = int(round(value * 1_000_000))
+    else:
+        value = int(value)
+    return value if value <= MAX_PLAUSIBLE_UZS else None
 
 
 @dataclass
@@ -123,6 +130,8 @@ class BuyerRequest:
             self.repair = "any"
         if self.lang not in ("uz", "ru", "en"):
             self.lang = "uz"
+        if self.budget_uzs is not None and not (0 < self.budget_uzs <= MAX_PLAUSIBLE_UZS):
+            self.budget_uzs = None
 
     # -- derived ------------------------------------------------------
 
@@ -319,8 +328,10 @@ class BuyerRequest:
         # phone? Russian/Cyrillic brand words normalize to the Latin
         # model names sellers also use ("Айфон 15 Про Макс" -> iPhone).
         low_phone = low
-        for cyr, lat in (("айфон", "iphone"), ("самсунг", "samsung"),
-                         ("галакси", "galaxy"), ("редми", "redmi"),
+        for cyr, lat in (("айфон", "iphone"), ("ayfon", "iphone"),
+                         ("самсунг", "samsung"), ("samsun", "samsung"),
+                         ("галакси", "galaxy"), ("galaksi", "galaxy"),
+                         ("редми", "redmi"),
                          ("поко", "poco"), ("пиксель", "pixel"),
                          ("про макс", "pro max"), ("про", "pro"),
                          ("макс", "max"), ("ультра", "ultra"),

@@ -132,6 +132,11 @@ class SellerConversation:
         return text
 
     def on_seller_message(self, text: str) -> SellerAction:
+        if self.done:
+            # Terminal (accepted / walked away / handed off / filter
+            # fail): never write again, whatever arrives later.
+            return SellerAction(reply_to_seller=None, ping_buyer=None,
+                                state=self.engine.state)
         if not self._lang_locked:
             # Mirror the seller's language from their first real message.
             self.engine.lang = detect_lang(text, default=self.engine.lang)
@@ -153,8 +158,54 @@ class SellerConversation:
                 "Understood, thank you! We will not message again. Have a good day!",
                 language=self.engine.lang)
             self.task.transcript.append(("bot", closing))
+            self.engine.state = State.WALK_AWAY
             self.task.status = TaskStatus.WALKED_AWAY
             ping = f"{self.task.item}: seller opted out. Conversation closed, no further messages."
+            self.task.transcript.append(("ping", ping))
+            return SellerAction(reply_to_seller=closing, ping_buyer=ping, state=State.WALK_AWAY)
+
+        # Prepayment scam guard (round 3 rehearsal): a deposit demand
+        # is never a price. Refuse politely, warn the buyer, stop.
+        if classification.kind is ReplyKind.SCAM_PREPAYMENT:
+            self.task.transcript.append(("seller", text))
+            refusal = humanize_message(
+                "Kechirasiz, oldindan to'lov qilmayman. Pulni faqat uchrashuvda, tovarni tekshirgandan keyin beraman."
+                if self.engine.lang == "uz" else
+                "Извините, предоплату не делаю. Плачу только при встрече, после проверки товара."
+                if self.engine.lang == "ru" else
+                "Sorry, I don't do prepayment. I pay only at the meeting, after checking the item.",
+                language=self.engine.lang)
+            self.task.transcript.append(("bot", refusal))
+            self.engine.state = State.HANDOFF
+            self.task.status = TaskStatus.HANDOFF
+            self.task.handoff_question = text
+            ping = (
+                "SCAM WARNING: the seller asks for prepayment before "
+                f"inspection: \"{text}\" Do not send any money. The agent "
+                "refused prepayment and stopped; pay only at a meeting "
+                "after checking the item."
+            )
+            self.task.transcript.append(("ping", ping))
+            return SellerAction(reply_to_seller=refusal, ping_buyer=ping, state=State.HANDOFF)
+
+        # Refuse/sold guard: a clear no (or "already sold") ends the
+        # conversation politely at once, even mid-clarification. The
+        # agent never re-asks a seller who already said no.
+        if classification.kind is ReplyKind.REFUSE:
+            self.task.transcript.append(("seller", text))
+            closing = humanize_message(
+                "Tushundim, rahmat. Omad tilayman!"
+                if self.engine.lang == "uz" else
+                "Понял, спасибо. Удачи с продажей!"
+                if self.engine.lang == "ru" else
+                "Understood, thanks. Good luck with the sale!",
+                language=self.engine.lang)
+            self.task.transcript.append(("bot", closing))
+            self.engine.state = State.WALK_AWAY
+            self.task.status = TaskStatus.WALKED_AWAY
+            ping = (f"{self.task.item}: seller refused"
+                    + (" (item already sold)" if classification.sold else "")
+                    + ". The bot thanked the seller and left.")
             self.task.transcript.append(("ping", ping))
             return SellerAction(reply_to_seller=closing, ping_buyer=ping, state=State.WALK_AWAY)
 
@@ -229,7 +280,9 @@ class SellerConversation:
 
     @property
     def done(self) -> bool:
-        return self._filter_failed or self.task.status is TaskStatus.FILTER_FAIL or \
+        return self._filter_failed or self.task.status in (
+            TaskStatus.FILTER_FAIL, TaskStatus.WALKED_AWAY,
+            TaskStatus.ACCEPTED, TaskStatus.HANDOFF) or \
             self.engine.state in TERMINAL_STATES
 
 

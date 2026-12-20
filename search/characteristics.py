@@ -339,15 +339,18 @@ def extract_model_suffix(text: str) -> tuple[str, bool]:
     return "", seen
 
 
+# Generation capture uses (?!\d), not \b: sellers write "15pro" and
+# "s23ultra" with no space, and \b after the digits fails there,
+# which left the model "missing" forever (rehearsal09 finding).
 _MODEL_SIGNATURE_RES = [
-    ("iphone", re.compile(r"(?:iphone|айфон)\s*(\d{1,2})\b", re.I)),
-    ("samsung", re.compile(r"(?:samsung\s*)?(?:galaxy\s*)?(fold|flip)\s*(\d{1,2})\b", re.I)),
-    ("samsung", re.compile(r"(?:samsung\s*)?(?:galaxy\s*)?([sazm])\s?(\d{1,2})\b", re.I)),
-    ("redmi", re.compile(r"redmi\s*(note\s*)?(\d{1,2})\b", re.I)),
-    ("poco", re.compile(r"poco\s*([a-z]\d{1,2}|\d{1,2})\b", re.I)),
-    ("pixel", re.compile(r"pixel\s*(\d{1,2})\b", re.I)),
-    ("honor", re.compile(r"honor\s*(\d{1,3})\b", re.I)),
-    ("realme", re.compile(r"realme\s*(\d{1,2})\b", re.I)),
+    ("iphone", re.compile(r"(?:iphone|айфон)\s*(\d{1,2})(?!\d)", re.I)),
+    ("samsung", re.compile(r"(?:samsung\s*)?(?:galaxy\s*)?(fold|flip)\s*(\d{1,2})(?!\d)", re.I)),
+    ("samsung", re.compile(r"(?:samsung\s*)?(?:galaxy\s*)?([sazm])\s?(\d{1,2})(?!\d)", re.I)),
+    ("redmi", re.compile(r"redmi\s*(note\s*)?(\d{1,2})(?!\d)", re.I)),
+    ("poco", re.compile(r"poco\s*([a-z]\d{1,2}|\d{1,2})(?!\d)", re.I)),
+    ("pixel", re.compile(r"pixel\s*(\d{1,2})(?!\d)", re.I)),
+    ("honor", re.compile(r"honor\s*(\d{1,3})(?!\d)", re.I)),
+    ("realme", re.compile(r"realme\s*(\d{1,2})(?!\d)", re.I)),
 ]
 
 
@@ -549,6 +552,7 @@ def classify(chars: Characteristics, request: BuyerRequest) -> FilterVerdict:
 
 _QUESTIONS = {
     "uz": {
+        "model": "modeli aniq qaysi?",
         "year": "yili qaysi?", "mileage_km": "probegi qancha?",
         "transmission": "karobkasi avtomatmi yoki mexanikami?",
         "fuel": "qaysi yoqilg'ida yuradi?", "paint": "kraska bormi?",
@@ -561,6 +565,7 @@ _QUESTIONS = {
         "floor": "nechanchi qavatda?",
     },
     "ru": {
+        "model": "какая именно модель?",
         "year": "какой год выпуска?", "mileage_km": "какой пробег?",
         "transmission": "коробка автомат или механика?",
         "fuel": "на каком топливе?", "paint": "краска есть?",
@@ -573,6 +578,7 @@ _QUESTIONS = {
         "floor": "какой этаж?",
     },
     "en": {
+        "model": "which exact model is it?",
         "year": "what year is it?", "mileage_km": "what is the mileage?",
         "transmission": "automatic or manual gearbox?",
         "fuel": "which fuel does it use?", "paint": "any paint work?",
@@ -605,7 +611,9 @@ def clarification_question(missing_fields: list[str], lang: str = "uz",
     lang = lang if lang in _QUESTIONS else "uz"
     questions = [_QUESTIONS[lang][f] for f in missing_fields if f in _QUESTIONS[lang]]
     if not questions:
-        questions = [_QUESTIONS[lang]["documents"]]
+        # Never ask about documents when something else is missing.
+        questions = [{"uz": "aniq ayta olasizmi?", "ru": "уточните, пожалуйста?",
+                      "en": "could you confirm the details?"}[lang]]
     joined = " ".join(q[:1].upper() + q[1:] for q in questions)
     return f"{_GREETING[lang]} {joined}" if greeting else joined
 
