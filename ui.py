@@ -438,6 +438,11 @@ html:not(.anim) .reveal{opacity:1;transform:none}
 /* agent console */
 .console3{background:linear-gradient(160deg,#211d17,#171512 55%,#1d1712);border-radius:30px;padding:22px;color:#f5f1ea;box-shadow:var(--shadow-lg);border:1px solid rgba(255,255,255,.08);position:relative;overflow:hidden}
 .offline-banner{background:#f7e8c9;color:#4a3a12;border:1px solid #e3c97e;border-radius:14px;padding:10px 14px;font-size:13.5px;line-height:1.45;margin-bottom:14px}
+.offline-proof{margin-top:6px;font-weight:700}
+.offline-links{margin-top:6px}
+.offline-links a{color:#92400e;font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.terr-hint{margin-top:8px}
+.terr-hint a{color:#ffd9a8;font-weight:700;text-decoration:underline;text-underline-offset:2px}
 .console3::before{content:"";position:absolute;inset:-40% -20% auto auto;width:420px;height:420px;background:radial-gradient(circle,rgba(242,118,46,.35),transparent 65%);pointer-events:none}
 .console3 .c-head{display:flex;align-items:center;gap:10px;margin-bottom:16px;position:relative}
 .console3 .c-dot{width:9px;height:9px;border-radius:50%;background:#37d67a;box-shadow:0 0 0 4px rgba(55,214,122,.18)}
@@ -1121,6 +1126,10 @@ if(agentForm){
       var dot=last.querySelector('.tdot'); if(dot) dot.textContent='!'; }
     var box=document.createElement('div'); box.className='terr'; box.setAttribute('role','alert');
     box.textContent=T(msgKey, fallback);
+    var hint=document.createElement('div'); hint.className='terr-hint';
+    hint.appendChild(document.createTextNode(T('js_agent_offline_hint','Connection trouble? The cached demo data still works:')+' '));
+    var off=document.createElement('a'); off.href='/?demo=offline'; off.textContent=T('js_agent_offline_link','Open cached demo data');
+    hint.appendChild(off); box.appendChild(hint);
     tl.appendChild(box);
     goBtn.disabled=false; goBtn.textContent=goBtn.dataset.label||'Start the agent';
     toast(T('js_agent_problem','Agent run hit a problem. Try again.'));
@@ -1222,7 +1231,7 @@ if(agentForm){
       body:JSON.stringify({q:q,budget_usd:budget,category:agentCat,must_haves:mustEl?mustEl.value.trim():'',lang:window.SAVDO_LANG||'en',demo:offlineDemo?'offline':''})})
       .then(function(r){return r.json();})
       .then(function(run){ poll(run.id); })
-      .catch(function(){ goBtn.disabled=false; toast(T('js_agent_start_fail','Could not start the agent. Try again.')); });
+      .catch(function(){ failRun('js_agent_start_fail','Could not start the agent. Try again.'); });
   });
 }
 /* ---- pricing calculator: 10% of savings, 0 if no savings ---- */

@@ -137,8 +137,28 @@ def test_home_offline_banner_and_results_label():
     home = web.render_home_html("en", offline_demo=True)
     assert "Cached demo data mode" in home
     assert "cached demo data" in home
+    # Venue fallback: the offline banner itself carries the proof
+    # totals and the recovery doors (proof, 72s video, live channel).
+    assert "100 real listings analyzed" in home, "offline proof totals missing"
+    assert "79 simulated deals" in home
+    assert "$41,431.06 simulated savings" in home
+    assert "href='/proof'" in home and "href='/demo'" in home
+    assert "72s video" in home
+    assert "t.me/savdo_ai_test" in home
+    assert "class='offline-proof'" in home
     plain = web.render_home_html("en")
     assert "Cached demo data mode" not in plain
+    assert "class='offline-proof'" not in plain
+    # A stalled live run must point at the cached fallback in one tap.
+    import ui
+    assert "/?demo=offline" in ui.JS
+    assert "js_agent_offline_hint" in ui.JS
+    from i18n import get_strings
+    for lang in ("en", "uz", "ru"):
+        s = get_strings(lang)
+        assert s.get("js_agent_offline_hint"), lang
+        assert s.get("js_agent_offline_link"), lang
+        assert s.get("offline_proof"), lang
     run = _offline_run({"q": "iPhone 15 Pro Max", "budget_usd": "500", "category": "phone"})
     frag = web._agent_results_fragment(run, "en")
     assert "Cached demo data" in frag
@@ -150,8 +170,11 @@ def test_static_fallback_page():
                         "static", "offline-fallback.html")
     text = open(path, encoding="utf-8").read()
     for needle in ("Cached demo data", "100", "79", "$41,431.06",
-                   "5,670,000", "112,045,572", "$899", "$399", "simulation"):
+                   "5,670,000", "112,045,572", "12,449,508", "$899", "$399",
+                   "simulation", "72-second", "t.me/savdo_ai_test", "/demo",
+                   "?demo=offline"):
         assert needle in text, needle
+    assert "66-second" not in text and "12,449,510" not in text
     assert "http://" not in text.replace("https://", ""), "fallback must not need network assets"
     assert "<script" not in text and "<link" not in text
 

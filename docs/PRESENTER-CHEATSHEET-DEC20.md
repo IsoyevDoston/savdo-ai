@@ -6,9 +6,10 @@ Site: savdo-ai-production.up.railway.app · Offline mode: savdo-ai-production.up
 ## Before you start (16:30 check)
 
 1. Warm cache: `python3 scripts/warm_cache.py --url https://savdo-ai-production.up.railway.app`
-2. Tabs in order: `/` (home), `/?demo=offline` (backup tab), `/proof`, `/demo`, t.me/savdo_ai_test
-3. Also open local file `static/offline-fallback.html` in a tab (works with no network at all)
-4. Phone charged, notifications off. Never redeploy mid-demo.
+2. Tabs in order on the presenting device: `/` (home), `/?demo=offline` (backup tab, loaded, not just typed), `/proof`, `/demo`, t.me/savdo_ai_test
+3. Save local file `static/offline-fallback.html` on the phone AND laptop; open it in a tab and prove it renders once with airplane mode ON (this is the only zero-network path; a never-loaded /offline URL needs network)
+4. Phone hotspot ready: know the toggle, test one page load through it. Full demo needs about 125 KB without video (budget table below)
+5. Phone charged, Do Not Disturb on, screen timeout long. Never redeploy mid-demo.
 
 ## Exact clicks, in order (2:00 total)
 
@@ -18,7 +19,7 @@ Site: savdo-ai-production.up.railway.app · Offline mode: savdo-ai-production.up
 | 0:15 | Click **iPhone 15 Pro Max · $500** example chip | Narrate stages as they appear: Understanding, Searching, Filtering, Asking sellers, Haggling, Best card. |
 | 0:20-0:50 | Best card lands (~4-5s). Point at it. | "Seller asked 6,300,000. Savdo agreed **5,670,000**, saves **630,000**, fee **63,000**, only on success. Contact opens after payment. The listing is real; this negotiation is a simulation through the real engine, and the card says so." |
 | 0:50 | Scroll up, click **Cobalt · 120 mln** chip | "This is where the filter earns its keep: year, mileage, gearbox, paint. If the listing does not say, Savdo asks first. A painted or over-mileage car exits before any haggling." |
-| 0:55-1:20 | Cobalt Best card (~4s) | "Seller asked 124,495,080. Best card **112,045,572**, saves **12,449,510**, fee 1,245,000. Labeled simulation on a real listing." |
+| 0:55-1:20 | Cobalt Best card (~4s) | "Seller asked 124,495,080. Best card **112,045,572**, saves **12,449,508**, fee 1,245,000. Labeled simulation on a real listing." |
 | 1:20 | Click **iPhone 17 Pro Max · $500** chip | "Sometimes the honest answer is: your budget cannot reach this yet." |
 | 1:25-1:40 | Budget-gap panel (~4s) | "Market floor **$899**, your budget $500, gap **$399**. Savdo shows the floor and the gap. It does not fake a deal." |
 | 1:40 | Switch to **/proof** tab | "Everything is checkable: **100** real listings analyzed, **79** deals simulated, **$41,431** simulated savings. Every card links to the real listing. Phones masked; full numbers open only after payment." |
@@ -52,7 +53,7 @@ Run C slow-source (local mocked source: production cannot inject a slow source, 
 |---|---|---|---|
 | Home load | 0.45s | 0.60s | n/a |
 | iPhone 15 run (click to Best card, wall) | 4.84s (card step 3.87s) | 5.14s (card step 3.40s) | Best 5,670,000, saves 630,000, fee 63,000; backup 5,821,976 / 646,886 / 65,000 |
-| Cobalt run | 5.08s (3.80s) | 5.15s (3.71s) | Best 112,045,572, saves 12,449,510, fee 1,245,000 |
+| Cobalt run | 5.08s (3.80s) | 5.15s (3.71s) | Best 112,045,572, saves 12,449,508, fee 1,245,000 |
 | iPhone 17 run | 5.33s (3.63s) | 5.12s (3.63s) | floor $899, gap $399, no deal |
 | Rent preset (not in the 2-min flow) | 4.41s | 5.07s | no agreed deal either run (see variance) |
 | Results fragment | 0.53-0.70s | same | n/a |
@@ -97,13 +98,65 @@ honestly and move on.
 Total machine time is about 16s of the 120s. The demo is narration-bound, not load-bound.
 No step risks overrun.
 
-## Fallback lines (say exactly this, then move)
+Venue contingency, round 6 (verified live Dec 20, about 09:35 +05): `/offline` returns 200
+with all 3 cases, proof totals, video and channel links; live iPhone 15 run 4.72s wall with
+Best 5,670,000 / 630,000 / 63,000; offline Cobalt run 1.13s with Best 112,045,572 /
+12,449,508 / 1,245,000. Slow-source simulation at production deadlines: one source sleeping
+20s finished in 12.01s with the honest "OLX source slow, continuing" step; all three slow
+finished in 12.00s with zero cards and no fake deal. A stalled run now shows an "Open cached
+demo data" link in its error box, and the offline banner carries the proof totals plus
+Proof / Demo (72s video) / Live channel links. Cobalt savings on this sheet corrected to
+12,449,508 (124,495,080 minus 112,045,572); older copies saying 12,449,510 are wrong by 2.
 
-- Run slow (>10s): "The live sources take a few seconds; while it searches, here is what the filter is checking." Keep talking. Do not re-click.
-- Run errors or sources down: "The venue connection to the live sources just dropped, so I am switching to the cached demo data we captured this morning. Same real listings, same engine results, labeled." Switch to the `/?demo=offline` tab and re-click the same chip. Offline runs return in under a second.
-- Whole site unreachable: "The site is not reachable from here, so here is the same proof on the offline page." Switch to the local `static/offline-fallback.html` tab. All numbers on it are the verified ones above.
-- Numbers on screen differ from this sheet: read the screen, not the sheet. Say: "Live listings move; the numbers on the card are the current ones." Never force the sheet numbers onto a different card.
-- A judge asks for a live seller reply: "Live outreach started at 09:00 today under strict limits; replies land in the channel labeled LIVE. I will not invent one here." Show the channel.
+## 30-second recovery scripts (exact words, exact taps)
+
+Rule for all six: say the line first, tap second, never apologize twice, never re-click a running agent. Normal run: Best card in about 5s. A hung source costs at most about 12-15s (12s source deadline, parallel), the run finishes on its own; the run deadline is 45s and the watchdog errors at 90s, so nothing hangs forever.
+
+### 1. Site won't load (blank page or spinner past 10s)
+- Say: "The venue network is not reaching the site. Give me ten seconds, I am switching to the backup I prepared for exactly this."
+- Tap: (1) switch to the pre-loaded `/?demo=offline` tab; (2) still blank after 10s: turn phone hotspot ON and reload that tab (32 KB, loads on weak signal); (3) no signal at all: open the local `offline-fallback.html` tab and present its 3 case cards plus proof table.
+- Back: "Same real listings, same verified numbers, captured this morning and labeled." Continue at the proof numbers.
+
+### 2. Agent run stalls (no Best card by 15s)
+- Say at 10s, keep narrating: "The live sources take a few seconds; while it searches, here is what the filter is checking: storage, battery, paint, mileage."
+- Tap: hands off until 20s. At 20s with no card: tap "Open cached demo data" in the error box (or switch to the `/?demo=offline` tab), tap the same chip once. The offline card lands in about 1s.
+- Say: "That live run stalled, so I switched to this morning's captured run. Same listing, same engine result, labeled cached."
+- Back: read the Best numbers off the screen, continue the flow. Do not restart the demo.
+
+### 3. Live numbers differ from this sheet
+- Say: "Live listings move during the day, so I am reading the card on screen, not my notes. The structure is identical: real listing, simulated negotiation, labeled, never above budget."
+- Tap: none. Point at the on-screen Best, saves and fee. Funnel counts may wobble by 1-2; read the screen counts. Never say 5,670,000 against a different card.
+- Back: continue. The proof totals (100 / 79 / $41,431) do not move during the day.
+
+### 4. Seller reply absent (channel shows no LIVE reply yet)
+- Say: "Live outreach started at 09:00 today: one first message every 10 minutes, max 30 sellers, stop on any warning. Replies arrive slowly by design. Zero replies at this hour is a real zero, and we post it as zero."
+- Tap: switch to the channel tab, show the safety post and the latest LIVE-labeled post (or its absence). Never open personal chats on stage.
+- Back: "The simulations prove the engine; the channel proves the live side, labeled separately."
+
+### 5. Projector or wifi dies mid-demo
+- Say: "The screen just dropped. The demo is on my phone, give me ten seconds." While tapping, recap the last number shown out loud.
+- Tap: (1) mirror the phone to the projector if the cable is ready, else hold the phone up; (2) hotspot ON, reload the `/?demo=offline` tab; (3) no signal: local `offline-fallback.html` tab.
+- Back: "We were at the Cobalt card: 112,045,572, saves 12,449,508." Resume from the last completed step, do not restart from zero.
+
+### 6. Judge asks for live seller proof ("show me a real seller agreeing")
+- Say: "I will not invent one. Here is what is real today: the listings are real and link to OLX; the negotiations on the proof page are engine simulations, labeled on every card; live outreach started at 09:00 under strict limits and its results post in the channel labeled LIVE."
+- Tap: `/proof` tab, tap "Open the real listing" on one card (live OLX page), then the channel tab for LIVE posts.
+- Back: "When a live seller agrees, it posts there with the phone masked. That separation is the honesty design."
+
+## Hotspot budget (measured live Dec 20, gzip wire bytes)
+
+| Load | Bytes |
+|---|---|
+| `/` home | 32,406 |
+| `/?demo=offline` | 32,517 |
+| `/proof` | 26,509 |
+| `/demo` page (without video) | 26,204 |
+| `/offline` fallback page | 2,394 |
+| One agent run (polls + results) | about 10,000-21,000 |
+| Full 2-min demo (home + 3 runs + proof) | about 125,000 total |
+| Demo video file (only if played) | 7,261,962 (Range streaming verified, starts at once; needs about 800 kbps sustained) |
+
+On a weak hotspot: run the live console and proof, skip the video. The video is a backup, not the demo.
 
 ## Q&A pointers
 

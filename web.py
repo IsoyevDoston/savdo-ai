@@ -1312,10 +1312,27 @@ def render_home_html(lang: str = "en", joined: bool | None = None,
         "</div><div class='obar' aria-hidden='true'><i id='obar-fill'></i></div>"
         f"<p class='o-hint'>{html.escape(s.get('start_hint', 'Savdo never offers above your max.'))}</p></div>"
     )
-    offline_banner = (
-        f"<div class='offline-banner' role='status'>{html.escape(s.get('offline_banner', 'Cached demo data mode.'))}</div>"
-        if offline_demo else ""
-    )
+    if offline_demo:
+        # Venue fallback: the banner carries the proof totals and the
+        # three recovery doors (proof, video, live channel) so a
+        # presenter on a phone never has to hunt for them mid-demo.
+        proof_line = ""
+        if pipe is not None:
+            proof_line = (
+                f"<div class='offline-proof'>{html.escape(s.get('offline_proof', 'Proof: {n} real listings analyzed, {d} simulated deals, {s} simulated savings.').format(n=int(totals.get('analyzed') or 0), d=deals, s=fmt_usd(total_saved)))}</div>"
+            )
+        offline_banner = (
+            "<div class='offline-banner' role='status'>"
+            f"{html.escape(s.get('offline_banner', 'Cached demo data mode.'))}"
+            + proof_line
+            + "<div class='offline-links'>"
+            f"<a href='/proof'>{html.escape(s.get('nav_proof', 'Proof'))}</a> · "
+            f"<a href='/demo'>{html.escape(s.get('nav_demo', 'Demo'))} ({html.escape(s.get('offline_video', '72s video'))})</a> · "
+            f"<a href='https://t.me/savdo_ai_test' target='_blank' rel='noopener'>{html.escape(s.get('footer_live_channel', 'Live channel'))}</a>"
+            "</div></div>"
+        )
+    else:
+        offline_banner = ""
     console = (
         "<div class='console3' id='start'>"
         + offline_banner
