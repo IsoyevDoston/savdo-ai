@@ -7,25 +7,27 @@ Simulations are labeled simulation. Live outreach is labeled LIVE.
 Channel language is clean (seller-facing slang rules do not apply here).
 Every number below was verified Dec 20, 2026 against data/pipeline100.json
 (100 analyzed, 79 simulated deals, $41,431.06 simulated savings, 30-seller
-queue, 94 masked phones), proof.json (536 tests), and live demo runs
-(iPhone 15 Best 5,670,000 saves 630,000 fee 63,000; Cobalt Best
+queue, 94 masked phones), proof.json (569 tests), and live demo runs
+(iPhone 15 Best live 5,217,808 saves 579,757 fee 58,000 (offline snapshot 5,670,000/630,000/63,000); Cobalt Best
 112,045,572 saves 12,449,508; iPhone 17 floor $899 gap $399).
 Waitlist stored count is 0 as of Dec 20 morning: do not quote a waitlist number.
 
 ## Posting order, Dec 20, 2026 (all times +05). Parent posts and flips PENDING to POSTED.
+Round 7 final (10:10 +05): the Telegram session returns when David unlocks his phone (about 11:30). Post 1-8 in exact order on session return with the spacing shown; the safety note (b) must land before outreach batch 1 sends. Event templates (c),(d1-d4), batch summary and limit warning post as events happen, interleaved after their trigger.
 
 | # | Post | Planned time | Status |
 |---|---|---|---|
-| 1 | (a) Overnight pipeline results | 08:45 | PENDING |
-| 2 | (f) Overnight build update | 08:50 | PENDING |
-| 3 | (b) Outreach safety note (before first message) | 08:55 | PENDING |
-| 4 | (i) Demo-day morning post | 09:30 | PENDING |
-| 5 | (g) Round 2 build update | 11:00 | PENDING |
-| 5b | (k) Round 4 update: real-estate waitlist, monitoring live, 536 tests | 11:15 | PENDING |
-| 5c | (l) Round 5 update: watcher alerts, seller suppression, rehearsal x3 | 12:00 | PENDING |
-| 6 | (h) Round 2 hardening + demo prep update | 14:00 | PENDING |
-| 7 | (e) Demo announcement | 17:30 | PENDING |
-| 8 | (j) Post-demo results (fill blanks from channel log) | after 18:30 | PENDING |
+| 1 | (a) Overnight pipeline results | on session return, 1st | PENDING |
+| 2 | (f) Overnight build update | +2 min | PENDING |
+| 3 | (b) Outreach safety note (before first message) | +4 min, before batch 1 | PENDING |
+| 4 | (i) Demo-day post (numbers re-verified round 7) | +6 min | PENDING |
+| 5 | (g) Round 2 build update | +30 min | PENDING |
+| 6 | (k) Round 4 update: real-estate waitlist, monitoring live, 569 tests | +35 min | PENDING |
+| 7 | (l) Round 5 update: watcher alerts, seller suppression, rehearsal x3 | +40 min | PENDING |
+| 8 | (m) Round 6 judge-simulation update | +45 min | PENDING |
+| 9 | (h) Hardening + demo prep update | 14:00 | PENDING |
+| 10 | (e) Demo announcement | 17:30 | PENDING |
+| 11 | (j) Post-demo results (fill blanks from channel log) | after 18:30 | PENDING |
 | - | (c) first message, (d1) win, (d2) walk-away, (d3) opt-out, batch summary, limit warning | as events happen | TEMPLATE |
 
 Rules: never post a placeholder; if a live number is 0, post 0. Simulations and LIVE
@@ -147,9 +149,9 @@ Tunda Savdo kuchaydi.
 Endi agent sotuvchiga odamdek yozadi: o'zbekcha slang, ruscha va inglizcha ham bor.
 Qidiruv aniqroq: noto'g'ri model, aksessuar va aldov narx endi eng yaxshi variant bo'lmaydi.
 Narx sahifasi tayyor: tejashning 10 foizi, tejash bo'lmasa 0.
-536 test o'tdi. Sayt jonli: savdo-ai-production.up.railway.app
+569 ta avtomat test o'tdi. Sayt jonli: savdo-ai-production.up.railway.app
 
-EN: Overnight build update. Savdo now writes like a person (Uzbek slang, Russian, English), filters wrong models/accessories/bait strictly, and the pricing page is live: 10% of savings, 0 if no savings. 536 tests passing. Live at savdo-ai-production.up.railway.app
+EN: Overnight build update. Savdo now writes like a person (Uzbek slang, Russian, English), filters wrong models/accessories/bait strictly, and the pricing page is live: 10% of savings, 0 if no savings. 569 automated tests passing. Live at savdo-ai-production.up.railway.app
 ```
 
 ## (g) Round 2 build update
@@ -160,9 +162,9 @@ Sotuvchilar uchun alohida sahifa: /seller. STOP deb yozsa, agent darrov to'xtayd
 Har bir kartada risk tekshiruvi bor: juda arzon yoki oldindan to'lov so'ragan e'lon eng yaxshi variant bo'lmaydi.
 To'lovdan keyin demo hisob-faktura, chek va tejash kartasi chiqadi. Tejash bo'lmasa to'lov 0.
 Bozor narx oralig'i ham ko'rinadi: eng arzon ishonchli narx, o'rtacha va sizning byudjetingiz.
-536 test o'tdi. Sayt: savdo-ai-production.up.railway.app
+569 ta avtomat test o'tdi. Sayt: savdo-ai-production.up.railway.app
 
-EN: Round 2. Seller page at /seller with one-word STOP opt-out. Every card carries a risk check; high-risk listings never become Best. Demo invoice, receipt and savings proof card after payment; no savings means no fee. Market price band shows floor, median and your budget. 536 tests passing.
+EN: Round 2. Seller page at /seller with one-word STOP opt-out. Every card carries a risk check; high-risk listings never become Best. Demo invoice, receipt and savings proof card after payment; no savings means no fee. Market price band shows floor, median and your budget. 569 automated tests passing.
 ```
 
 ## (h) Round 2 hardening + demo prep update
@@ -171,10 +173,10 @@ EN: Round 2. Seller page at /seller with one-word STOP opt-out. Every card carri
 Savdo demo kuniga tayyor.
 Har bir kartada risk tekshiruvi va "nega bu eng yaxshi variant" izohi bor. Narx bandi bozorning haqiqiy oralig'ini ko'rsatadi.
 Internet yoki manbalar uzilsa ham demo to'xtamaydi: zaxira rejim bugun ertalab olingan 3 ta demo holatni "cached demo data" yozuvi bilan ko'rsatadi. Yolg'on raqam yo'q.
-536 ta test yashil. Jonli demo bugun 18:00 da.
+569 ta avtomat test yashil. Jonli demo bugun 18:00 da.
 Sayt: savdo-ai-production.up.railway.app
 
-EN: Savdo is ready for demo day. Every card carries a risk check and a "why this is the best option" note, and the price band shows the real market range. If the network or sources drop, an offline fallback replays the 3 demo cases captured this morning, labeled cached demo data. 536 tests passing. Live demo today at 18:00.
+EN: Savdo is ready for demo day. Every card carries a risk check and a "why this is the best option" note, and the price band shows the real market range. If the network or sources drop, an offline fallback replays the 3 demo cases captured this morning, labeled cached demo data. 569 automated tests passing. Live demo today at 18:00.
 ```
 
 ## (i) Demo-day morning post
@@ -182,7 +184,7 @@ EN: Savdo is ready for demo day. Every card carries a risk check and a "why this
 ```
 Bugun demo kuni. Soat 18:00 da Savdo jonli ishlaydi.
 Hakamlar nimani ko'radi:
-1. iPhone 15 Pro Max, byudjet $500: qidiruv, tekshiruv, savdolashish, eng yaxshi karta. Hozirgi jonli holat: 5,670,000 so'm, tejash 630,000, komissiya 63,000. E'lon real, savdolashish simulyatsiya, kartada yozilgan.
+1. iPhone 15 Pro Max, byudjet $500: qidiruv, tekshiruv, savdolashish, eng yaxshi karta. Hozirgi jonli holat: 5,217,808 so'm, tejash 579,757, komissiya 58,000. E'lon real, savdolashish simulyatsiya, kartada yozilgan.
 2. Cobalt, byudjet 120 mln: yil, probeg, karobka va kraska tekshiriladi. Hozirgi holat: 112,045,572 so'm, tejash 12,449,508.
 3. iPhone 17 Pro Max, byudjet $500: byudjet yetmasa Savdo yolg'on kelishuv qilmaydi. Bozorning eng past narxi $899, farq $399.
 Kechagi tekshiruv: 100 ta real e'lon, 79 ta simulyatsiya kelishuvi, $41,431 simulyatsiya tejash. Bular simulyatsiya deb belgilangan.
@@ -190,7 +192,7 @@ Real sotuvchilarga yozish 09:00 dan boshlanadi, qoidalar oldingi postda. Jonli n
 Sayt: savdo-ai-production.up.railway.app
 Proof: savdo-ai-production.up.railway.app/proof
 
-EN: Demo day. Savdo runs live at 18:00 today. Judges will see: (1) iPhone 15 Pro Max on a $500 budget, currently 5,670,000 so'm, saves 630,000, fee 63,000; the listing is real, the negotiation is a labeled simulation. (2) Cobalt on 120 mln, currently 112,045,572, saves 12,449,508. (3) iPhone 17 on $500: honest budget gap, floor $899, gap $399. Overnight proof: 100 real listings, 79 simulated deals, $41,431 simulated savings, labeled. Live seller outreach starts at 09:00 under the safety rules in the previous post; live results land here labeled LIVE.
+EN: Demo day. Savdo runs live at 18:00 today. Judges will see: (1) iPhone 15 Pro Max on a $500 budget, currently 5,217,808 so'm, saves 579,757, fee 58,000; the listing is real, the negotiation is a labeled simulation. (2) Cobalt on 120 mln, currently 112,045,572, saves 12,449,508. (3) iPhone 17 on $500: honest budget gap, floor $899, gap $399. Overnight proof: 100 real listings, 79 simulated deals, $41,431 simulated savings, labeled. Live seller outreach starts at 09:00 under the safety rules in the previous post; live results land here labeled LIVE.
 ```
 
 ## (j) Post-demo results template (fill every blank from the channel log before posting)
