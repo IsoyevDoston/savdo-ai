@@ -7,7 +7,7 @@ Simulations are labeled simulation. Live outreach is labeled LIVE.
 Channel language is clean (seller-facing slang rules do not apply here).
 Every number below was verified Dec 20, 2026 against data/pipeline100.json
 (100 analyzed, 79 simulated deals, $41,431.06 simulated savings, 30-seller
-queue, 94 masked phones), proof.json (454 tests), and live demo runs
+queue, 94 masked phones), proof.json (463 tests), and live demo runs
 (iPhone 15 Best 5,670,000 saves 630,000 fee 63,000; Cobalt Best
 112,045,572 saves 12,449,508; iPhone 17 floor $899 gap $399).
 Waitlist stored count is 0 as of Dec 20 morning: do not quote a waitlist number.
@@ -21,6 +21,7 @@ Waitlist stored count is 0 as of Dec 20 morning: do not quote a waitlist number.
 | 3 | (b) Outreach safety note (before first message) | 08:55 | PENDING |
 | 4 | (i) Demo-day morning post | 09:30 | PENDING |
 | 5 | (g) Round 2 build update | 11:00 | PENDING |
+| 5b | (k) Round 4 update: real-estate waitlist, monitoring live, 463 tests | 11:15 | PENDING |
 | 6 | (h) Round 2 hardening + demo prep update | 14:00 | PENDING |
 | 7 | (e) Demo announcement | 17:30 | PENDING |
 | 8 | (j) Post-demo results (fill blanks from channel log) | after 18:30 | PENDING |
@@ -210,4 +211,17 @@ Sayt: savdo-ai-production.up.railway.app
 Proof: savdo-ai-production.up.railway.app/proof
 
 EN: Demo done. Honest numbers in two parts. LIVE (real sellers today): contacted {live_contacted}, replies {live_replies}, deals {live_deals}, walk-aways {live_walk_aways}, no reply {live_no_reply}, transcripts {live_transcripts}. Best live result: {live_best_item} from {live_best_seller_price} to {live_best_agreed_price}, saved {live_best_saved} (if no deal yet, this line says so). Demo outcome: {demo_outcome}. SIMULATION (engine test on real listings, kept separate): 100 listings analyzed, 79 simulated deals, 10 walk-aways, $41,431.06 simulated savings. Next step: {next_step}.
+```
+
+
+## (k) Round 4 update, post at 11:15
+
+```
+Yangilanish: Savdo kuchaydi.
+Ko'chmas mulk xaridi tayyorlanmoqda: tuzilgan so'rov va kutish ro'yxati ochiq, savdo-ai-production.up.railway.app/realestate
+Monitoring jonli: kuzatuvchi ochiq kanallarni faqat o'qish rejimida tekshiradi, sotuvchilarga yozmaydi.
+463 ta avtomat test o'tdi. Jonli muzokara yozuvlari proof sahifasida alohida joyda chiqadi.
+Demo bugun 18:00 da.
+
+EN: Round 4 update. Real-estate purchase is in build with a live structured request and waitlist. Read-only channel monitoring is live; it never messages sellers. 463 automated tests pass. Live transcripts get their own slot on the proof page. Demo today at 18:00.
 ```
