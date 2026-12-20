@@ -93,10 +93,16 @@ class BuyerRequest:
     paint: str = "any"                  # no_paint | any
     # phone
     storage_gb: int | None = None
+    ram_gb: int | None = None           # minimum RAM in GB
     battery_min_pct: int | None = None
     repair: str = "any"                 # never_opened | any
     # rent
     rooms: int | None = None
+    min_area_sqm: int | None = None     # minimum living area, m²
+    district: str = ""                  # Tashkent district name
+    furnished: bool | None = None       # True requires furniture
+    floor: int | None = None            # exact floor wanted
+    shared_ok: bool = False             # allow shared/roommate listings
     # common
     city: str = ""
     budget_uzs: int | None = None
@@ -133,7 +139,10 @@ class BuyerRequest:
             return " ".join(p for p in (self.make, self.model) if p) or "mashina"
         if self.category == "rent":
             base = "kvartira arenda" if self.lang == "uz" else "квартира аренда"
-            return f"{self.rooms} xonali {base}" if self.rooms else base
+            query = f"{self.rooms} xonali {base}" if self.rooms else base
+            if self.district:
+                query += f" {self.district}"
+            return query
         return self.model or "telefon"
 
     def budget_usd(self) -> float | None:
@@ -149,9 +158,18 @@ class BuyerRequest:
                 fields.append("fuel")
             return fields
         if self.category == "phone":
-            fields = ["storage_gb", "battery_pct", "opened"]
+            fields = ["storage_gb", "ram_gb", "battery_pct", "opened"]
             return fields
-        return ["rooms"]
+        fields = ["rooms"]
+        if self.min_area_sqm:
+            fields.append("area_sqm")
+        if self.district:
+            fields.append("district")
+        if self.furnished is not None:
+            fields.append("furnished")
+        if self.floor:
+            fields.append("floor")
+        return fields
 
     def summary(self, lang: str | None = None) -> str:
         lang = lang or self.lang
@@ -172,6 +190,8 @@ class BuyerRequest:
         elif self.category == "phone":
             if self.storage_gb:
                 parts.append(f"{self.storage_gb} GB")
+            if self.ram_gb:
+                parts.append(f"RAM ≥{self.ram_gb} GB")
             if self.battery_min_pct:
                 parts.append(f"batareya ≥{self.battery_min_pct}%" if lang == "uz"
                              else f"батарея ≥{self.battery_min_pct}%" if lang == "ru"
@@ -181,6 +201,14 @@ class BuyerRequest:
         else:
             if self.rooms:
                 parts.append(f"{self.rooms} xonali" if lang == "uz" else f"{self.rooms}-комнатная" if lang == "ru" else f"{self.rooms} rooms")
+            if self.min_area_sqm:
+                parts.append(f"≥{self.min_area_sqm} m²")
+            if self.district:
+                parts.append(self.district)
+            if self.floor:
+                parts.append(f"{self.floor}-qavat" if lang == "uz" else f"{self.floor} этаж" if lang == "ru" else f"floor {self.floor}")
+            if self.furnished is True:
+                parts.append({"uz": "mebel bilan", "ru": "с мебелью", "en": "furnished"}[lang])
         if self.city:
             parts.append(self.city)
         if self.budget_uzs:
@@ -195,8 +223,12 @@ class BuyerRequest:
             "max_mileage_km": self.max_mileage_km,
             "transmission": self.transmission, "fuel": self.fuel,
             "paint": self.paint, "storage_gb": self.storage_gb,
+            "ram_gb": self.ram_gb,
             "battery_min_pct": self.battery_min_pct, "repair": self.repair,
-            "rooms": self.rooms, "city": self.city,
+            "rooms": self.rooms, "min_area_sqm": self.min_area_sqm,
+            "district": self.district, "furnished": self.furnished,
+            "floor": self.floor, "shared_ok": self.shared_ok,
+            "city": self.city,
             "budget_uzs": self.budget_uzs, "budget_usd": self.budget_usd(),
             "lang": self.lang, "summary": self.summary(),
         }
@@ -205,7 +237,8 @@ class BuyerRequest:
     def from_dict(cls, data: dict) -> "BuyerRequest":
         keys = ("category", "make", "model", "year_min", "year_max",
                 "max_mileage_km", "transmission", "fuel", "paint",
-                "storage_gb", "battery_min_pct", "repair", "rooms",
+                "storage_gb", "ram_gb", "battery_min_pct", "repair", "rooms",
+                "min_area_sqm", "district", "furnished", "floor", "shared_ok",
                 "city", "budget_uzs", "lang", "raw_text")
         return cls(**{k: data[k] for k in keys if k in data})
 
@@ -232,9 +265,17 @@ class BuyerRequest:
             fuel=g("fuel").lower(),
             paint="no_paint" if g("paint").lower() in ("no_paint", "no", "none", "1") else "any",
             storage_gb=_int_or_none(g("storage_gb") or g("storage")),
+            ram_gb=_int_or_none(g("ram_gb") or g("ram")),
             battery_min_pct=_int_or_none(g("battery_min_pct") or g("battery_min")),
             repair="never_opened" if g("repair").lower() in ("never_opened", "never", "1") else "any",
             rooms=_int_or_none(g("rooms")),
+            min_area_sqm=_int_or_none(g("min_area_sqm") or g("area_sqm") or g("min_area")),
+            district=g("district"),
+            furnished=(True if g("furnished").lower() in ("1", "true", "yes", "furnished")
+                       else False if g("furnished").lower() in ("0", "false", "no", "unfurnished")
+                       else None),
+            floor=_int_or_none(g("floor")),
+            shared_ok=g("shared_ok").lower() in ("1", "true", "yes") or g("shared").lower() in ("1", "true", "yes"),
             city=g("city") or g("location"),
             budget_uzs=budget,
             lang=g("lang", "uz").lower() or "uz",
@@ -257,8 +298,28 @@ class BuyerRequest:
         if uzs:
             req.budget_uzs = uzs
 
+        # City (all categories): Toshkent/Tashkent/Ташкент -> Tashkent.
+        _city_map = {
+            "toshkent": "Tashkent", "tashkent": "Tashkent", "ташкент": "Tashkent",
+            "samarqand": "Samarkand", "samarkand": "Samarkand", "самарканд": "Samarkand",
+            "buxoro": "Bukhara", "бухара": "Bukhara", "farg'ona": "Fergana", "фергана": "Fergana",
+            "andijon": "Andijan", "андижан": "Andijan", "namangan": "Namangan",
+            "наманган": "Namangan", "nukus": "Nukus", "нукус": "Nukus",
+            "qarshi": "Karshi", "карши": "Karshi",
+        }
+        for variant, canonical in _city_map.items():
+            if re.search(rf"\b{re.escape(variant)}\b", low):
+                req.city = canonical
+                break
+
         # phone?
-        phone_m = re.search(r"\b(iphone\s*\d+(?:\s*(?:pro\s*max|pro|plus|mini|fe))?|samsung\s*galaxy\s*\w+|redmi\s*\w+|poco\s*\w+|pixel\s*\d+)\b", low)
+        phone_m = re.search(
+            r"\b(iphone\s*\d+(?:\s*(?:pro\s*max|pro|plus|mini|fe))?"
+            r"|samsung\s*(?:galaxy\s*)?(?:[sazm]\s?\d{1,2}|fold\s*\d|flip\s*\d)(?:\s*(?:ultra|plus|fe))?"
+            r"|galaxy\s*(?:[sazm]\s?\d{1,2})(?:\s*(?:ultra|plus|fe))?"
+            r"|redmi\s*(?:note\s*)?\d+(?:\s*(?:pro|plus))?"
+            r"|poco\s*[a-z]?\d+(?:\s*(?:pro|ultra))?"
+            r"|pixel\s*\d+(?:\s*(?:pro|a))?)\b", low)
         rent_m = re.search(r"(\d)\s*(?:xonali|комнат\w*|rooms?)\b", low)
         car_model = next((v for k, v in _CAR_MODELS.items() if re.search(rf"\b{re.escape(k)}\b", low)), "")
         car_make = next((v for k, v in _CAR_MAKES.items() if re.search(rf"\b{re.escape(k)}\b", low)), "")
@@ -266,9 +327,11 @@ class BuyerRequest:
         if phone_m:
             req.category = "phone"
             req.model = re.sub(r"\s+", " ", phone_m.group(1)).title().replace("Iphone", "iPhone")
-            storage = re.search(r"\b(64|128|256|512|1024)\s*(?:gb|гб)\b", low)
-            if storage:
-                req.storage_gb = int(storage.group(1))
+            # Storage: "256 GB", "12/256", or a bare "256" after the model
+            # ("iPhone 15 Pro Max 256", "Samsung Galaxy S23 256").
+            from .condition import extract_ram_gb, extract_storage_gb
+            req.storage_gb = extract_storage_gb(low)
+            req.ram_gb = extract_ram_gb(low)
             battery = re.search(r"(?:batareya|battery|батаре\w*|аккумулятор)\D{0,15}?(\d{2,3})\s*%", low) or \
                 re.search(r"(\d{2,3})\s*%", low)
             if battery:
@@ -281,11 +344,24 @@ class BuyerRequest:
             req.category = "rent"
             if rent_m:
                 req.rooms = int(rent_m.group(1))
+            from .characteristics import (
+                canonical_district, extract_area_sqm, extract_floor,
+                extract_furnished, is_shared_listing_text,
+            )
+            req.min_area_sqm = extract_area_sqm(low)
+            req.district = canonical_district(low)
+            req.furnished = extract_furnished(low)
+            req.floor = extract_floor(low)
+            req.shared_ok = is_shared_listing_text(low)
             return req
 
         req.category = "car"
         req.make = car_make
         req.model = car_model
+        if not req.make and req.model in (
+                "Cobalt", "Nexia", "Spark", "Lacetti", "Gentra", "Malibu",
+                "Captiva", "Tracker", "Onix", "Damas", "Epica", "Cruze"):
+            req.make = "Chevrolet"
         if not req.model:
             # Fallback: first capitalized-ish word that is not a keyword.
             words = re.findall(r"[A-Za-zА-Яа-яЁё]+", raw)
@@ -314,7 +390,4 @@ class BuyerRequest:
             req.fuel = "electric"
         if re.search(r"kraska yo['ʼ’]?q|без краски|no paint|kraskasiz|не крашен\w*", low):
             req.paint = "no_paint"
-        city = re.search(r"\b(toshkent|ташкент|tashkent|samarqand|самарканд|buxoro|бухара|farg['ʼ’]?ona|фергана|andijon|андижан|namangan|наманган|nukus|нукус|qarshi|карши)\b", low)
-        if city:
-            req.city = city.group(1).title()
         return req

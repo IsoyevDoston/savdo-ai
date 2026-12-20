@@ -55,6 +55,16 @@ _DAMAGE_RULES = [
         r"sim\s*(не работает|не читает)", r"sim\s*(not working|not reading)",
         r"сим\w*\s*(не работает|не читает)",
     ]),
+    ("case", "Back cover broken", [
+        r"(orqa\s*)?(krishka\w*|qopqog\w*|qopqoq\w*)\s*(singan|sinib|shikastlangan|yoriq)",
+        r"задн\w*\s*крышк\w*\s*(разбит\w*|треснут\w*|поврежд\w*)",
+        r"back\s*(cover|glass)\s*(broken|cracked|damaged)",
+    ]),
+    ("speaker", "Speaker not working", [
+        r"(spichka\w*|dinamik\w*|kolonka\w*)\s*(ishlamaydi|ishlamas|muammo)",
+        r"(динамик\w*|спикер\w*)\s*(не работает|проблем\w*)",
+        r"speaker\s*(not working|broken|issue)",
+    ]),
     ("faceid", "Face ID not working", [
         r"face\s*id\s*(ishlamaydi|yo['ʼ’]?q|muammo)",
         r"face\s*id\s*(не работает|нет|проблем)",
@@ -90,6 +100,18 @@ _BATTERY_RES = [
 
 _STORAGE_RE = re.compile(r"\b(64|128|256|512|1024)\s*(?:gb|гб|g)\b", re.I)
 _STORAGE_TB_RE = re.compile(r"\b(1|2)\s*(?:tb|тб)\b", re.I)
+# "12/256" or "12/256GB": RAM/storage pair used by Android sellers.
+_RAM_STORAGE_RE = re.compile(r"\b(\d{1,2})\s*/\s*(64|128|256|512|1024)(?!\d)")
+# Bare storage token: "iPhone 15 Pro Max 256", "Samsung Galaxy S23 256".
+# Guards keep mileage ("256 ming km"), prices ("256 mln") and battery
+# percentages from being read as storage.
+_STORAGE_BARE_RE = re.compile(
+    r"\b(64|128|256|512|1024)\b(?!\s*(?:ming|тыс|km|км|mln|млн|%|so['ʼ’]?m|сум|ming\s*km))", re.I)
+_RAM_RES = [
+    _RAM_STORAGE_RE,
+    re.compile(r"\b(\d{1,2})\s*(?:gb|гб)\s*(?:ram|оператив\w*|ozu|озу|operativ\w*)", re.I),
+    re.compile(r"\b(?:ram|оператив\w*|ozu|озу|operativ\w*)\D{0,8}?(\d{1,2})\s*(?:gb|гб)?\b", re.I),
+]
 
 
 def extract_battery_pct(text: str) -> int | None:
@@ -106,9 +128,26 @@ def extract_storage_gb(text: str) -> int | None:
     m = _STORAGE_TB_RE.search(text or "")
     if m:
         return int(m.group(1)) * 1024
+    m = _RAM_STORAGE_RE.search(text or "")
+    if m:
+        return int(m.group(2))
     m = _STORAGE_RE.search(text or "")
     if m:
         return int(m.group(1))
+    m = _STORAGE_BARE_RE.search(text or "")
+    if m:
+        return int(m.group(1))
+    return None
+
+
+def extract_ram_gb(text: str) -> int | None:
+    """RAM in GB from '12/256', '12 GB RAM', 'оперативка 8' style text."""
+    for rx in _RAM_RES:
+        m = rx.search(text or "")
+        if m:
+            value = int(m.group(1))
+            if 2 <= value <= 24:
+                return value
     return None
 
 

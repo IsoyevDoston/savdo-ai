@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 
 from .normalize import Listing
 
-_DAMAGE_PENALTY = {"display": 45, "camera": 40, "faceid": 25, "case": 8, "bypass": 60, "imei": 35, "sim": 40}
+_DAMAGE_PENALTY = {"display": 45, "camera": 40, "faceid": 25, "case": 8, "bypass": 60, "imei": 35, "sim": 40, "speaker": 25}
 
 # Phone queries: unlock services and accessories are not phones.
 _SERVICE_MARKERS = (
@@ -22,7 +22,11 @@ _SERVICE_MARKERS = (
     "зарядное устройство", "кабель", "kabel", "ремонт", "remont xizmati",
     "услуга", "xizmat",
 )
-_CASE_MARKERS = ("чехол", "chexol", "pitaka", "case |", "case for", "чехлы")
+_CASE_MARKERS = ("чехол", "chexol", "pitaka", "case |", "case for", "чехлы",
+                 "keys", "g'ilof", "gilof", "qopqoq", "futlyar", "футляр",
+                 "cover for", "himoya oynasi", "himoya shisha", "screen protector",
+                 "zaryadka", "зарядк", "charger", "kabel", "кабель", "adapter",
+                 "naushnik", "наушник", "plenka", "пленка", "плёнка")
 
 
 def is_service_listing(listing: Listing) -> bool:
@@ -225,6 +229,33 @@ def _reason(listing: Listing, within: bool, budget_usd: float | None, is_top: bo
     if price is None:
         return "No price listed, ask the seller"
     return "Good value in budget" if within else "Worth a look"
+
+
+def below_market_listings(listings: list[Listing], query: str = "") -> set:
+    """Ids of listings priced far below the pool median (bait guard).
+
+    A price under half the median of a pool of 5+ real listings is an
+    installment/down-payment post, a mislabeled broken item, or bait,
+    not a haggle target: haggling it would manufacture a fake deal.
+    Services/accessories/parts never enter the median pool.
+    """
+    car_query = is_car_query(query)
+    pool = sorted(
+        l.price_usd for l in listings
+        if l.price_usd and l.price_usd > 0
+        and not (is_service_listing(l) or is_accessory_listing(l))
+        and not (car_query and is_parts_listing(l))
+    )
+    if len(pool) < 5:
+        return set()
+    median = pool[len(pool) // 2]
+    if median < 200:
+        return set()
+    return {
+        id(l) for l in listings
+        if l.price_usd and l.price_usd < 0.5 * median
+        and not (is_service_listing(l) or is_accessory_listing(l))
+    }
 
 
 def rank_listings(

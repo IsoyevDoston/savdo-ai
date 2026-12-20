@@ -162,7 +162,10 @@ def ranked_to_dicts(ranked: list[RankedListing]) -> list[dict]:
             "damage_flags": sorted(l.damage_flags),
             "battery_pct": l.battery_pct,
             "storage_gb": l.storage_gb,
-            "seller_contact": l.seller_contact,
+            # Seller contact is gated behind the demo commission step
+            # on result cards; raw search results must not leak it.
+            "seller_contact": None,
+            "contact_gated": True,
             "within_budget": r.within_budget,
             "score": r.score,
             "reason": r.reason,

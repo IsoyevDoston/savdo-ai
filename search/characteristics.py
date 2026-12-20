@@ -20,7 +20,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-from .condition import extract_battery_pct, extract_storage_gb
+from .condition import extract_battery_pct, extract_ram_gb, extract_storage_gb
 from .normalize import Listing
 from .requests import BuyerRequest
 
@@ -58,6 +58,86 @@ _OPENED_NO_RE = re.compile(
     r"remont\s*bo['ʼ’]?lmagan|без\s*ремонта|не\s*ремонтировался|"
     r"ochilmasdan|zavodskoy|заводск\w*", re.I)
 _ROOMS_RE = re.compile(r"(\d)\s*(?:xonali|комнат\w*|rooms?|komnata|комн\.)", re.I)
+_AREA_RES = [
+    re.compile(r"(\d{2,4}(?:[.,]\d)?)\s*(?:m2|м2|m²|кв\.?\s*м|kv\.?\s*m|kvadrat\w*|квадрат\w*)", re.I),
+    re.compile(r"(?:maydon\w*|площад\w*|area)\D{0,10}?(\d{2,4}(?:[.,]\d)?)", re.I),
+]
+_FLOOR_RES = [
+    re.compile(r"(\d{1,2})\s*/\s*\d{1,2}\s*(?:qavat|этаж\w*)", re.I),
+    re.compile(r"(\d{1,2})\s*-?\s*(?:qavat|этаж\w*|floor)", re.I),
+    re.compile(r"(?:qavat|этаж)\D{0,6}?(\d{1,2})", re.I),
+]
+_FURNISHED_YES_RE = re.compile(
+    r"mebel\w*\s*(?:bilan|bor)|mebellangan|mebelirovann\w*|с\s*мебелью|мебелирован\w*|furnished|mebel\s*bor", re.I)
+_FURNISHED_NO_RE = re.compile(r"mebelsiz|mebel\s*yo['ʼ’]?q|без\s*мебели|unfurnished", re.I)
+_SHARED_MARKERS = (
+    "sherik", "birga yashash", "подселен", "сосед", "roommate", "shared room",
+    "yotoqxona", "общежит", "hostel", "xostel", "xona ijaraga",
+    "комната в квартире", "komnata v kvartire", "studentlar uchun xona",
+    # Gender/student roommate posts: "Qizlarga kvartira, 3 ta qiz olamiz"
+    "qizlarga", "qizlar uchun", "qiz olamiz", "qizlarni olamiz",
+    "девушкам", "для девушек", "девушек бер", "yigitlarga", "парням",
+    "для парней", "studentlarga", "talabalarga", "для студентов", "студентам",
+)
+# Tashkent districts: variant spellings (Latin/Cyrillic) -> canonical name.
+_DISTRICT_VARIANTS = {
+    "Yunusobod": ("yunusobod", "yunusabad", "юнусабад"),
+    "Mirzo Ulugbek": ("mirzo ulugbek", "mirzo-ulugbek", "мирзо улугбек", "мирзо-улугбек"),
+    "Shayxontohur": ("shayxontohur", "shayhantahur", "шайхантахур"),
+    "Olmazor": ("olmazor", "almazar", "алмазар"),
+    "Chilonzor": ("chilonzor", "chilanzar", "чиланзар"),
+    "Yakkasaroy": ("yakkasaroy", "yakkasaray", "яккасарай"),
+    "Mirobod": ("mirobod", "mirabad", "мирабад"),
+    "Sergeli": ("sergeli", "сергели"),
+    "Uchtepa": ("uchtepa", "учтепа"),
+    "Bektemir": ("bektemir", "бектемир"),
+    "Yashnobod": ("yashnobod", "yashnabad", "яшнабад"),
+    "Yangihayot": ("yangihayot", "yangihayat", "янгихаёт", "янгихает"),
+}
+
+
+def canonical_district(text: str) -> str:
+    low = (text or "").lower()
+    for canonical, variants in _DISTRICT_VARIANTS.items():
+        if any(v in low for v in variants):
+            return canonical
+    return ""
+
+
+def extract_area_sqm(text: str) -> int | None:
+    for rx in _AREA_RES:
+        m = rx.search(text or "")
+        if m:
+            value = float(m.group(1).replace(",", "."))
+            # Flats, not warehouses: OLX params render 57.9 m² as 579,
+            # and an implausible area must read as missing, not fact.
+            if 8 <= value <= 350:
+                return int(round(value))
+    return None
+
+
+def extract_floor(text: str) -> int | None:
+    for rx in _FLOOR_RES:
+        m = rx.search(text or "")
+        if m:
+            value = int(m.group(1))
+            if 1 <= value <= 60:
+                return value
+    return None
+
+
+def extract_furnished(text: str) -> bool | None:
+    low = (text or "").lower()
+    if _FURNISHED_NO_RE.search(low):
+        return False
+    if _FURNISHED_YES_RE.search(low):
+        return True
+    return None
+
+
+def is_shared_listing_text(text: str) -> bool:
+    low = (text or "").lower()
+    return any(m in low for m in _SHARED_MARKERS)
 
 
 @dataclass
@@ -69,11 +149,19 @@ class Characteristics:
     paint_parts: int | None = None  # 0 = no paint, >=1 painted parts
     documents: bool | None = None
     storage_gb: int | None = None
+    ram_gb: int | None = None
     battery_pct: int | None = None
     opened: bool | None = None      # phone opened/repaired
     rooms: int | None = None
+    area_sqm: int | None = None     # rent: living area in square metres
+    district: str = ""              # rent: canonical Tashkent district
+    furnished: bool | None = None   # rent: furniture included
+    floor: int | None = None        # rent: floor number
+    shared: bool = False            # rent: room in a shared flat / roommate post
     model_suffix: str = ""          # phone: pro max | pro | mini | plus | ultra | fe | ""
     model_seen: bool = False        # a phone model pattern was found in text
+    model_brand: str = ""           # phone: iphone | samsung | redmi | ...
+    model_generation: str = ""      # phone: 15 | s24 | note13 | ...
 
     def get(self, name: str):
         return getattr(self, name, None)
@@ -81,48 +169,71 @@ class Characteristics:
     def merge(self, other: "Characteristics") -> "Characteristics":
         """Fill still-empty fields from a seller answer."""
         for name in ("year", "mileage_km", "transmission", "fuel",
-                     "paint_parts", "documents", "storage_gb",
-                     "battery_pct", "opened", "rooms"):
+                     "paint_parts", "documents", "storage_gb", "ram_gb",
+                     "battery_pct", "opened", "rooms", "area_sqm",
+                     "district", "furnished", "floor"):
             current = getattr(self, name)
             incoming = getattr(other, name)
             if (current is None or current == "") and incoming not in (None, ""):
                 setattr(self, name, incoming)
         return self
 
-    def line(self, lang: str = "uz") -> str:
-        """Deck card characteristics line: 'автомат · 45 тыс. км · без краски'."""
+    def line(self, lang: str = "uz", category: str = "") -> str:
+        """Deck card characteristics line: 'автомат · 45 тыс. км · без краски'.
+
+        Category-aware: a rent card never shows car fields (a washing
+        machine 'avtomat' in a flat ad is not a gearbox), a phone card
+        never shows rent fields, and so on.
+        """
         parts: list[str] = []
-        if self.transmission:
+        show_car = category in ("", "car")
+        show_phone = category in ("", "phone")
+        show_rent = category in ("", "rent")
+        if show_car and self.transmission:
             parts.append({"uz": {"automatic": "avtomat", "manual": "mexanika"},
                           "ru": {"automatic": "автомат", "manual": "механика"},
                           "en": {"automatic": "automatic", "manual": "manual"}}[lang][self.transmission])
-        if self.mileage_km is not None:
+        if show_car and self.mileage_km is not None:
             parts.append(f"{self.mileage_km // 1000} ming km" if lang == "uz"
                          else f"{self.mileage_km // 1000} тыс. км" if lang == "ru"
                          else f"{self.mileage_km:,} km")
-        if self.paint_parts is not None:
+        if show_car and self.paint_parts is not None:
             if self.paint_parts == 0:
                 parts.append({"uz": "kraska yo'q", "ru": "без краски", "en": "no paint"}[lang])
             else:
                 parts.append({"uz": f"{self.paint_parts} detal krashen",
                               "ru": f"{self.paint_parts} деталь крашена" if self.paint_parts == 1 else f"{self.paint_parts} детали крашены",
                               "en": f"{self.paint_parts} part(s) painted"}[lang])
-        if self.fuel:
+        if show_car and self.fuel:
             parts.append({"uz": {"petrol": "benzin", "diesel": "dizel", "gas": "gaz", "electric": "elektro"},
                           "ru": {"petrol": "бензин", "diesel": "дизель", "gas": "газ", "electric": "электро"},
                           "en": {"petrol": "petrol", "diesel": "diesel", "gas": "gas", "electric": "electric"}}[lang][self.fuel])
-        if self.storage_gb:
+        if show_phone and self.storage_gb:
             parts.append(f"{self.storage_gb} GB")
-        if self.battery_pct is not None:
+        if show_phone and self.ram_gb:
+            parts.append(f"RAM {self.ram_gb} GB")
+        if show_phone and self.battery_pct is not None:
             parts.append(f"batareya {self.battery_pct}%" if lang == "uz"
                          else f"батарея {self.battery_pct}%" if lang == "ru"
                          else f"battery {self.battery_pct}%")
-        if self.opened is False:
+        if show_phone and self.opened is False:
             parts.append({"uz": "ochilmagan", "ru": "не вскрывался", "en": "never opened"}[lang])
-        elif self.opened is True:
+        elif show_phone and self.opened is True:
             parts.append({"uz": "ochilgan", "ru": "вскрывался", "en": "opened/repaired"}[lang])
-        if self.rooms:
+        if show_rent and self.rooms:
             parts.append(f"{self.rooms} xonali" if lang == "uz" else f"{self.rooms}-комнатная" if lang == "ru" else f"{self.rooms} rooms")
+        if show_rent and self.area_sqm:
+            parts.append(f"{self.area_sqm} m²")
+        if show_rent and self.district:
+            parts.append(self.district)
+        if show_rent and self.floor:
+            parts.append(f"{self.floor}-qavat" if lang == "uz" else f"{self.floor} этаж" if lang == "ru" else f"floor {self.floor}")
+        if show_rent and self.furnished is True:
+            parts.append({"uz": "mebel bilan", "ru": "с мебелью", "en": "furnished"}[lang])
+        elif show_rent and self.furnished is False:
+            parts.append({"uz": "mebelsiz", "ru": "без мебели", "en": "unfurnished"}[lang])
+        if show_rent and self.shared:
+            parts.append({"uz": "sherik bilan", "ru": "совместное проживание", "en": "shared"}[lang])
         return " · ".join(parts)
 
 
@@ -185,14 +296,21 @@ def extract_characteristics(text: str) -> Characteristics:
     if _DOCS_RE.search(low):
         chars.documents = True
     chars.storage_gb = extract_storage_gb(low)
+    chars.ram_gb = extract_ram_gb(low)
     chars.battery_pct = extract_battery_pct(low)
     chars.opened = extract_opened(low)
     rooms_m = _ROOMS_RE.search(low)
     if rooms_m:
         chars.rooms = int(rooms_m.group(1))
+    chars.area_sqm = extract_area_sqm(low)
+    chars.district = canonical_district(low)
+    chars.furnished = extract_furnished(low)
+    chars.floor = extract_floor(low)
+    chars.shared = is_shared_listing_text(low)
     suffix, seen = extract_model_suffix(low)
     chars.model_suffix = suffix
     chars.model_seen = seen
+    chars.model_brand, chars.model_generation = extract_model_signature(low)
     return chars
 
 
@@ -218,9 +336,52 @@ def extract_model_suffix(text: str) -> tuple[str, bool]:
     return "", seen
 
 
+_MODEL_SIGNATURE_RES = [
+    ("iphone", re.compile(r"(?:iphone|айфон)\s*(\d{1,2})\b", re.I)),
+    ("samsung", re.compile(r"(?:samsung\s*)?(?:galaxy\s*)?(fold|flip)\s*(\d{1,2})\b", re.I)),
+    ("samsung", re.compile(r"(?:samsung\s*)?(?:galaxy\s*)?([sazm])\s?(\d{1,2})\b", re.I)),
+    ("redmi", re.compile(r"redmi\s*(note\s*)?(\d{1,2})\b", re.I)),
+    ("poco", re.compile(r"poco\s*([a-z]\d{1,2}|\d{1,2})\b", re.I)),
+    ("pixel", re.compile(r"pixel\s*(\d{1,2})\b", re.I)),
+    ("honor", re.compile(r"honor\s*(\d{1,3})\b", re.I)),
+    ("realme", re.compile(r"realme\s*(\d{1,2})\b", re.I)),
+]
+
+
+def extract_model_signature(text: str) -> tuple[str, str]:
+    """(brand, generation): ('iphone','15'), ('samsung','s24'), ...
+
+    Generation is part of strictness: an iPhone 14 Pro Max is not an
+    iPhone 15 Pro Max, and a Galaxy S23 Ultra is not an S24 Ultra,
+    even though the suffixes match.
+    """
+    low = (text or "").lower()
+    for brand, rx in _MODEL_SIGNATURE_RES:
+        m = rx.search(low)
+        if not m:
+            continue
+        if brand == "samsung" and m.re.pattern.startswith("(?:samsung"):
+            if m.lastindex and m.lastindex >= 2:
+                gen = f"{m.group(1)}{m.group(2)}".replace(" ", "")
+            else:
+                gen = m.group(1)
+            return brand, gen.lower()
+        if brand == "redmi":
+            gen = f"{(m.group(1) or '').strip()}{m.group(2)}"
+            return brand, gen.lower()
+        return brand, m.group(1).lower()
+    return "", ""
+
+
 def _phone_model_verdict(chars: Characteristics, request: BuyerRequest) -> str | None:
-    if not chars.model_seen:
+    if not chars.model_seen and not chars.model_brand:
         return "missing"
+    req_brand, req_gen = extract_model_signature(request.model.lower())
+    if req_brand:
+        if not chars.model_brand:
+            return "missing"
+        if chars.model_brand != req_brand or (req_gen and chars.model_generation != req_gen):
+            return "fail"
     req_suffix, _ = extract_model_suffix(request.model.lower())
     return "ok" if chars.model_suffix == req_suffix else "fail"
 
@@ -229,7 +390,9 @@ def characteristics_of(listing: Listing) -> Characteristics:
     """Parse + cache characteristics on the listing object."""
     cached = getattr(listing, "chars", None)
     if cached is None:
-        cached = extract_characteristics(listing.text)
+        # Location carries rent district / city data on OLX, so it is
+        # part of the characteristic text.
+        cached = extract_characteristics(listing.text + "\n" + (listing.location or ""))
         listing.chars = cached  # type: ignore[attr-defined]
     return cached
 
@@ -299,6 +462,13 @@ def classify(chars: Characteristics, request: BuyerRequest) -> FilterVerdict:
         else:
             check("storage_gb", "ok")
 
+        if chars.ram_gb is None:
+            check("ram_gb", "missing" if request.ram_gb else "ok")
+        elif request.ram_gb and chars.ram_gb < request.ram_gb:
+            check("ram_gb", "fail")
+        else:
+            check("ram_gb", "ok")
+
         if chars.battery_pct is None:
             check("battery_pct", "missing" if request.battery_min_pct else "ok")
         elif request.battery_min_pct and chars.battery_pct < request.battery_min_pct:
@@ -321,6 +491,43 @@ def classify(chars: Characteristics, request: BuyerRequest) -> FilterVerdict:
         else:
             check("rooms", "ok")
 
+        if chars.shared and not request.shared_ok:
+            check("shared", "fail")
+        else:
+            check("shared", "ok")
+
+        if chars.area_sqm is None:
+            check("area_sqm", "missing" if request.min_area_sqm else "ok")
+        elif request.min_area_sqm and chars.area_sqm < request.min_area_sqm:
+            check("area_sqm", "fail")
+        else:
+            check("area_sqm", "ok")
+
+        req_district = canonical_district(request.district) if request.district else ""
+        if req_district:
+            if not chars.district:
+                check("district", "missing")
+            elif chars.district != req_district:
+                check("district", "fail")
+            else:
+                check("district", "ok")
+        else:
+            check("district", "ok")
+
+        if chars.furnished is None:
+            check("furnished", "missing" if request.furnished is not None else "ok")
+        elif request.furnished is not None and chars.furnished != request.furnished:
+            check("furnished", "fail")
+        else:
+            check("furnished", "ok")
+
+        if chars.floor is None:
+            check("floor", "missing" if request.floor else "ok")
+        elif request.floor and chars.floor != request.floor:
+            check("floor", "fail")
+        else:
+            check("floor", "ok")
+
     failed = [k for k, v in detail.items() if v == "fail"]
     missing = [k for k, v in detail.items() if v == "missing"]
     status = "fails" if failed else ("missing" if missing else "matches")
@@ -336,27 +543,36 @@ _QUESTIONS = {
         "transmission": "karobkasi avtomatmi yoki mexanikami?",
         "fuel": "qaysi yoqilg'ida yuradi?", "paint": "kraska bormi?",
         "documents": "hujjatlari tayyormi?",
-        "storage_gb": "xotirasi qancha (GB)?", "battery_pct": "batareyasi necha foiz?",
+        "storage_gb": "xotirasi qancha (GB)?", "ram_gb": "operativ xotirasi (RAM) qancha?",
+        "battery_pct": "batareyasi necha foiz?",
         "opened": "telefon ochilganmi, remont bo'lganmi?",
-        "rooms": "necha xonali?",
+        "rooms": "necha xonali?", "area_sqm": "maydoni qancha m²?",
+        "district": "qaysi tumanda?", "furnished": "mebel bormi?",
+        "floor": "nechanchi qavatda?",
     },
     "ru": {
         "year": "какой год выпуска?", "mileage_km": "какой пробег?",
         "transmission": "коробка автомат или механика?",
         "fuel": "на каком топливе?", "paint": "краска есть?",
         "documents": "документы готовы?",
-        "storage_gb": "сколько памяти (GB)?", "battery_pct": "какой процент батареи?",
+        "storage_gb": "сколько памяти (GB)?", "ram_gb": "сколько оперативной памяти (RAM)?",
+        "battery_pct": "какой процент батареи?",
         "opened": "телефон вскрывался, ремонт был?",
-        "rooms": "сколько комнат?",
+        "rooms": "сколько комнат?", "area_sqm": "какая площадь в м²?",
+        "district": "в каком районе?", "furnished": "мебель есть?",
+        "floor": "какой этаж?",
     },
     "en": {
         "year": "what year is it?", "mileage_km": "what is the mileage?",
         "transmission": "automatic or manual gearbox?",
         "fuel": "which fuel does it use?", "paint": "any paint work?",
         "documents": "are the documents ready?",
-        "storage_gb": "how much storage (GB)?", "battery_pct": "what is the battery percentage?",
+        "storage_gb": "how much storage (GB)?", "ram_gb": "how much RAM?",
+        "battery_pct": "what is the battery percentage?",
         "opened": "has the phone been opened or repaired?",
-        "rooms": "how many rooms?",
+        "rooms": "how many rooms?", "area_sqm": "what is the area in m²?",
+        "district": "which district is it in?", "furnished": "is it furnished?",
+        "floor": "which floor is it on?",
     },
 }
 
@@ -391,5 +607,8 @@ def polite_exit(lang: str = "uz") -> str:
 def apply_seller_answer(chars: Characteristics, request: BuyerRequest,
                         answer_text: str) -> FilterVerdict:
     """Merge a seller's clarification answer, re-run the filter."""
-    chars.merge(extract_characteristics(answer_text))
+    incoming = extract_characteristics(answer_text)
+    chars.merge(incoming)
+    if incoming.shared:
+        chars.shared = True
     return classify(chars, request)

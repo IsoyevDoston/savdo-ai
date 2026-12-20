@@ -96,6 +96,10 @@ class ResultCard:
             "source": self.source,
             "location": self.location,
             "simulated_haggle": self.simulated_haggle,
+            "haggle_mode": "simulated" if self.simulated_haggle else "live",
+            "haggle_label": (
+                "Engine simulation on a real listing (scripted seller)"
+                if self.simulated_haggle else "Live seller haggle"),
             "missing_fields": self.missing_fields,
             "transcript": self.transcript,
         }
@@ -113,7 +117,7 @@ def make_card(request: BuyerRequest, flow: "FlowResult", status: str = "backup")
     return ResultCard(
         id=_card_id(request, listing),
         title=listing.title,
-        characteristics_line=chars.line(request.lang),
+        characteristics_line=chars.line(request.lang, request.category),
         seller_price_uzs=flow.seller_price_uzs,
         agreed_price_uzs=flow.agreed_price_uzs,
         # Telegram listings carry @username; OLX listings reveal their
@@ -172,6 +176,35 @@ _SERVICE_TITLE_MARKERS = (
 def _is_service_title(listing: Listing) -> bool:
     title = (listing.title or "").lower()
     return any(m in title for m in _SERVICE_TITLE_MARKERS)
+
+
+_ACCESSORY_TITLE_MARKERS = (
+    "chexol", "чехол", "чехлы", "case for", "case |", "cover for", "pitaka",
+    "keys", "g'ilof", "gilof", "qopqoq", "futlyar", "футляр",
+    "zaryadka", "zaryad", "зарядк", "зарядное", "charger", "kabel", "кабель",
+    "himoya oynasi", "защитное стекло", "himoya shisha", "screen protector",
+    "steklo himoya", "bamper chexol", "бампер чехол", "adapter", "адаптер",
+    "naushnik", "наушник", "airpods case", "stoyka", "подставка",
+    "ekran himoya", "plenka", "плёнка", "пленка",
+)
+
+# A real phone in this market does not sell for a few dollars; below
+# this floor the listing is an accessory, a part, or installment bait.
+_PHONE_MIN_PRICE_USD = 30.0
+
+
+def _is_accessory_title(listing: Listing) -> bool:
+    title = (listing.title or "").lower()
+    return any(m in title for m in _ACCESSORY_TITLE_MARKERS)
+
+
+def is_phone_accessory(listing: Listing) -> bool:
+    """Accessory/part/bait listings never reach haggle or Best for phones."""
+    if _is_accessory_title(listing) or _is_service_title(listing):
+        return True
+    if listing.price_usd is not None and listing.price_usd < _PHONE_MIN_PRICE_USD:
+        return True
+    return False
 
 
 def is_flagged_listing(listing: Listing) -> bool:
@@ -239,6 +272,8 @@ def run_request_funnel(request: BuyerRequest, sources: dict | None = None,
         extract_condition(listing)
 
     factory = seller_factory or _default_seller_factory
+    from .rank import below_market_listings
+    bait_ids = below_market_listings(listings, query=request.query_text())
     flows: list[FlowResult] = []
     text_match = confirmed = agreed = 0
     for listing in listings:
@@ -254,11 +289,18 @@ def run_request_funnel(request: BuyerRequest, sources: dict | None = None,
                     transcript=[("system", "Filter: parts/accessory or motorcycle, not a car. No haggle.")],
                 ))
                 continue
-        if request.category == "phone" and _is_service_title(listing):
+        if request.category == "phone" and is_phone_accessory(listing):
             flows.append(FlowResult(
                 listing=listing, verdict_status="fails", outcome="filter_fail",
                 seller_price_uzs=listing.price_uzs, chars=chars,
-                transcript=[("system", "Filter: unlock/repair service, not a phone for sale. No haggle.")],
+                transcript=[("system", "Filter: accessory/service/part or bait price, not a phone for sale. No haggle.")],
+            ))
+            continue
+        if id(listing) in bait_ids:
+            flows.append(FlowResult(
+                listing=listing, verdict_status="fails", outcome="filter_fail",
+                seller_price_uzs=listing.price_uzs, chars=chars,
+                transcript=[("system", "Filter: price far below market (likely installment or part payment). Verify the full price with the seller. No haggle.")],
             ))
             continue
         verdict = classify(chars, request)
@@ -335,6 +377,11 @@ def demo_pay(card_id: str) -> ResultCard | None:
     """
     card = _CARD_REGISTRY.get(card_id)
     if card is None:
+        return None
+    # The contact opens only through the commission step on a real
+    # agreed deal. A no-deal or unconfirmed card has no commission to
+    # pay, so a direct POST must not reveal its contact for free.
+    if card.outcome != "agreed" or not card.commission_uzs:
         return None
     card.paid = True
     return card
