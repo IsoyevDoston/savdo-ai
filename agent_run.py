@@ -11,6 +11,7 @@ session is connected; the same flow code runs the live path.
 
 from __future__ import annotations
 
+import concurrent.futures
 import threading
 import time
 import uuid
@@ -23,6 +24,15 @@ _RUNS: dict[str, dict] = {}
 _LOCK = threading.Lock()
 _MAX_RUNS = 40
 
+# Reliability budgets (seconds). Module-level so tests can shrink them.
+SOURCE_TIMEOUT_S = 12.0   # per-source fetch deadline
+RUN_DEADLINE_S = 45.0     # overall run deadline -> finish with partials
+STALE_AFTER_S = 90.0      # watchdog: running longer than this -> error
+
+
+def _elapsed(run: dict) -> float:
+    return time.time() - run["started_at"]
+
 
 def _new_run(params: dict) -> dict:
     run = {
@@ -33,6 +43,8 @@ def _new_run(params: dict) -> dict:
         "result": None,
         "error": None,
         "started_at": time.time(),
+        "finished_at": None,
+        "summary": "",
     }
     with _LOCK:
         _RUNS[run["id"]] = run
@@ -43,7 +55,93 @@ def _new_run(params: dict) -> dict:
 
 def get_run(run_id: str) -> dict | None:
     with _LOCK:
-        return _RUNS.get(run_id)
+        run = _RUNS.get(run_id)
+        if run is not None:
+            _watchdog(run)
+        return run
+
+
+def _watchdog(run: dict) -> None:
+    """Never leave a run in 'running' forever.
+
+    A run still marked running after STALE_AFTER_S is dead (its thread
+    crashed outside the guarded path or is wedged in a source). Mark it
+    error with an honest message so the console stops polling forever.
+    Caller must hold _LOCK.
+    """
+    if run.get("status") != "running":
+        return
+    if _elapsed(run) <= STALE_AFTER_S:
+        return
+    run["status"] = "error"
+    run["finished_at"] = time.time()
+    run["error"] = (
+        f"Run timed out after {STALE_AFTER_S:.0f}s without finishing. "
+        "Please run the agent again."
+    )
+    run["steps"].append({
+        "n": len(run["steps"]) + 1,
+        "kind": "error",
+        "title": "Run timed out",
+        "detail": "The agent did not finish in time. Nothing was sent to any seller. Please try again.",
+        "data": {"timed_out": True},
+        "at": round(_elapsed(run), 2),
+    })
+
+
+def recent_runs(limit: int = 8) -> list[dict]:
+    """Summaries of the most recent completed runs, newest first.
+
+    Used by the live activity strip. Only runs that actually finished
+    (done) are included; timestamps are the real finished_at values.
+    """
+    with _LOCK:
+        runs = [r for r in _RUNS.values() if r.get("status") == "done"]
+        for r in runs:
+            _watchdog(r)
+    runs.sort(key=lambda r: r.get("finished_at") or 0, reverse=True)
+    out = []
+    for run in runs[:limit]:
+        result = run.get("result") or {}
+        cards = result.get("cards") or []
+        best_savings = max((c.get("savings_uzs") or 0) for c in cards) if cards else 0
+        out.append({
+            "id": run["id"],
+            "query": (run["params"].get("q") or run["params"].get("query") or "").strip(),
+            "summary": run.get("summary") or "",
+            "funnel": result.get("funnel") or {},
+            "best_savings_uzs": best_savings,
+            "started_at": run["started_at"],
+            "finished_at": run.get("finished_at"),
+        })
+    return out
+
+
+def _fetch_source(name: str, fn, query: str):
+    """Fetch one source with a deadline and one retry on exception.
+
+    Returns (listings, timed_out). A slow source never blocks the run:
+    on timeout we return an honest zero and move on. A source that
+    raises gets exactly one retry before we accept the zero.
+    """
+    for attempt in (1, 2):
+        executor = concurrent.futures.ThreadPoolExecutor(max_workers=1)
+        try:
+            future = executor.submit(fn, query)
+            return future.result(timeout=SOURCE_TIMEOUT_S), False
+        except concurrent.futures.TimeoutError:
+            print(f"[agent] source {name} slow: no answer in {SOURCE_TIMEOUT_S:.0f}s, continuing")
+            return [], True
+        except Exception as exc:
+            if "interpreter shutdown" in str(exc):
+                return [], False  # process is exiting; retrying is pointless
+            print(f"[agent] source {name} crashed (attempt {attempt}): "
+                  f"{type(exc).__name__}: {exc}")
+            if attempt == 2:
+                return [], False
+        finally:
+            executor.shutdown(wait=False, cancel_futures=True)
+    return [], False
 
 
 def _emit(run: dict, kind: str, title: str, detail: str = "", data: dict | None = None):
@@ -114,27 +212,33 @@ def _execute(run: dict, sources=None, seller_factory=None):
         # 1. Understanding -------------------------------------------------
         request = build_request(params)
         req_dict = request.to_dict()
+        run["summary"] = request.summary()
         known = {k: v for k, v in req_dict.items() if v not in (None, "", [], 0)}
         _emit(run, "understanding", "Understanding your request",
               request.summary(), {"request": known, "category": request.category,
                                   "budget_usd": request.budget_usd()})
 
         # 2. Searching ------------------------------------------------------
+        # Each source gets a hard deadline (SOURCE_TIMEOUT_S) and one
+        # retry on exception, so one slow or down source cannot hang
+        # or sink the whole run.
         fns = sources or {"olx": search_olx, "birbir": search_birbir,
                           "telegram": search_telegram_channels}
         listings, source_counts = [], {}
         for name, fn in fns.items():
-            try:
-                found = fn(request.query_text())
-            except Exception as exc:  # source down -> honest zero
-                print(f"[agent] source {name} crashed: {type(exc).__name__}: {exc}")
-                found = []
+            found, timed_out = _fetch_source(name, fn, request.query_text())
             source_counts[name] = len(found)
             listings.extend(found)
             _label = {"olx": "OLX", "birbir": "Birbir", "telegram": "Telegram markets"}.get(name, name)
-            _emit(run, "searching", f"Searched {_label}",
-                  f"{len(found)} listings", {"source": name, "count": len(found),
-                                             "sources": dict(source_counts)})
+            if timed_out:
+                _emit(run, "searching", f"{_label} source slow, continuing",
+                      f"no answer in {SOURCE_TIMEOUT_S:.0f}s, moving on with the other sources",
+                      {"source": name, "count": 0, "timed_out": True,
+                       "sources": dict(source_counts)})
+            else:
+                _emit(run, "searching", f"Searched {_label}",
+                      f"{len(found)} listings", {"source": name, "count": len(found),
+                                                 "sources": dict(source_counts)})
         listings = dedupe(listings)
         relevant = [l for l in listings if post_matches(l.text, request.query_text())]
         if relevant:
@@ -190,9 +294,16 @@ def _execute(run: dict, sources=None, seller_factory=None):
               {"seen": seen, "text_match": text_match, "verdicts": verdict_rows[:12]})
 
         # 4+5. Asking + haggling -------------------------------------------
+        # Overall deadline: past RUN_DEADLINE_S we stop starting new
+        # haggles and finish with the partial results gathered so far,
+        # with an honest note in the log instead of a hang.
         confirmed = agreed = 0
         haggle_rows = []
+        deadline_hit = False
         for listing in pending:
+            if _elapsed(run) > RUN_DEADLINE_S:
+                deadline_hit = True
+                break
             flow = run_flow(request, listing, seller=factory(request, listing))
             flows.append(flow)
             if flow.clarified or flow.verdict_status == "matches":
@@ -208,6 +319,12 @@ def _execute(run: dict, sources=None, seller_factory=None):
                 "first_question": questions[0] if questions else "",
                 "transcript": [[w, t] for w, t in flow.transcript],
             })
+        if deadline_hit:
+            _emit(run, "haggling", "Time limit reached, finishing with partial results",
+                  f"Stopped after {RUN_DEADLINE_S:.0f}s with {len(haggle_rows)} of "
+                  f"{len(pending)} haggles done. Results below are real but partial.",
+                  {"deadline_s": RUN_DEADLINE_S, "partial": True,
+                   "haggles_done": len(haggle_rows), "haggles_total": len(pending)})
         _emit(run, "asking", "Asking sellers for missing details",
               f"{confirmed} sellers confirmed the details",
               {"confirmed": confirmed,
@@ -272,10 +389,12 @@ def _execute(run: dict, sources=None, seller_factory=None):
             "cards": card_dicts,
             "search": search,
         }
+        run["finished_at"] = time.time()
         run["status"] = "done"
     except Exception as exc:  # never leave a run hanging
         print(f"[agent] run {run['id']} failed: {type(exc).__name__}: {exc}")
         run["error"] = f"{type(exc).__name__}: {exc}"
+        run["finished_at"] = time.time()
         run["status"] = "error"
 
 
@@ -294,4 +413,6 @@ def public_run(run: dict) -> dict:
     return {
         "id": run["id"], "status": run["status"], "steps": run["steps"],
         "result": run["result"], "error": run["error"],
+        "started_at": run.get("started_at"),
+        "finished_at": run.get("finished_at"),
     }

@@ -119,8 +119,12 @@ def test_demo_progress_and_replay():
 
 def test_proof_page_renders_real_listings():
     out = pages.render_proof(web._page, web._header, "en")
-    assert "real listings, real negotiations" in out
-    assert "simulated by the Savdo engine" in out
+    # Pipeline100 rendering supersedes the proof_listings rendering
+    # when data/pipeline100.json exists; accept either honest label.
+    assert ("real listings, real negotiations" in out
+            or "100 real listings" in out)
+    assert ("simulated by the Savdo engine" in out
+            or "Engine simulation on a real listing" in out)
     data = pages.load_proof_listings()
     assert len(data.get("items") or []) >= 8
     for it in data["items"]:

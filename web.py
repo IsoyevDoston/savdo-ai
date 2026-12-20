@@ -367,6 +367,79 @@ def search_payload(query: str, budget_raw: str, location: str = "", search_fn=No
     return payload
 
 
+# Demo queries warmed at startup so the first mentor click is instant:
+# the iPhone 15 Pro Max agent case, the Cobalt 120 mln case, and the
+# iPhone 17 Pro Max budget-gap case.
+DEMO_WARM_QUERIES = [
+    ("iPhone 15 Pro Max", "500"),
+    ("Cobalt", "9400"),  # 120 mln so'm
+    ("iPhone 17 Pro Max", "500"),
+]
+_WARM_LOCK = threading.Lock()
+_WARMING = False
+
+
+def warm_cache(search_fn=None, run_agent: bool = True) -> list[dict]:
+    """Prefill the search cache for the demo queries; returns timings.
+
+    Also runs one real agent run (iPhone 15 Pro Max, $500) so the
+    agent console path and the live activity strip are warm too.
+    Never raises: a failed warm step is reported in its timing row.
+    """
+    rows = []
+    for query, budget in DEMO_WARM_QUERIES:
+        started = time.time()
+        try:
+            payload = search_payload(query, budget, search_fn=search_fn)
+            rows.append({"query": query, "budget": budget, "kind": "search",
+                         "seconds": round(time.time() - started, 2),
+                         "results": len(payload.get("results") or []),
+                         "ok": True})
+        except Exception as exc:
+            rows.append({"query": query, "budget": budget, "kind": "search",
+                         "seconds": round(time.time() - started, 2),
+                         "results": 0, "ok": False,
+                         "error": f"{type(exc).__name__}: {exc}"})
+    if run_agent:
+        started = time.time()
+        try:
+            run = agent_run.start_run(
+                {"q": "iPhone 15 Pro Max", "budget_usd": "500", "category": "phone"},
+                sync=True)
+            rows.append({"query": "iPhone 15 Pro Max", "budget": "500",
+                         "kind": "agent_run",
+                         "seconds": round(time.time() - started, 2),
+                         "results": len((run.get("result") or {}).get("cards") or []),
+                         "ok": run.get("status") == "done",
+                         "run_id": run.get("id")})
+        except Exception as exc:
+            rows.append({"query": "iPhone 15 Pro Max", "budget": "500",
+                         "kind": "agent_run",
+                         "seconds": round(time.time() - started, 2),
+                         "results": 0, "ok": False,
+                         "error": f"{type(exc).__name__}: {exc}"})
+    return rows
+
+
+def _warm_quietly() -> None:
+    """Background warm; boot must never fail because warming did."""
+    global _WARMING
+    with _WARM_LOCK:
+        if _WARMING:
+            return
+        _WARMING = True
+    try:
+        rows = warm_cache()
+        for row in rows:
+            print(f"[warm] {row['kind']} {row['query']} ${row['budget']}: "
+                  f"{row['seconds']}s, {row['results']} results, ok={row['ok']}")
+    except Exception as exc:  # warm_cache already guards; belt and braces
+        print(f"[warm] warming failed: {type(exc).__name__}: {exc}")
+    finally:
+        with _WARM_LOCK:
+            _WARMING = False
+
+
 def _note_class(note: str) -> str:
     if note in _DAMAGE_NOTES:
         return "note bad"
@@ -602,6 +675,96 @@ def _agent_results_fragment(run: dict, lang: str = "en") -> str:
     )
 
 
+def activity_payload(limit: int = 8) -> dict:
+    """Live activity strip data: recent real agent runs + pipeline totals."""
+    now = time.time()
+    rate = uzs_per_usd()
+    runs = []
+    for run in agent_run.recent_runs(limit):
+        finished = run.get("finished_at")
+        runs.append({
+            "id": run["id"],
+            "query": run["query"],
+            "summary": run["summary"],
+            "funnel": run["funnel"],
+            "best_savings_uzs": run["best_savings_uzs"],
+            "best_savings_usd": round(run["best_savings_uzs"] / rate, 2) if rate else 0,
+            "finished_at": finished,
+            "age_s": int(now - finished) if finished else None,
+        })
+    pipe = pages.load_pipeline100()
+    pipeline = None
+    if pipe is not None:
+        totals = pipe.get("totals") or {}
+        pipeline = {
+            "generated_at": pipe.get("generated_at"),
+            "generated_label": pages.fmt_generated(pipe.get("generated_at")),
+            "analyzed": totals.get("analyzed", 0),
+            "deals": totals.get("deals", 0),
+            "total_savings_usd": totals.get("total_savings_usd", 0),
+            "total_savings_uzs": totals.get("total_savings_uzs", 0),
+            "queue_ready": totals.get("queue_ready", 0),
+        }
+    return {"runs": runs, "pipeline": pipeline}
+
+
+def _rel_time(age_s) -> str:
+    if age_s is None:
+        return ""
+    if age_s < 60:
+        return "just now"
+    if age_s < 3600:
+        return f"{age_s // 60} min ago"
+    if age_s < 86400:
+        return f"{age_s // 3600} h ago"
+    return f"{age_s // 86400} d ago"
+
+
+def _activity_items_html(payload: dict) -> str:
+    rows = []
+    pipe = payload.get("pipeline")
+    if pipe:
+        rows.append(
+            "<div class='act-row act-pipe'><span class='act-dot' aria-hidden='true'></span>"
+            f"<div><strong>{pipe['analyzed']} real listings analyzed</strong> · "
+            f"{fmt_usd(pipe['total_savings_usd'])} simulated savings · "
+            f"outreach queue ready ({pipe['queue_ready']})"
+            f"<span class='act-when'>pipeline run {html.escape(str(pipe.get('generated_label') or pipe.get('generated_at') or ''))}</span></div></div>"
+        )
+    for run in payload.get("runs") or []:
+        f = run.get("funnel") or {}
+        savings = (f" · best saving {fmt_usd(run['best_savings_usd'])}"
+                   if run.get("best_savings_usd") else "")
+        label = run.get("summary") or run.get("query") or "Agent run"
+        rows.append(
+            "<div class='act-row'><span class='act-dot' aria-hidden='true'></span>"
+            f"<div><strong>{html.escape(label)}</strong> · "
+            f"{f.get('seen', 0)} seen → {f.get('text_match', 0)} matched → "
+            f"{f.get('agreed', 0)} deals{savings}"
+            f"<span class='act-when'>{html.escape(_rel_time(run.get('age_s')))}</span></div></div>"
+        )
+    if not rows:
+        rows.append(
+            "<div class='act-row act-empty'><span class='act-dot' aria-hidden='true'></span>"
+            "<div>Run the agent to see live activity here. "
+            "Every run above is a real run on real listings.</div></div>"
+        )
+    return "".join(rows)
+
+
+def _activity_section() -> str:
+    payload = activity_payload()
+    return (
+        "<section class='block reveal' id='activity'>"
+        "<div class='sec-head'><div class='sec-kicker'>Live agent activity</div>"
+        "<h2 class='big'>The agent is working right now</h2>"
+        "<p class='lede'>Real runs on real listings, newest first. "
+        "This strip updates itself every 20 seconds.</p></div>"
+        f"<div class='activity-strip' id='activity-strip'>{_activity_items_html(payload)}</div>"
+        "</section>"
+    )
+
+
 def _replay_rows(transcript: list) -> str:
     rows = []
     for line in transcript or []:
@@ -628,6 +791,16 @@ def render_home_html(lang: str = "en", joined: bool | None = None) -> str:
     items = proof.get("items") or []
     total_saved = sum(float(i.get("savings_usd") or 0) for i in items)
     deals = sum(1 for i in items if i.get("agreed_price_usd"))
+    # The 100-listing pipeline run supersedes the older proof set when
+    # it exists: totals and case cards come from it.
+    pipe = pages.load_pipeline100()
+    pipe_items = []
+    if pipe is not None:
+        totals = pipe.get("totals") or {}
+        total_saved = float(totals.get("total_savings_usd") or 0)
+        deals = int(totals.get("deals") or 0)
+        pipe_items = sorted(pipe.get("items") or [],
+                            key=lambda i: i.get("priority_rank") or 10**9)
 
     console = (
         "<div class='console3' id='start'>"
@@ -704,7 +877,25 @@ def render_home_html(lang: str = "en", joined: bool | None = None) -> str:
     )
 
     case_cards = []
-    for it in items[:6]:
+    for it in pipe_items[:6]:
+        sim = it.get("simulation") or {}
+        agreed_uzs = sim.get("agreed_price_uzs")
+        if agreed_uzs:
+            ba = (f"<div class='ba'><span class='was'>{fmt_usd(it.get('price_usd'))}</span>"
+                  f"<span class='now'>{html.escape(pages._fmt_uzs_compact(agreed_uzs))}</span>"
+                  f"<span class='save'>−{html.escape(pages._fmt_uzs_compact(sim.get('savings_uzs') or 0))}</span></div>")
+        else:
+            ba = (f"<div class='ba'><span class='now'>{fmt_usd(it.get('price_usd'))}</span>"
+                  "<span class='walk'>walked away</span></div>")
+        case_cards.append(
+            "<article class='case-card'>"
+            f"<strong>{html.escape(it.get('title') or '')}</strong>"
+            + ba
+            + f"<p class='meta'>{html.escape(it.get('location') or '')} · {html.escape(it.get('source') or 'OLX')} · engine simulation, outreach queued</p>"
+            + f"<p><a href='{html.escape(it.get('url') or '#', quote=True)}' target='_blank' rel='noopener'>{html.escape(s.get('proof_open', 'Open the real listing'))}</a></p>"
+            + "</article>"
+        )
+    for it in ([] if pipe_items else items[:6]):
         agreed = it.get("agreed_price_usd")
         if agreed:
             ba = (f"<div class='ba'><span class='was'>{fmt_usd(it['seller_price_usd'])}</span>"
@@ -727,8 +918,11 @@ def render_home_html(lang: str = "en", joined: bool | None = None) -> str:
         f"<p class='lede'>{html.escape(s.get('cases_sub', ''))}</p></div>"
         "<div class='total-band'>"
         f"<div><b>{fmt_usd(total_saved)}</b><br><span>{html.escape(s.get('cases_total_saved', 'saved across these cases'))}</span></div>"
-        f"<div><b>{deals}/{len(items)}</b><br><span>{html.escape(s.get('cases_deals', 'deals closed'))}</span></div>"
-        f"<div><a href='/proof' style='color:#ffb59d;font-weight:750'>{html.escape(s.get('cases_all', 'See all cases'))} →</a></div>"
+        + (f"<div><b>{deals}/{(pipe.get('totals') or {}).get('analyzed', 0)}</b><br><span>deals simulated of listings analyzed</span></div>"
+           f"<div><b>{(pipe.get('totals') or {}).get('queue_ready', 0)}</b><br><span>outreach queue ready</span></div>"
+           if pipe is not None else
+           f"<div><b>{deals}/{len(items)}</b><br><span>{html.escape(s.get('cases_deals', 'deals closed'))}</span></div>")
+        + f"<div><a href='/proof' style='color:#ffb59d;font-weight:750'>{html.escape(s.get('cases_all', 'See all cases'))} →</a></div>"
         "</div>"
         + "<div class='cases-grid'>" + "".join(case_cards) + "</div>"
         + "</section>"
@@ -797,6 +991,7 @@ def render_home_html(lang: str = "en", joined: bool | None = None) -> str:
     )
     body = (
         hero
+        + _activity_section()
         + watch
         + cases
         + gap_home
@@ -1003,6 +1198,9 @@ class Handler(BaseHTTPRequestHandler):
                 return
             self._send(_agent_results_fragment(run, lang), "text/html; charset=utf-8")
             return
+        if parsed.path == "/api/activity":
+            self._send_json(activity_payload())
+            return
         if parsed.path == "/proof":
             self._send(pages.render_proof(_page, _header, lang), "text/html; charset=utf-8")
             return
@@ -1086,6 +1284,15 @@ class Handler(BaseHTTPRequestHandler):
 
     def _do_POST(self):
         parsed = urlparse(self.path)
+        if parsed.path == "/api/warm":
+            with _WARM_LOCK:
+                already = _WARMING
+            if not already:
+                threading.Thread(target=_warm_quietly, daemon=True,
+                                 name="savdo-warm").start()
+            self._send_json({"ok": True, "warming": True, "already_running": already,
+                             "queries": [q for q, _b in DEMO_WARM_QUERIES]})
+            return
         if parsed.path == "/api/agent/run":
             length = int(self.headers.get("Content-Length") or 0)
             raw = self.rfile.read(length) if length else b""
@@ -1202,6 +1409,14 @@ def start_web_thread(port: int | None = None) -> ThreadingHTTPServer | None:
     thread = threading.Thread(target=server.serve_forever, daemon=True, name="savdo-web")
     thread.start()
     print(f"[web] Savdo website + MCP on 0.0.0.0:{port_int} (GET /, /search, /api/search, /haggle, /health; POST /mcp)")
+    # Warm the demo queries in the background (SAVDO_WARM=0 disables).
+    # Wrapped so a warming failure can never stop the site from booting.
+    if os.environ.get("SAVDO_WARM", "1").strip() != "0":
+        try:
+            threading.Thread(target=_warm_quietly, daemon=True,
+                             name="savdo-warm").start()
+        except Exception as exc:
+            print(f"[warm] could not start warming thread: {type(exc).__name__}: {exc}")
     return server
 
 

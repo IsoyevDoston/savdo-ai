@@ -159,8 +159,184 @@ def load_proof_listings() -> dict:
         return {"generated": None, "items": []}
 
 
+def pipeline100_path() -> str:
+    override = os.environ.get("SAVDO_PIPELINE100", "").strip()
+    if override:
+        return override
+    return os.path.join(os.path.dirname(__file__), "data", "pipeline100.json")
+
+
+def load_pipeline100(path: str | None = None) -> dict | None:
+    """Load data/pipeline100.json (100-listing pipeline run).
+
+    Returns None when the file is missing or malformed so every page
+    degrades gracefully to the proof_listings.json fallback.
+    """
+    try:
+        with open(path or pipeline100_path(), encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return None
+    if not isinstance(data, dict) or not isinstance(data.get("items"), list):
+        return None
+    return data
+
+
+def _fmt_usd0(value) -> str:
+    try:
+        return f"${float(value):,.0f}"
+    except (TypeError, ValueError):
+        return "—"
+
+
+def _fmt_uzs0(value) -> str:
+    try:
+        return f"{int(round(float(value))):,} so'm"
+    except (TypeError, ValueError):
+        return "—"
+
+
+def _fmt_uzs_compact(value) -> str:
+    """6,370,000 -> '6.37 mln so'm' so proof number cells stay one line."""
+    try:
+        v = float(value)
+    except (TypeError, ValueError):
+        return "—"
+    if abs(v) >= 1_000_000:
+        return f"{v / 1_000_000:.2f}".rstrip("0").rstrip(".") + " mln so'm"
+    if abs(v) >= 1_000:
+        return f"{v / 1_000:.0f} ming so'm"
+    return f"{v:,.0f} so'm"
+
+
+def fmt_generated(value) -> str:
+    """ISO timestamp -> '20 Dec 2026, 05:17 +05' for display."""
+    raw = str(value or "").strip()
+    if not raw:
+        return "n/a"
+    try:
+        from datetime import datetime
+
+        dt = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        tz = dt.strftime("%z")
+        tz_label = f" {tz[:3]}" if tz else ""
+        return dt.strftime("%d %b %Y, %H:%M") + tz_label
+    except ValueError:
+        return raw
+
+
+_SIM_LABEL = "Engine simulation on a real listing · live outreach queued"
+
+
+def _pipeline_card(it: dict) -> str:
+    sim = it.get("simulation") or {}
+    agreed_uzs = sim.get("agreed_price_uzs")
+    savings_uzs = sim.get("savings_uzs") or 0
+    outcome_raw = str(sim.get("outcome") or it.get("verdict") or "")
+    outcome = {
+        "agreed": "Deal agreed in simulation",
+        "accept": "Deal agreed in simulation",
+        "deal": "Deal agreed in simulation",
+        "walk_away": "Walked away (above budget)",
+        "walked_away": "Walked away (above budget)",
+        "handoff": "Handed to buyer",
+        "unconfirmed": "Waiting for seller confirmation",
+    }.get(outcome_raw.lower(), outcome_raw.replace("_", " ").strip().capitalize() or "Simulated")
+    after = _fmt_uzs_compact(agreed_uzs) if agreed_uzs else "no deal"
+    saved_txt = _fmt_uzs_compact(savings_uzs) if savings_uzs else "0 so'm"
+    chars = it.get("chars_line") or ", ".join(it.get("condition_notes") or []) or "not stated in listing"
+    flags = it.get("damage_flags") or []
+    flags_html = ""
+    if flags:
+        flags_html = ("<p class='line'><span class='badge over'>Flagged: "
+                      + html.escape(", ".join(str(f) for f in flags)) + "</span></p>")
+    missing = it.get("missing_fields") or []
+    missing_html = ""
+    if missing:
+        missing_html = ("<p class='line'>Savdo will ask the seller about: "
+                        + html.escape(", ".join(str(m) for m in missing)) + "</p>")
+    phone = it.get("phone_masked")
+    phone_html = (f"<p class='line'>Seller phone: <strong>{html.escape(str(phone))}</strong> "
+                  "(full number opens after payment)</p>") if phone else ""
+    first_msg = (it.get("first_message_uz") or "").strip()
+    first_html = (f"<p class='line'>First message ready: “{html.escape(first_msg[:160])}”</p>"
+                  if first_msg else "")
+    transcript = sim.get("transcript") or []
+    chat = ""
+    if transcript:
+        chat = ("<details><summary>See the simulated negotiation</summary>"
+                + _transcript_bubbles([[str(w), str(t)] for w, t in transcript])
+                + "</details>")
+    kind = it.get("request_label") or it.get("verdict") or "listing"
+    rank = it.get("priority_rank")
+    rank_html = f"<span class='proof-kind'>#{html.escape(str(rank))} outreach priority</span> " if rank else ""
+    return (
+        "<article class='proof-card'>"
+        + rank_html
+        + f"<span class='proof-kind'>{html.escape(str(kind))}</span>"
+        + f"<p class='demo-note' style='margin:10px 0'>{html.escape(_SIM_LABEL)}</p>"
+        + f"<h3>{html.escape(it.get('title') or '')}</h3>"
+        + f"<p class='meta' style='margin:0'>{html.escape(it.get('location') or '')} · {html.escape(it.get('source') or '')}</p>"
+        + f"<p class='line'>{html.escape(str(chars))}</p>"
+        + flags_html
+        + "<div class='proof-nums'>"
+        + f"<div class='cell'><b>{_fmt_usd0(it.get('price_usd'))}</b><span>Seller price</span></div>"
+        + f"<div class='cell'><b>{after}</b><span>After haggle</span></div>"
+        + f"<div class='cell saved'><b>{saved_txt}</b><span>Saved</span></div>"
+        + "</div>"
+        + f"<p class='line'><strong>{html.escape(outcome)}</strong> · budget {_fmt_uzs_compact(it.get('max_offer_uzs'))}</p>"
+        + missing_html + phone_html + first_html
+        + chat
+        + f"<div class='actions'><a class='buy' href='{html.escape(it.get('url') or '#', quote=True)}' target='_blank' rel='noopener'>Open the real listing</a></div>"
+        + "</article>"
+    )
+
+
+def _pipeline_band(pipe: dict) -> str:
+    totals = pipe.get("totals") or {}
+    generated = fmt_generated(pipe.get("generated_at"))
+    return (
+        "<div class='total-band'>"
+        f"<div><b>{html.escape(str(totals.get('analyzed', 0)))}</b><br><span>real listings analyzed</span></div>"
+        f"<div><b>{html.escape(str(totals.get('deals', 0)))}</b><br><span>deals simulated</span></div>"
+        f"<div><b>{_fmt_usd0(totals.get('total_savings_usd'))}</b><br><span>simulated savings</span></div>"
+        f"<div><b>{html.escape(str(totals.get('queue_ready', 0)))}</b><br><span>in the outreach queue</span></div>"
+        f"<div><span>Pipeline run generated<br>{html.escape(str(generated))}</span></div>"
+        "</div>"
+        f"<p class='meta'>{html.escape(_SIM_LABEL)}. Every card below is a real listing run "
+        "through the Savdo engine with a simulated seller; live outreach is queued, "
+        "no real seller has been messaged yet.</p>"
+    )
+
+
+def render_proof_pipeline(page, header, pipe: dict, lang: str = "en") -> str:
+    items = sorted(pipe.get("items") or [],
+                   key=lambda i: i.get("priority_rank") or 10**9)[:12]
+    cards = "".join(_pipeline_card(it) for it in items)
+    if not cards:
+        cards = ("<div class='empty'><p><strong>Pipeline run is being refreshed.</strong> "
+                 "Real listings will appear here shortly.</p></div>")
+    body = (
+        header()
+        + "<h2>Proof: 100 real listings, engine simulations, outreach queue ready</h2>"
+        + "<p class='sec-sub'>Savdo analyzed real marketplace listings, simulated the haggle "
+          "on each one, and ranked the outreach queue by priority.</p>"
+        + _pipeline_band(pipe)
+        + "<div class='proof-grid'>" + cards + "</div>"
+        + "<p><a class='back' href='/'>Try your own search</a> · <a class='back' href='/demo'>Watch the demo</a></p>"
+    )
+    return page("Savdo AI proof", body)
+
+
 def render_proof(page, header, lang: str = "en") -> str:
-    """Real listings + engine negotiations (proof_listings.json)."""
+    """Real listings + engine negotiations.
+
+    Prefers the 100-listing pipeline run (data/pipeline100.json) when
+    it exists; falls back to proof_listings.json otherwise.
+    """
+    pipe = load_pipeline100()
+    if pipe is not None:
+        return render_proof_pipeline(page, header, pipe, lang)
     from i18n import get_strings
 
     s = get_strings(lang)

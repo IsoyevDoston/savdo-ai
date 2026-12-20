@@ -396,8 +396,11 @@ def test_proof_page_and_retired_routes():
     try:
         status, proof = _get(base, "/proof")
         assert status == 200
-        assert "real listings, real negotiations" in proof
-        assert "simulated by the Savdo engine" in proof
+        # pipeline100 rendering supersedes proof_listings when present
+        assert ("real listings, real negotiations" in proof
+                or "100 real listings" in proof)
+        assert ("simulated by the Savdo engine" in proof
+                or "Engine simulation on a real listing" in proof)
         assert "Open the real listing" in proof
         # retired hackathon pages redirect to the product home
         _, mentors = _get(base, "/mentors")
