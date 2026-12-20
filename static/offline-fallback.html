@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Savdo AI - offline demo fallback (cached demo data)</title>
+<style>
+  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;background:#faf7f1;color:#1c1917;line-height:1.5}
+  main{max-width:880px;margin:0 auto;padding:28px 18px 48px}
+  h1{font-size:30px;margin:0 0 6px}
+  h2{font-size:20px;margin:30px 0 10px}
+  .tag{display:inline-block;background:#f7e8c9;border:1px solid #e3c97e;color:#4a3a12;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700}
+  .card{background:#fff;border:1px solid #e7e0d2;border-radius:16px;padding:16px 18px;margin:12px 0;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+  .big{font-size:22px;font-weight:800}
+  .muted{color:#57544e;font-size:14px}
+  table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e7e0d2;border-radius:12px;overflow:hidden}
+  th,td{padding:9px 12px;text-align:left;border-bottom:1px solid #efe9db;font-size:15px}
+  th{background:#f5efe3}
+  a{color:#b45309}
+  .sim{font-weight:700;color:#92400e}
+  ol li{margin:4px 0}
+  @media (max-width:480px){h1{font-size:24px}.big{font-size:19px}th,td{font-size:13.5px;padding:7px 8px}}
+</style>
+</head>
+<body>
+<main>
+  <span class="tag">Cached demo data - offline fallback</span>
+  <h1>Savdo AI: tell it what to buy, it haggles for you</h1>
+  <p class="muted">This page is a self-contained fallback for the Dec 20, 2026 demo (18:00 +05).
+  It opens with no network and no server. Every number below comes from the verified pipeline run
+  and the live demo runs captured on Dec 20, 2026. Negotiations on the proof set are engine
+  simulations on real listings and are labeled <span class="sim">simulation</span> everywhere.
+  Live seller outreach results are posted separately in the Telegram channel, labeled LIVE.</p>
+
+  <h2>Proof numbers (pipeline, labeled simulation)</h2>
+  <table>
+    <tr><th>Metric</th><th>Verified value</th></tr>
+    <tr><td>Real OLX listings analyzed</td><td>100 (89 matches, 11 missing data, 0 filter fails)</td></tr>
+    <tr><td>Deals</td><td>79 <span class="sim">simulated</span></td></tr>
+    <tr><td>Walk-aways (price stayed above budget)</td><td>10 <span class="sim">simulated</span></td></tr>
+    <tr><td>Total savings</td><td>$41,431.06 <span class="sim">simulated</span> (530,317,564 so'm)</td></tr>
+    <tr><td>Listings with a reachable masked phone</td><td>94 of 100 (full numbers never shown)</td></tr>
+    <tr><td>Sellers in today's outreach queue</td><td>30</td></tr>
+    <tr><td>Commission model</td><td>10% of savings, only on success. No savings, fee 0. (Demo payments move no real money.)</td></tr>
+  </table>
+
+  <h2>The 3 demo cases (captured live runs, Dec 20, 2026)</h2>
+  <div class="card">
+    <div class="big">iPhone 15 Pro Max, budget $500</div>
+    <p>Seller asked 6,300,000 so'm. Best card: <b>5,670,000 so'm</b>. Saves <b>630,000 so'm</b>,
+    Savdo fee <b>63,000 so'm</b> (10% of savings). Seller contact stays hidden until demo unlock.
+    The listing is real; the negotiation is an engine <span class="sim">simulation</span>, labeled on the card.</p>
+  </div>
+  <div class="card">
+    <div class="big">Chevrolet Cobalt, budget 120 mln so'm</div>
+    <p>Seller asked 124,495,080 so'm. Best card: <b>112,045,572 so'm</b>. Saves <b>12,449,508 so'm</b>,
+    Savdo fee <b>1,245,000 so'm</b>. Year, mileage, gearbox and paint are checked before any haggling;
+    missing details are asked first. <span class="sim">Simulation</span> on a real listing.</p>
+  </div>
+  <div class="card">
+    <div class="big">iPhone 17 Pro Max, budget $500: honest budget gap</div>
+    <p>No fake deal. Cheapest credible listing (market floor): <b>$899</b>. Gap to budget: <b>$399</b>.
+    Savdo shows the floor and the gap, and never offers above budget.</p>
+  </div>
+
+  <h2>How it works</h2>
+  <ol>
+    <li>You say what to buy and your max budget.</li>
+    <li>Savdo searches real listings (OLX, Birbir, Telegram markets) and filters by characteristics: model, storage, battery, mileage, paint.</li>
+    <li>If the listing does not say something, Savdo asks the seller first, in the seller's language.</li>
+    <li>Savdo haggles, never above your budget, and brings you the best card. Inspection, meeting and payment stay between buyer and seller.</li>
+  </ol>
+
+  <h2>Safety, in one breath</h2>
+  <p>Live outreach is slow and approval-gated: one first message every 10 minutes, max 30 sellers a day,
+  quiet hours 23:00-08:00 +05, one conversation per seller. A seller who says no (or STOP) is never
+  messaged again. Any Telegram limit warning stops everything at once. Full phone numbers never appear
+  in posts or on the site; masked only.</p>
+
+  <h2>Links (when the network is back)</h2>
+  <ul>
+    <li>Site: <a href="https://savdo-ai-production.up.railway.app">savdo-ai-production.up.railway.app</a></li>
+    <li>Offline demo mode: <a href="https://savdo-ai-production.up.railway.app/?demo=offline">savdo-ai-production.up.railway.app/?demo=offline</a> (cached demo data)</li>
+    <li>Proof: <a href="https://savdo-ai-production.up.railway.app/proof">/proof</a></li>
+    <li>66-second demo video: <a href="https://savdo-ai-production.up.railway.app/demo">/demo</a></li>
+    <li>Live channel: <a href="https://t.me/savdo_ai_test">t.me/savdo_ai_test</a></li>
+  </ul>
+  <p class="muted">Savdo Coins and demo payments on the site are a demo layer: no real money moves.
+  This fallback page was generated for demo day, Dec 20, 2026.</p>
+</main>
+</body>
+</html>

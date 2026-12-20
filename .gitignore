@@ -26,6 +26,8 @@ data/*
 !data/outreach_queue.json
 !data/pipeline100.json
 !data/channel_posts.md
+!data/demo_snapshots.json
+!data/channel_calendar.md
 # Re-assert the phone file stays ignored after the negations above.
 data/outreach_phones.local.json
 data/*.local.json

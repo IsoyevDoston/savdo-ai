@@ -410,6 +410,7 @@ html:not(.anim) .reveal{opacity:1;transform:none}
 .hero-proof div span{font-size:13px;color:var(--muted);font-weight:650}
 /* agent console */
 .console3{background:linear-gradient(160deg,#211d17,#171512 55%,#1d1712);border-radius:30px;padding:22px;color:#f5f1ea;box-shadow:var(--shadow-lg);border:1px solid rgba(255,255,255,.08);position:relative;overflow:hidden}
+.offline-banner{background:#f7e8c9;color:#4a3a12;border:1px solid #e3c97e;border-radius:14px;padding:10px 14px;font-size:13.5px;line-height:1.45;margin-bottom:14px}
 .console3::before{content:"";position:absolute;inset:-40% -20% auto auto;width:420px;height:420px;background:radial-gradient(circle,rgba(242,118,46,.35),transparent 65%);pointer-events:none}
 .console3 .c-head{display:flex;align-items:center;gap:10px;margin-bottom:16px;position:relative}
 .console3 .c-dot{width:9px;height:9px;border-radius:50%;background:#37d67a;box-shadow:0 0 0 4px rgba(55,214,122,.18)}
@@ -1154,8 +1155,9 @@ if(agentForm){
     tl.innerHTML=''; resBox.innerHTML=''; shownSteps=0;
     goBtn.disabled=true; goBtn.dataset.label=goBtn.textContent; goBtn.textContent='Agent working…';
     var mustEl=document.getElementById('agent-must');
+    var offlineDemo=new URLSearchParams(location.search).get('demo')==='offline';
     fetch('/api/agent/run',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({q:q,budget_usd:budget,category:agentCat,must_haves:mustEl?mustEl.value.trim():''})})
+      body:JSON.stringify({q:q,budget_usd:budget,category:agentCat,must_haves:mustEl?mustEl.value.trim():'',demo:offlineDemo?'offline':''})})
       .then(function(r){return r.json();})
       .then(function(run){ poll(run.id); })
       .catch(function(){ goBtn.disabled=false; toast('Could not start the agent. Try again.'); });

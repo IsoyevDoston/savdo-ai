@@ -674,9 +674,17 @@ def _agent_results_fragment(run: dict, lang: str = "en") -> str:
             + ". Bait prices excluded.</p>"
         )
     s = get_strings(lang)
+    cached_html = (
+        "<p class='line'><b>Cached demo data</b> (captured "
+        f"{html.escape(str(result.get('captured_at') or '')[:10])}). Real listings, "
+        "engine-simulated negotiations, labeled. Live sources were not contacted "
+        "for this run.</p>"
+        if result.get("cached_demo") else ""
+    )
     return (
         "<h2 class='big'>Agent results</h2>"
-        f"<p class='lede'>{html.escape(s.get('result_best', ''))} "
+        + cached_html
+        + f"<p class='lede'>{html.escape(s.get('result_best', ''))} "
         f"{html.escape(s.get('result_nodeal', ''))} "
         f"{html.escape(s.get('result_flagged', ''))}</p>"
         + ui.funnel_viz(funnel)
@@ -916,7 +924,8 @@ def _replay_rows(transcript: list) -> str:
     return "".join(rows)
 
 
-def render_home_html(lang: str = "en", joined: bool | None = None) -> str:
+def render_home_html(lang: str = "en", joined: bool | None = None,
+                     offline_demo: bool = False) -> str:
     s = get_strings(lang)
     c = stats.counters()
     proof = pages.load_proof_listings()
@@ -944,10 +953,18 @@ def render_home_html(lang: str = "en", joined: bool | None = None) -> str:
         "</div><div class='obar' aria-hidden='true'><i id='obar-fill'></i></div>"
         f"<p class='o-hint'>{html.escape(s.get('start_hint', 'Savdo never offers above your max.'))}</p></div>"
     )
+    offline_banner = (
+        "<div class='offline-banner' role='status'>Cached demo data mode: "
+        "agent runs replay the 3 demo cases captured on Dec 20, 2026. "
+        "Listings are real, negotiations are engine simulations, labeled. "
+        "Remove ?demo=offline for live runs.</div>"
+        if offline_demo else ""
+    )
     console = (
         "<div class='console3' id='start'>"
-        f"<div class='c-head'><span class='c-dot'></span><span class='c-title'>{html.escape(s.get('agent_title', 'Agent console'))}</span>"
-        f"<span class='c-sub'>{html.escape(s.get('agent_live', 'live agent'))}</span></div>"
+        + offline_banner
+        + f"<div class='c-head'><span class='c-dot'></span><span class='c-title'>{html.escape(s.get('agent_title', 'Agent console'))}</span>"
+        f"<span class='c-sub'>{html.escape('cached demo data' if offline_demo else s.get('agent_live', 'live agent'))}</span></div>"
         + onboard
         + "<form class='agent-form' id='agent-form'>"
         f"<input id='agent-q' name='q' value='iPhone 15 Pro Max' placeholder='{html.escape(s.get('agent_q', 'What should Savdo buy?'), quote=True)}' autocomplete='off' aria-label='What to buy'>"
@@ -1357,6 +1374,29 @@ class Handler(BaseHTTPRequestHandler):
         if parsed.path == "/health":
             self._send_json({"ok": True, "service": "savdo-ai", "mcp": "/mcp"})
             return
+        if parsed.path == "/offline":
+            # Self-contained static fallback: works from the file alone
+            # (open static/offline-fallback.html locally if the app is down).
+            import os as _os
+            fpath = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)),
+                                  "static", "offline-fallback.html")
+            if not _os.path.exists(fpath):
+                self._send_json({"error": "offline fallback not built"}, 404)
+                return
+            with open(fpath, encoding="utf-8") as fh:
+                self._send(fh.read(), "text/html; charset=utf-8")
+            return
+        if parsed.path == "/api/demo/snapshots":
+            snaps = agent_run.load_snapshots()
+            self._send_json({
+                "ok": True, "cached_demo": True,
+                "captured_at": snaps.get("captured_at"),
+                "cases": {k: {"label": v.get("label"),
+                              "funnel": (v.get("result") or {}).get("funnel")}
+                          for k, v in (snaps.get("cases") or {}).items()},
+                "note": "Cached demo data. Use ?demo=offline on the home page.",
+            })
+            return
         if parsed.path in ("/mentors", "/pitch"):
             # Retired hackathon pages: the site is a product site now.
             self.send_response(302)
@@ -1489,7 +1529,10 @@ class Handler(BaseHTTPRequestHandler):
         joined_param = (params.get("joined") or [""])[0]
         joined = True if joined_param == "1" else (
             False if joined_param == "0" else ("invalid" if joined_param == "invalid" else None))
-        self._send(render_home_html(lang, joined), "text/html; charset=utf-8")
+        offline_demo = agent_run.offline_enabled(
+            {"demo": (params.get("demo") or [""])[0]})
+        self._send(render_home_html(lang, joined, offline_demo=offline_demo),
+                   "text/html; charset=utf-8")
 
     def do_POST(self):
         try:

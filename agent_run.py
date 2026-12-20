@@ -12,6 +12,9 @@ session is connected; the same flow code runs the live path.
 from __future__ import annotations
 
 import concurrent.futures
+import copy
+import json
+import os
 import re
 import threading
 import time
@@ -293,9 +296,11 @@ def build_request(params: dict) -> BuyerRequest:
     # (mln UZS in the structured form) > budget parsed from free text.
     usd_raw = str(params.get("budget_usd") or "").replace(",", "").strip()
     if usd_raw:
-        from search.normalize import uzs_per_usd
+        from search.normalize import MAX_PLAUSIBLE_UZS, uzs_per_usd
         try:
-            req.budget_uzs = int(round(float(usd_raw) * uzs_per_usd()))
+            value = int(round(float(usd_raw) * uzs_per_usd()))
+            # Negative, zero and absurd console budgets are no budget.
+            req.budget_uzs = value if 0 < value <= MAX_PLAUSIBLE_UZS else None
         except ValueError:
             pass
     elif _present("budget_uzs") or _present("budget"):
@@ -381,6 +386,154 @@ def _budget_gap(results: list, request) -> dict | None:
     }
 
 
+# ---------------------------------------------------------------------------
+# Offline demo mode (demo-day fallback, Dec 20)
+#
+# Serves precomputed snapshots of the 3 demo cases from
+# data/demo_snapshots.json when the live sources are unreachable (venue
+# wifi, source outage). Activated by env SAVDO_DEMO_OFFLINE=1 or by a
+# per-run param (demo="offline" / offline=true, set by the ?demo=offline
+# page flag). Every step and the result carry cached_demo=True and the
+# words "cached demo data" so the screen never presents a snapshot as a
+# live run. SAVDO_SOURCES_DOWN=1 is a test stub that forces every source
+# to return nothing, simulating a full source outage.
+# ---------------------------------------------------------------------------
+
+_SNAPSHOTS: dict | None = None
+_SNAPSHOTS_LOCK = threading.Lock()
+
+
+def offline_enabled(params: dict | None = None) -> bool:
+    if os.environ.get("SAVDO_DEMO_OFFLINE", "").strip().lower() in ("1", "true", "yes"):
+        return True
+    params = params or {}
+    if str(params.get("demo") or "").strip().lower() == "offline":
+        return True
+    return str(params.get("offline") or "").strip().lower() in ("1", "true", "yes")
+
+
+def load_snapshots(path: str | None = None) -> dict:
+    global _SNAPSHOTS
+    with _SNAPSHOTS_LOCK:
+        if _SNAPSHOTS is None or path is not None:
+            snap_path = path or os.path.join(
+                os.path.dirname(os.path.abspath(__file__)), "data", "demo_snapshots.json")
+            with open(snap_path, encoding="utf-8") as fh:
+                data = json.load(fh)
+            if path is None:
+                _SNAPSHOTS = data
+            return data
+        return _SNAPSHOTS
+
+
+def match_snapshot(params: dict, snapshots: dict | None = None) -> tuple[str, dict] | None:
+    """Map a demo query to its snapshot case, or None (never guess)."""
+    q = str((params or {}).get("q") or (params or {}).get("query") or "").lower()
+    q = q.replace("айфон", "iphone")
+    cases = (snapshots or load_snapshots()).get("cases") or {}
+    if "cobalt" in q or "кобальт" in q:
+        key = "cobalt"
+    elif "iphone" in q and "17" in q:
+        key = "iphone17"
+    elif "iphone" in q and "15" in q:
+        key = "iphone15"
+    else:
+        return None
+    case = cases.get(key)
+    return (key, case) if case else None
+
+
+def _register_snapshot_cards(card_dicts: list) -> None:
+    """Register snapshot cards so the demo-pay flow works offline too.
+
+    Contacts stay gated: snapshots carry seller_contact=None, so a demo
+    unlock reveals only "via listing link", never a phone number.
+    """
+    from search.funnel import ResultCard, register_cards
+
+    cards = []
+    for d in card_dicts or []:
+        cards.append(ResultCard(
+            id=d.get("id") or "",
+            title=d.get("title") or "",
+            characteristics_line=d.get("characteristics") or "",
+            seller_price_uzs=d.get("seller_price_uzs"),
+            agreed_price_uzs=d.get("agreed_price_uzs"),
+            seller_contact=d.get("seller_contact") or "",
+            savings_uzs=d.get("savings_uzs") or 0,
+            commission_uzs=d.get("commission_uzs") or 0,
+            status=d.get("status") or "backup",
+            outcome=d.get("outcome") or "agreed",
+            url=d.get("url") or "",
+            source=d.get("source") or "",
+            location=d.get("location") or "",
+            contact_gated=True,
+            simulated_haggle=bool(d.get("simulated_haggle", True)),
+            transcript=[tuple(t) for t in (d.get("transcript") or [])],
+            missing_fields=list(d.get("missing_fields") or []),
+            risk=dict(d.get("risk") or {}),
+            why_best_lines=list(d.get("why_best") or []),
+        ))
+    if cards:
+        register_cards(cards)
+
+
+def _execute_offline(run: dict):
+    """Replay a cached demo snapshot with honest on-screen labeling."""
+    params = run["params"]
+    snapshots = load_snapshots()
+    captured = snapshots.get("captured_at", "")
+    matched = match_snapshot(params, snapshots)
+    request = build_request(params)
+    run["summary"] = "Cached demo data · " + request.summary()
+    if matched is None:
+        _emit(run, "understanding", "Understanding your request",
+              request.summary() + " · cached demo data mode",
+              {"cached_demo": True, "category": request.category,
+               "budget_usd": request.budget_usd()})
+        _emit(run, "searching", "Cached demo data: no snapshot for this query",
+              "Offline demo mode covers the 3 demo cases only. "
+              "No live sources were contacted and no result was faked.",
+              {"cached_demo": True, "seen": 0, "sources": {}})
+        _emit(run, "card", "No cached result for this query",
+              "Cached demo data. Try iPhone 15 Pro Max $500, Cobalt 120 mln, "
+              "or iPhone 17 Pro Max $500.",
+              {"cached_demo": True, "cards": [], "best": None, "budget_gap": None})
+        run["result"] = {
+            "request": request.to_dict(),
+            "funnel": {"seen": 0, "text_match": 0, "confirmed": 0, "agreed": 0},
+            "sources": {}, "cards": [],
+            "search": {"query": request.query_text(),
+                       "budget_usd": request.budget_usd(), "sources": {}, "results": []},
+            "budget_gap": None, "price_band": None,
+            "cached_demo": True, "captured_at": captured, "snapshot": None,
+        }
+        run["finished_at"] = time.time()
+        run["status"] = "done"
+        return
+    key, case = matched
+    for step in case.get("steps") or []:
+        data = copy.deepcopy(step.get("data") or {})
+        data["cached_demo"] = True
+        data["snapshot"] = key
+        detail = step.get("detail") or ""
+        if step.get("kind") == "understanding":
+            detail = detail + " · cached demo data"
+        if step.get("kind") == "card":
+            detail = f"Cached demo data (captured {captured[:10]}): " + detail
+        _emit(run, step.get("kind") or "searching", step.get("title") or "",
+              detail, data)
+    result = copy.deepcopy(case.get("result") or {})
+    result["cached_demo"] = True
+    result["captured_at"] = captured
+    result["snapshot"] = key
+    result["snapshot_label"] = case.get("label", key)
+    _register_snapshot_cards(result.get("cards") or [])
+    run["result"] = result
+    run["finished_at"] = time.time()
+    run["status"] = "done"
+
+
 def _execute(run: dict, sources=None, seller_factory=None):
     from engine.flow import FlowResult, run_flow
     from search import search_market
@@ -391,6 +544,15 @@ def _execute(run: dict, sources=None, seller_factory=None):
     from search.sources.telegram_channels import post_matches
 
     params = run["params"]
+    if offline_enabled(params):
+        try:
+            _execute_offline(run)
+        except Exception as exc:  # never leave a run hanging
+            print(f"[agent] offline run {run['id']} failed: {type(exc).__name__}: {exc}")
+            run["error"] = f"{type(exc).__name__}: {exc}"
+            run["finished_at"] = time.time()
+            run["status"] = "error"
+        return
     try:
         # 1. Understanding -------------------------------------------------
         request = build_request(params)
@@ -411,6 +573,9 @@ def _execute(run: dict, sources=None, seller_factory=None):
         # or sink the whole run.
         fns = sources or {"olx": search_olx, "birbir": search_birbir,
                           "telegram": search_telegram_channels}
+        if os.environ.get("SAVDO_SOURCES_DOWN", "").strip().lower() in ("1", "true", "yes"):
+            # Test stub: simulate a full source outage (all sources empty).
+            fns = {name: (lambda q: []) for name in fns}
         listings, source_counts = [], {}
         for name, fn in fns.items():
             found, timed_out = _fetch_source(name, fn, request.query_text())
