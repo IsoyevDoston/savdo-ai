@@ -973,7 +973,7 @@ def render_home_html(lang: str = "en", joined: bool | None = None) -> str:
         f"<button type='submit' class='agent-go' id='agent-go'>{html.escape(s.get('agent_go', 'Start the agent'))}</button>"
         "</form>"
         f"<div class='agent-examples'><span style='font-size:12.5px;color:#9d968a'>{html.escape(s.get('agent_try', 'Try a real case:'))}</span>"
-        "<button type='button' data-agent-example data-q='iPhone 15 Pro Max' data-budget='500' data-agent-cat='phone' data-must='256GB, battery 85%+, never opened'>iPhone 15 Pro Max · $500</button>"
+        "<button type='button' data-agent-example data-q='iPhone 15 Pro Max' data-budget='500' data-agent-cat='phone' data-must='256GB'>iPhone 15 Pro Max · $500</button>"
         "<button type='button' data-agent-example data-q='Cobalt' data-budget='9400' data-agent-cat='car' data-must='automatic, under 80 ming km, no paint'>Cobalt · 120 mln</button>"
         "<button type='button' data-agent-example data-q='2-room flat rent Tashkent' data-budget='400' data-agent-cat='rent' data-must='2 rooms'>Rent · 2 rooms · $400/mo</button>"
         "<button type='button' data-agent-example data-q='iPhone 17 Pro Max' data-budget='500' data-agent-cat='phone'>iPhone 17 Pro Max · $500</button></div>"

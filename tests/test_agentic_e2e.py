@@ -304,6 +304,10 @@ def test_iphone17_gap_no_fake_deal_accessory_excluded():
     assert all(c["agreed_price_uzs"] is None for c in cards), cards
     assert run["result"]["funnel"]["agreed"] == 0
     assert _step(run, "card")["data"]["best"] is None
+    gap = run["result"]["budget_gap"]
+    assert gap and gap["floor_usd"] == 1280 and gap["gap_usd"] == 780, gap
+    assert _step(run, "card")["data"]["budget_gap"] == gap
+    assert "Market floor $1,280" in _step(run, "card")["detail"]
     assert _step(run, "haggling")["data"]["over_budget_offers"] == 0
     filt = _step(run, "filtering")
     verdicts = {v["title"]: v for v in filt["data"]["verdicts"]}

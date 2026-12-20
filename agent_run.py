@@ -285,6 +285,52 @@ def build_request(params: dict) -> BuyerRequest:
         req.budget_uzs = structured.budget_uzs
     return req
 
+
+_BAD_FLOOR_REASONS = {
+    "Price looks too low, verify with seller",
+    "Parts/accessory, not a car",
+    "Service, not a phone",
+    "Accessory, not a phone",
+    "Far below market, verify the full price",
+}
+
+
+def _budget_gap(results: list, request) -> dict | None:
+    """Market floor + gap when no credible listing fits the budget.
+
+    Mirrors the web budget-gap panel rule: accessories/services/bait
+    and damaged listings never set the floor, and a below-half-median
+    guard keeps installment bait out of thin pools.
+    """
+    budget_usd = request.budget_usd()
+    if not budget_usd:
+        return None
+    priced = [r for r in (results or [])
+              if r.get("price_usd")
+              and r.get("reason") not in _BAD_FLOOR_REASONS
+              and not (r.get("damage_flags") or [])]
+    if not priced:
+        return None
+    prices = sorted(float(r["price_usd"]) for r in priced)
+    if len(prices) >= 5:
+        median = prices[len(prices) // 2]
+        guarded = [p for p in prices if p >= 0.5 * median]
+        if guarded:
+            prices = guarded
+    floor = prices[0]
+    if floor <= budget_usd:
+        return None
+    rate = (request.budget_uzs / budget_usd) if request.budget_uzs else 12800
+    return {
+        "floor_usd": round(floor, 2),
+        "budget_usd": round(float(budget_usd), 2),
+        "gap_usd": round(floor - float(budget_usd), 2),
+        "floor_uzs": int(round(floor * rate)),
+        "gap_uzs": int(round((floor - float(budget_usd)) * rate)),
+        "note": "Cheapest credible listing right now; Savdo never offers above budget.",
+    }
+
+
 def _execute(run: dict, sources=None, seller_factory=None):
     from engine.flow import FlowResult, run_flow
     from search import search_market
@@ -472,15 +518,6 @@ def _execute(run: dict, sources=None, seller_factory=None):
             cards.append(make_card(request, flow, status=status))
         register_cards(cards)
         card_dicts = [c.to_dict() for c in cards]
-        # Only a clean agreed card may be called "best". A flagged,
-        # unconfirmed or no-deal card first in the list is not a best
-        # option, and the step must say so honestly.
-        best = next((c for c in card_dicts if c["status"] == "best"), None)
-        _emit(run, "card", "Your best option is ready" if best else "No deal inside budget yet",
-              (f"{best['title']} · saves {best['savings_uzs']:,} so'm" if best
-               else "Savdo keeps watching and writes first when a match appears."),
-              {"cards": card_dicts, "best": best})
-
         # Search results for the marketplace grid + budget-gap check:
         # rank the listings this run already fetched (no second fetch).
         from search import ranked_to_dicts
@@ -494,6 +531,22 @@ def _execute(run: dict, sources=None, seller_factory=None):
             "sources": source_counts,
             "results": ranked_to_dicts(ranked),
         }
+        budget_gap = _budget_gap(search["results"], request)
+        # Only a clean agreed card may be called "best". A flagged,
+        # unconfirmed or no-deal card first in the list is not a best
+        # option, and the step must say so honestly.
+        best = next((c for c in card_dicts if c["status"] == "best"), None)
+        if best:
+            card_detail = f"{best['title']} · saves {best['savings_uzs']:,} so'm"
+        elif budget_gap:
+            card_detail = (f"Market floor ${budget_gap['floor_usd']:,.0f} · "
+                           f"gap ${budget_gap['gap_usd']:,.0f} · Savdo keeps watching.")
+        else:
+            card_detail = "Savdo keeps watching and writes first when a match appears."
+        _emit(run, "card", "Your best option is ready" if best else "No deal inside budget yet",
+              card_detail,
+              {"cards": card_dicts, "best": best, "budget_gap": budget_gap})
+
         run["result"] = {
             "request": req_dict,
             "funnel": {"seen": seen, "text_match": text_match,
@@ -501,6 +554,7 @@ def _execute(run: dict, sources=None, seller_factory=None):
             "sources": source_counts,
             "cards": card_dicts,
             "search": search,
+            "budget_gap": budget_gap,
         }
         run["finished_at"] = time.time()
         run["status"] = "done"
