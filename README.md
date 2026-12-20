@@ -137,7 +137,9 @@ Savdo exposes its search and haggle engine as an MCP (Model Context Protocol) se
 - Remote: `POST https://<savdo-service>.up.railway.app/mcp` — add this URL as an MCP connector in ChatGPT, Grok, or Claude.
 - Local stdio: `python3 mcp_server.py` — for Claude Desktop (`claude_desktop_config.json` snippet in [docs/MCP.md](docs/MCP.md)).
 
-Tools: `search_listings` (query + budget → ranked listings with condition notes and links), `haggle_simulate` (negotiation transcript, never above max; simulation only until the Telegram session is connected), `buyer_request_search` (structured request → real funnel counts + result cards with savings, 10% commission, gated contacts), `listing_condition` (damage/battery/storage extraction from listing text). Full setup and honest limits: [docs/MCP.md](docs/MCP.md).
+Tools: `search_listings` (query + budget → ranked listings with condition notes and links), `haggle_simulate` (negotiation transcript, never above max; simulation only until the Telegram session is connected), `buyer_request_search` (structured request → real funnel counts + result cards with savings, 10% commission, gated contacts), `listing_condition` (damage/battery/storage extraction from listing text), `price_floor` (credible market floor + budget gap), `risk_check` (listing risk score with plain reasons), `commission_quote` (10% of savings, demo-labeled). Full setup and honest limits: [docs/MCP.md](docs/MCP.md).
+
+Round 2 additions: seller page at `/seller` (one-word STOP opt-out honored by the seller state machine), risk checks and "why this is best" on every card, market price band, demo invoice/receipt/savings proof card after payment, refund policy (no savings = no fee; seller no-show = fee refunded), referral coins with anti-abuse rules, mentor Q&A in [docs/MENTOR-QA-DEC20.md](docs/MENTOR-QA-DEC20.md).
 
 ## Architecture
 
