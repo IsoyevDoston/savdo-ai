@@ -131,9 +131,11 @@ opt-out now writes a hashed record (SHA-256 of normalized phone and
 username, reason, timestamp) to `suppression.jsonl` on the volume
 (`bot/suppression.py`); the outreach runner checks it before any
 first message and logs `blocked_suppressed` skips. Dry-run rehearsals
-never write suppression. Remaining week-1 items: backfill from any
-proof-log opt-out outcomes recorded before Dec 20 (none live yet),
-and the manual batch-list check stays as a belt-and-braces step.
+never write suppression. Backfill shipped Dec 20
+(`scripts/backfill_suppression.py`: seeds the store from proof-log
+opt-out outcomes by username; phones stay masked in records by
+design, so phone backfill is impossible and the manual batch-list
+check stays as a belt-and-braces step).
 
 Opt-in (to build in week 1, **[ASSUMPTION]** on wording): after a
 completed conversation, a seller may opt in to receive future Savdo

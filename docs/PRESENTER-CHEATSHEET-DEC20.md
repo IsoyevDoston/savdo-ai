@@ -18,7 +18,7 @@ Site: savdo-ai-production.up.railway.app · Offline mode: savdo-ai-production.up
 | 0:15 | Click **iPhone 15 Pro Max · $500** example chip | Narrate stages as they appear: Understanding, Searching, Filtering, Asking sellers, Haggling, Best card. |
 | 0:20-0:50 | Best card lands (~4-5s). Point at it. | "Seller asked 6,300,000. Savdo agreed **5,670,000**, saves **630,000**, fee **63,000**, only on success. Contact opens after payment. The listing is real; this negotiation is a simulation through the real engine, and the card says so." |
 | 0:50 | Scroll up, click **Cobalt · 120 mln** chip | "This is where the filter earns its keep: year, mileage, gearbox, paint. If the listing does not say, Savdo asks first. A painted or over-mileage car exits before any haggling." |
-| 0:55-1:20 | Cobalt Best card (~4s) | "Seller asked 124,495,080. Best card **112,045,572**, saves **12,449,508**, fee 1,245,000. Labeled simulation on a real listing." |
+| 0:55-1:20 | Cobalt Best card (~4s) | "Seller asked 124,495,080. Best card **112,045,572**, saves **12,449,510**, fee 1,245,000. Labeled simulation on a real listing." |
 | 1:20 | Click **iPhone 17 Pro Max · $500** chip | "Sometimes the honest answer is: your budget cannot reach this yet." |
 | 1:25-1:40 | Budget-gap panel (~4s) | "Market floor **$899**, your budget $500, gap **$399**. Savdo shows the floor and the gap. It does not fake a deal." |
 | 1:40 | Switch to **/proof** tab | "Everything is checkable: **100** real listings analyzed, **79** deals simulated, **$41,431** simulated savings. Every card links to the real listing. Phones masked; full numbers open only after payment." |
@@ -30,12 +30,12 @@ Site: savdo-ai-production.up.railway.app · Offline mode: savdo-ai-production.up
 - "14% of online shoppers name Telegram their most-used shopping service (RGCA survey, Feb 2024). OLX reports 5.4M monthly users and 2.2M listings in Uzbekistan (OLX Group, Aug 2025), and Telegram reaches over 70% of the population (U.S. ITA eCommerce guide, Dec 2025)."
 - Slide 6's "1 in 4 buys via Telegram" has no primary source; if asked: "We could not verify it, so we replaced it with the sourced 14%."
 - Real estate (slide 11): "Apartment purchase is in build: the structured request and waitlist are live at /realestate; the agent buys cars and phones and handles rent today."
-- Tests: read the count on /proof before the demo (508 in the round-5 repo count, proof.json); one script recomputes every number.
+- Tests: read the count on /proof before the demo (510 in the round-5 repo count, proof.json); one script recomputes every number.
 
 ## Numbers to say (exact, verified live Dec 20 morning)
 
 - iPhone 15 Pro Max $500: Best **5,670,000** so'm, saves **630,000**, fee **63,000** (seller asked 6,300,000)
-- Cobalt 120 mln: Best **112,045,572** so'm, saves **12,449,508**, fee **1,245,000** (seller asked 124,495,080)
+- Cobalt 120 mln: Best **112,045,572** so'm, saves **12,449,510**, fee **1,245,000** (seller asked 124,495,080)
 - iPhone 17 $500: floor **$899**, gap **$399**, no deal (honest)
 - Proof: **100** analyzed, **79** simulated deals, **$41,431** simulated savings. Always say "simulated".
 - Commission: 10% of savings, only on success. No savings = 0. Demo payments move no real money.
@@ -52,7 +52,7 @@ Run C slow-source (local mocked source: production cannot inject a slow source, 
 |---|---|---|---|
 | Home load | 0.45s | 0.60s | n/a |
 | iPhone 15 run (click to Best card, wall) | 4.84s (card step 3.87s) | 5.14s (card step 3.40s) | Best 5,670,000, saves 630,000, fee 63,000; backup 5,821,976 / 646,886 / 65,000 |
-| Cobalt run | 5.08s (3.80s) | 5.15s (3.71s) | Best 112,045,572, saves 12,449,508, fee 1,245,000 |
+| Cobalt run | 5.08s (3.80s) | 5.15s (3.71s) | Best 112,045,572, saves 12,449,510, fee 1,245,000 |
 | iPhone 17 run | 5.33s (3.63s) | 5.12s (3.63s) | floor $899, gap $399, no deal |
 | Rent preset (not in the 2-min flow) | 4.41s | 5.07s | no agreed deal either run (see variance) |
 | Results fragment | 0.53-0.70s | same | n/a |
