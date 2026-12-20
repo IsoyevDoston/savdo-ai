@@ -208,12 +208,14 @@ def test_iphone15_strict_filter_commission_and_gate():
     assert best and best["status"] == "best" and "battery 95%" in best["title"]
     assert best["agreed_price_uzs"] <= 500 * RATE
     _assert_offers_within_budget(best["transcript"], 500 * RATE)
-    savings, commission = commission_uzs(best["seller_price_uzs"], best["agreed_price_uzs"])
-    assert best["savings_uzs"] == savings and best["commission_uzs"] == commission
-    assert commission == int(round(savings * 0.10 / 1000)) * 1000 and commission > 0
+    savings, _math_fee = commission_uzs(best["seller_price_uzs"], best["agreed_price_uzs"])
+    # Lead-gen pivot: savings math unchanged, buyer fee is 0.
+    assert best["savings_uzs"] == savings and best["commission_uzs"] == 0
+    assert _math_fee == int(round(savings * 0.10 / 1000)) * 1000 and _math_fee > 0
 
-    # Contact gated until the demo commission step.
-    assert best["seller_contact"] is None and best["contact_gated"] is True
+    # Contact and listing link are open (no payment step).
+    assert best["contact_gated"] is False and best["seller_contact"]
+    assert best["url"] and best["url_gated"] is False
     assert best["haggle_mode"] == "simulated" and "simulation" in best["haggle_label"]
     # Step text follows the run language (uz by default).
     assert "simulyatsiya qilingan sotuvchilar" in _step(run, "haggling")["detail"]
@@ -221,8 +223,9 @@ def test_iphone15_strict_filter_commission_and_gate():
     assert paid is not None and paid.to_dict()["seller_contact"] == "@seller_clean"
     assert paid.to_dict()["contact_gated"] is False
 
-    # Missing battery: clarification question first, unconfirmed, and the
-    # contact cannot be revealed without an agreed deal + commission.
+    # Missing battery: clarification question first, unconfirmed.
+    # Lead-gen pivot: the contact is open on the card (no payment
+    # step), but demo_pay still refuses non-agreed cards.
     card = _card_by_title(run, "ochilmagan sotiladi")
     assert card and card["status"] == "unconfirmed", card
     assert card["missing_fields"] == ["battery_pct"]
@@ -230,7 +233,7 @@ def test_iphone15_strict_filter_commission_and_gate():
     assert bot_texts and "batareya" in bot_texts[0].lower()
     assert not any("bersangiz" in t for t in bot_texts)  # no haggle offer yet
     assert demo_pay(card["id"]) is None
-    assert card["seller_contact"] is None
+    assert card["seller_contact"] and card["contact_gated"] is False
 
     # Search results never leak the gated contact either.
     for result in run["result"]["search"]["results"]:

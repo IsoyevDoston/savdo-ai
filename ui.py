@@ -602,6 +602,22 @@ a.agent-go{display:inline-flex;align-items:center;justify-content:center;text-de
 .form-msg.err{background:var(--red-soft);color:var(--red-dark)}
 .seller-strip{margin-top:18px;background:var(--grad-soft);border:1px solid #f3d9c8;border-radius:20px;padding:20px;display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between}
 .seller-strip p{margin:0;max-width:640px;font-size:15px}
+.anchor{background:#fff;border:1px solid #f3d9c8;border-radius:16px;padding:16px 18px;margin:16px 0;box-shadow:var(--shadow-s)}
+.anchor>b{font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:#b91c1c}
+.anchor-line{font-size:clamp(17px,2.6vw,22px);font-weight:800;letter-spacing:-.4px;margin:6px 0 4px;line-height:1.35}
+.anchor-line .price-main{color:#b91c1c}
+.anchor-cap{color:var(--muted);font-size:13px;margin:2px 0 0}
+.anchor-empty .anchor-line{font-weight:650}
+.vs-above{color:#7c5200;font-weight:650}
+.vs-below{color:#0a5c3b;font-weight:650}
+.vs-at{color:var(--muted);font-weight:650}
+.partners{margin:22px 0}
+.partners-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:12px}
+.pcard{position:relative;background:#fffaf3;border:1.5px dashed #e8b08a;border-radius:16px;padding:18px;box-shadow:var(--shadow-s)}
+.pcard h3{margin:8px 0 6px;font-size:17px}
+.adlabel{display:inline-block;background:#7c2d12;color:#fff;font-size:11.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;padding:3px 9px;border-radius:999px}
+.pcard .actions{margin-top:12px}
+.card .actions .adlabel{margin-left:10px;vertical-align:middle}
 .nav-in{max-width:1180px}
 @media (max-width:1360px){
   .nav-links a{padding:8px 9px;font-size:13px}
@@ -1166,7 +1182,7 @@ if(agentForm){
       var c=d.best;
       box.innerHTML='<div class="bestcard"><div style="font-weight:800">'+esc(c.title)+'</div>'
         +'<div class="bp">'+esc(c.agreed_price||'')+' <span class="bsave">'+T('js_saves','saves')+' '+esc(c.savings||'')+'</span></div>'
-        +'<div style="color:#57544e;font-size:13.5px">'+T('js_seller_asked','Seller asked')+' '+esc(c.seller_price||'')+' · '+T('js_commission','commission')+' '+esc(c.commission||'')+' '+T('js_only_success','only on success')+'</div>'
+        +'<div style="color:#57544e;font-size:13.5px">'+T('js_seller_asked','Seller asked')+' '+esc(c.seller_price||'')+' · '+(c.fee_mode==='on'?T('js_commission','What you pay Savdo')+' '+esc(c.commission||''):T('js_only_success','0 so\\'m, partners pay'))+'</div>'
         +(c.risk?'<div style="color:#57544e;font-size:13.5px">'+T('js_risk','Risk check:')+' '+esc(c.risk.level||'low')+' ('+esc(c.risk.score||0)+'/100)</div>':'')
         +((c.why_best||[]).length?'<ul style="margin:6px 0 0 16px;color:#57544e;font-size:13.5px">'+c.why_best.map(function(l){return '<li>'+esc(l)+'</li>';}).join('')+'</ul>':'')
         +(c.url?' <a href="'+esc(c.url)+'" target="_blank" rel="noopener">'+T('proof_open','Open the real listing')+'</a>':'')+'</div>';
@@ -1234,23 +1250,25 @@ if(agentForm){
       .catch(function(){ failRun('js_agent_start_fail','Could not start the agent. Try again.'); });
   });
 }
-/* ---- pricing calculator: 10% of savings, 0 if no savings ---- */
+/* ---- pricing calculator: buyer fee 0 in lead-gen mode (FEE_MODE=off) ---- */
 (function(){
   var ask=document.getElementById('calc-ask'), agr=document.getElementById('calc-agreed');
   if(!ask||!agr) return;
   var rate=parseFloat(ask.dataset.rate||'12800')||12800;
+  var calcBox=document.getElementById('pricing-calc');
+  var feeOn=calcBox&&calcBox.dataset.feeMode==='on';
   function fmtUsd(n){ return '$'+n.toLocaleString('en-US',{maximumFractionDigits:2}); }
   function fmtUzs(n){ return Math.round(n).toLocaleString('en-US')+" so'm"; }
   function upd(){
     var a=parseFloat(ask.value)||0, g=parseFloat(agr.value)||0;
     var saved=Math.max(0,a-g);
-    var feeUzs=saved>0?Math.round(saved*rate*0.1/1000)*1000:0;
+    var feeUzs=(feeOn&&saved>0)?Math.round(saved*rate*0.1/1000)*1000:0;
     var fee=feeUzs/rate, keep=saved-fee;
     var s=document.getElementById('calc-saved'), f=document.getElementById('calc-fee'), k=document.getElementById('calc-keep'), u=document.getElementById('calc-uzs');
     if(s) s.textContent=fmtUsd(saved);
     if(f) f.textContent=fmtUsd(fee);
     if(k) k.textContent=fmtUsd(keep);
-    if(u) u.textContent=T('calc_uzs_in',"In so'm: saved {saved} · Savdo commission {fee} · you keep {keep}").replace('{saved}',fmtUzs(saved*rate)).replace('{fee}',fmtUzs(feeUzs)).replace('{keep}',fmtUzs(keep*rate))+(saved<=0?' · '+T('calc_no_sav','no savings, commission 0'):'');
+    if(u) u.textContent=T('calc_uzs_in',"In so'm: saved {saved} · you pay Savdo {fee} · you keep {keep}").replace('{saved}',fmtUzs(saved*rate)).replace('{fee}',fmtUzs(feeUzs)).replace('{keep}',fmtUzs(keep*rate))+(saved<=0?' · '+T('calc_no_sav','no savings yet'):'');
   }
   ask.addEventListener('input',upd); agr.addEventListener('input',upd); upd();
 })();

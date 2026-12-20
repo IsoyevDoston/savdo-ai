@@ -67,7 +67,10 @@ def _agreed_card():
     return make_card(req, flow, status="best")
 
 
-def test_agreed_card_gates_contact_link_and_title_contacts():
+def test_agreed_card_gates_contact_link_and_title_contacts(monkeypatch):
+    # Gating is the FEE_MODE=on flow; fee-off openness is covered in
+    # tests/test_leadgen.py.
+    monkeypatch.setenv("FEE_MODE", "on")
     card = _agreed_card()
     d = card.to_dict()
     assert d["seller_contact"] is None
@@ -87,9 +90,10 @@ def test_demo_pay_reveals_contact_and_link():
     assert d["url_gated"] is False
 
 
-def test_tiny_savings_deal_unlocks_free_not_locked_forever():
+def test_tiny_savings_deal_unlocks_free_not_locked_forever(monkeypatch):
     # Savings of 4,000 so'm round the 10% fee to 0; the contact
     # must still open through the commission step (judge R6).
+    monkeypatch.setenv("FEE_MODE", "on")
     card = ResultCard(
         id="judge-tiny", title="iPhone 15", characteristics_line="",
         seller_price_uzs=5_200_000, agreed_price_uzs=5_196_000,

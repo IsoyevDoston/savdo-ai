@@ -25,15 +25,15 @@ def _tmp_data():
 
 def test_pricing_section_math_and_honesty():
     home = web.render_home_html("en")
-    for needle in ("id='pricing'", "10% of savings. 0 if we save you nothing.",
-                   "125 000 000", "112 000 000", "13 000 000", "1 300 000", "11 700 000",
-                   "576 000", "58 000",
+    # Lead-gen pivot: buyers pay 0; examples keep full savings.
+    for needle in ("id='pricing'", "Free for buyers. 0 so",
+                   "125 000 000", "112 000 000", "13 000 000",
                    "$540", "$495", "$45",
                    "calc-ask", "calc-agreed", "calc-saved", "calc-fee", "calc-keep", "calc-uzs",
-                   "demo payment: no real money moves today",
-                   "never ask for card details",
-                   "+998 90 *** ** 12",
-                   "rounded to the nearest 1,000",
+                   "no payment step",
+                   "never asks for your card details",
+                   "contact and the listing link are open",
+                   "For partners: how Savdo earns",
                    "Savdo never pays the seller"):
         assert needle in home, needle
     # no fake real-payment claim
@@ -44,7 +44,7 @@ def test_trust_section_covers_guardrails():
     home = web.render_home_html("en")
     for needle in ("id='trust'", "Your max is a hard limit",
                    "Flagged listings are excluded", "iCloud bypass",
-                   "Phones stay masked", "We never sell contacts",
+                   "Partner offers are labeled", "never change which option Savdo calls best", "We never sell contacts",
                    "Simulations are labeled", "Live transcripts are labeled live",
                    "Anti-spam limits", "One chat per public listing",
                    "Seller opt-out is honored", "stop",
@@ -58,7 +58,7 @@ def test_faq_covers_sellable_questions_all_languages():
     for needle in ("How does it work, step by step?",
                    "What if the seller refuses or says no?",
                    "What if my budget is too small?",
-                   "How is the commission calculated, exactly?",
+                   "How does Savdo earn?",
                    "Which languages and marketplaces?",
                    "I am a seller. Why did Savdo write to me",
                    "Birbir currently blocks automated access"):

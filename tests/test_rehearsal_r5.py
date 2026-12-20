@@ -68,7 +68,7 @@ def test_slow_source_times_out_and_run_finishes_with_fast_sources(monkeypatch):
     assert best is not None
     assert best["agreed_price_uzs"] == 5_670_000
     assert best["savings_uzs"] == 630_000
-    assert best["commission_uzs"] == 63_000
+    assert best["commission_uzs"] == 0  # free for buyers (FEE_MODE=off)
 
 
 def test_all_sources_slow_finishes_honestly_without_fake_deal(monkeypatch):
@@ -121,9 +121,10 @@ def test_best_selection_identical_for_shuffled_source_order():
             sync=True)
         best = _best(run)
         assert best is not None
-        # Agreed-card URLs are gated until payment (judge R6); the
-        # card id (derived from the URL) carries the tiebreaker.
-        assert best["url"] is None and best["url_gated"] is True
+        # Lead-gen pivot: agreed-card URLs are open (no payment
+        # step); the card id (derived from the URL) still carries
+        # the tiebreaker.
+        assert best["url"] and best["url_gated"] is False
         outcomes.append((best["id"], best["agreed_price_uzs"],
                          best["savings_uzs"], best["commission_uzs"]))
     assert len(set(outcomes)) == 1, outcomes

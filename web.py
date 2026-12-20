@@ -41,7 +41,8 @@ from search import parse_budget, ranked_to_dicts, search_market
 from search.funnel import demo_pay, get_card, register_cards, run_request_funnel
 from search.market_floor import DAMAGE_NOTES, SERVICE_WORDS, is_credible, market_floor
 from search.normalize import fmt_usd, fmt_uzs, uzs_per_usd
-from engine.money import commission_quote, make_invoice, pay_invoice_demo, refund_policy, savings_proof_card
+from engine.money import commission_quote, fee_enabled, make_invoice, pay_invoice_demo, refund_policy, savings_proof_card
+from engine import partners as partner_offers
 from search.requests import BuyerRequest
 
 _CSS = ui.CSS
@@ -202,7 +203,7 @@ def _footer(lang: str = "en") -> str:
         f"<a href='/proof'>{e(s.get('nav_proof', 'Proof'))}</a><a href='/seller'>{e(s.get('footer_for_sellers', 'For sellers'))}</a><a href='/#waitlist'>{e(s.get('nav_early', 'Early access'))}</a>"
         f"<a href='https://t.me/savdo_ai_test' target='_blank' rel='noopener'>{e(s.get('footer_live_channel', 'Live channel'))}</a>"
         f"<a href='/feedback'>{e(s.get('feedback', 'Feedback'))}</a></div></div>"
-        f"<div class='fsmall'>{e(s.get('footer_tagline', 'We find it. We haggle. You save. You pay 10% of savings, only on success.'))}</div>"
+        f"<div class='fsmall'>{e(s.get('footer_tagline', 'We find it. We haggle. You save. Free for buyers; partners pay Savdo.'))}</div>"
         "<div class='wordmark' aria-hidden='true'>SAVDO <span class='ai'>AI</span></div>"
         "</footer>"
     )
@@ -302,7 +303,7 @@ def _page(title: str, body: str, lang: str = "en", active: str = "",
         "meta_desc",
         "Savdo AI: an agent that buys for you. It finds cars and phones, "
         "checks characteristics, haggles in Uzbek and Russian, and brings "
-        "the best option. You pay 10% of savings, only on success.")
+        "the best option. Free for buyers: partners pay Savdo.")
     url = _BASE_URL + path
     og_image = _BASE_URL + "/og.png"
     robots = "<meta name='robots' content='noindex'>" if noindex else ""
@@ -446,9 +447,43 @@ def _request_form(lang: str = "en") -> str:
           f"<label>{e(s.get('form_chat_lang', 'Seller chat language'))}<select name='lang'><option value='uz'>{e(s.get('form_lang_uz', 'Uzbek'))}</option><option value='ru'>{e(s.get('form_lang_ru', 'Russian'))}</option><option value='en'>{e(s.get('form_lang_en', 'English'))}</option></select></label>"
           "</div>"
           f"<button type='submit' class='go' id='request-btn' data-busy='{e(s['searching'], quote=True)}'>{e(s.get('form_go', 'Find, check and haggle'))}</button>"
-          f"<p class='console-note'>{e(s.get('console_note', 'Characteristics work as a filter. You pay 10% of savings, only on success. No savings, commission 0.'))}</p>"
+          f"<p class='console-note'>{e(s.get('console_note', 'Characteristics work as a filter. Savdo is free for buyers: partners pay Savdo, you pay nothing.'))}</p>"
           "</form>"
     )
+
+
+def _band_from_flows(flows, request) -> dict | None:
+    """Market price band from funnel flows (same rule as agent runs)."""
+    pseudo = []
+    for f in flows or []:
+        listing = getattr(f, "listing", None)
+        if listing is None or not getattr(listing, "price_usd", None):
+            continue
+        pseudo.append({
+            "price_usd": listing.price_usd,
+            "title": listing.title or "",
+            "damage_flags": getattr(listing, "damage_flags", None) or [],
+            "condition_notes": getattr(listing, "condition_notes", None) or [],
+            "reason": "",
+        })
+    return agent_run._price_band(pseudo, request)
+
+
+def _enrich_cards(cards: list, band: dict | None, category: str,
+                  model_text: str) -> list:
+    """Attach display-only fields: vs-median %, installment offer.
+
+    Runs after ranking; partner data never feeds card order.
+    """
+    offer = partner_offers.installment_offer(category or "", model_text or "")
+    rate = uzs_per_usd()
+    for card in cards:
+        price_usd = (card.get("seller_price_uzs") or 0) / rate if rate else None
+        card["vs_median_pct"] = _vs_median_pct(price_usd, band)
+        if offer:
+            card["installment_offer"] = {"offer_id": offer.get("offer_id")}
+        card.setdefault("request_id", card.get("id") or "")
+    return cards
 
 
 def request_payload(params: dict, sources=None) -> dict:
@@ -457,7 +492,16 @@ def request_payload(params: dict, sources=None) -> dict:
     result = run_request_funnel(request, sources=sources)
     register_cards(result.cards)
     payload = result.to_dict()
-    payload["cards"] = [c.to_dict() for c in result.cards]
+    band = _band_from_flows(result.flows, request)
+    model_text = " ".join(
+        [request.summary()] + [c.title for c in result.cards[:1]])
+    payload["price_band"] = band
+    payload["category"] = request.category
+    payload["model_text"] = model_text
+    payload["deal_state"] = (
+        "deal" if any(c.outcome == "agreed" for c in result.cards) else "gap")
+    payload["cards"] = _enrich_cards(
+        [c.to_dict() for c in result.cards], band, request.category, model_text)
     return payload
 
 
@@ -498,10 +542,144 @@ def _transcript_rows(transcript: list, lang: str = "en") -> str:
     return "".join(rows)
 
 
+def _cur_span(usd_value: float, rate: float) -> str:
+    """A price that follows the USD/UZS toggle (same classes as cards)."""
+    usd_txt = fmt_usd(usd_value)
+    uzs_txt = fmt_uzs(int(round(float(usd_value) * rate)))
+    return (
+        f"<span class='price price-main' data-usd='{html.escape(usd_txt, quote=True)}' "
+        f"data-uzs='{html.escape(uzs_txt, quote=True)}'>{html.escape(usd_txt)}</span>"
+    )
+
+
+def _anchor_html(band: dict | None, lang: str, show_empty: bool = True) -> str:
+    """Market price anchor: median + p25-p75 range + listing count.
+
+    Orientation from this search's credible listings, never a
+    valuation. Fewer than 3 prices (band None) shows the
+    not-enough-listings line instead.
+    """
+    s = get_strings(lang)
+    e = html.escape
+    if not band or not band.get("count"):
+        if not show_empty:
+            return ""
+        return (
+            "<div class='anchor anchor-empty'>"
+            f"<b>{e(s.get('anchor_title', 'Market price anchor'))}</b>"
+            f"<p class='line'>{e(s.get('anchor_not_enough', 'Not enough listings for a market price anchor.'))}</p></div>"
+        )
+    rate = uzs_per_usd()
+    line = s.get(
+        "anchor_line",
+        "Market median: {median} · usually {lo} to {hi} · from {n} listings",
+    )
+    # Build the line with toggle-aware price spans in place of the
+    # {median}/{lo}/{hi} placeholders.
+    parts = re.split(r"(\{median\}|\{lo\}|\{hi\}|\{n\})", line)
+    spans = {
+        "{median}": _cur_span(float(band["median_usd"]), rate),
+        "{lo}": _cur_span(float(band["p25_usd"]), rate),
+        "{hi}": _cur_span(float(band["p75_usd"]), rate),
+        "{n}": e(str(int(band["count"]))),
+    }
+    line_html = "".join(spans.get(p, e(p)) for p in parts)
+    return (
+        "<div class='anchor'>"
+        f"<b>{e(s.get('anchor_title', 'Market price anchor'))}</b>"
+        f"<p class='anchor-line'>{line_html}</p>"
+        f"<p class='line anchor-cap'>{e(s.get('anchor_caption', "Orientation from this search listings, not a valuation. Bait prices are excluded."))}</p></div>"
+    )
+
+
+def _vs_median_pct(price_usd, band: dict | None) -> float | None:
+    if not band or not band.get("median_usd") or not price_usd:
+        return None
+    median = float(band["median_usd"])
+    if median <= 0:
+        return None
+    return (float(price_usd) - median) / median * 100.0
+
+
+def _vs_median_html(pct: float | None, s: dict) -> str:
+    if pct is None:
+        return ""
+    e = html.escape
+    shown = f"{abs(pct):.0f}"
+    if pct > 0.5:
+        text = s.get("vs_median_above", "Seller price is {x}% above the market median").format(x=shown)
+        cls = "vs-above"
+    elif pct < -0.5:
+        text = s.get("vs_median_below", "Seller price is {x}% below the market median").format(x=shown)
+        cls = "vs-below"
+    else:
+        text = s.get("vs_median_at", "Seller price is at the market median")
+        cls = "vs-at"
+    return f"<p class='line {cls}'>{e(text)}</p>"
+
+
+def _partner_offer_html(offer: dict, lang: str, request_id: str = "") -> str:
+    s = get_strings(lang)
+    e = html.escape
+    title = offer.get(f"title_{lang}") or offer.get("title") or ""
+    price = ""
+    if offer.get("price_uzs"):
+        price = f"<div class='pricerow'><span class='price'>{e(fmt_uzs(int(offer['price_uzs'])))}</span></div>"
+    note = ""
+    if offer.get("installment_note"):
+        note = f"<p class='line'>{e(s.get('partner_installments_note', 'Installments: {x}').format(x=str(offer['installment_note'])))}</p>"
+    btn_label = (s.get("partner_installment_btn", "Buy in installments")
+                 if offer.get("type") in partner_offers.FINANCE_TYPES
+                 else s.get("partner_see_btn", "See partner offer"))
+    go = f"/go/{quote_plus(str(offer.get('offer_id', '')))}"
+    if request_id:
+        go += f"?rid={quote_plus(str(request_id))}&src=web"
+    return (
+        "<article class='pcard'>"
+        f"<span class='adlabel'>{e(s.get('partner_ad', 'Partner · Ad'))}</span>"
+        f"<h3>{e(str(title))}</h3>"
+        + price + note
+        + f"<div class='actions'><a class='buy' href='{e(go, quote=True)}' rel='sponsored noopener'>{e(btn_label)}</a></div>"
+        + "</article>"
+    )
+
+
+def _partners_block_html(category: str, model_text: str, deal_state: str,
+                         lang: str, request_id: str = "") -> str:
+    """Labeled partner offers, separate from buyer cards.
+
+    Computed from the finished result only; never feeds ranking.
+    """
+    offers = partner_offers.match_offers(category or "", model_text or "", deal_state)
+    if not offers:
+        return ""
+    s = get_strings(lang)
+    e = html.escape
+    cards = "".join(_partner_offer_html(o, lang, request_id) for o in offers)
+    return (
+        "<section class='partners' aria-label='" + e(s.get("partners_title", "Partner offers"), quote=True) + "'>"
+        f"<h3>{e(s.get('partners_title', 'Partner offers'))}</h3>"
+        f"<p class='line'>{e(s.get('partner_note', "Partner offers sit after your results and never change which option Savdo calls best. Prices belong to the partners."))}</p>"
+        f"<div class='partners-grid'>{cards}</div></section>"
+    )
+
+
 def render_card_html(card: dict, lang: str = "en") -> str:
     s = get_strings(lang)
     e = html.escape
     agreed = card["agreed_price"] or s.get("card_no_deal", "no deal")
+    if not fee_enabled():
+        # Lead-gen pivot: no commission line, no pay button; the
+        # seller contact and listing link are open immediately.
+        contact = card.get("seller_contact") or ""
+        if contact.startswith("http"):
+            contact = s.get("card_via_listing", "via listing link")
+        contact_html = (
+            f"<div class='kv'><span>{e(s.get('card_seller', 'Seller'))}</span>"
+            f"<b>{e(contact or s.get('card_via_listing', 'via listing link'))}</b></div>"
+            f"<p class='paid-note'>{e(s.get('card_free_line', 'Free for buyers. The seller contact and listing link are open.'))}</p>"
+        )
+        return _render_card_body(card, lang, s, agreed, contact_html, fee_on=False)
     if card["paid"]:
         contact_html = (
             f"<div class='kv'><span>{e(s.get('card_seller', 'Seller'))}</span><b>{e(card['seller_contact'] or s.get('card_via_listing', 'via listing link'))}</b></div>"
@@ -539,6 +717,12 @@ def render_card_html(card: dict, lang: str = "en") -> str:
         )
     else:
         contact_html = f"<div class='kv'><span>{e(s.get('card_seller', 'Seller'))}</span><b>{e(card['seller_contact'] or s.get('card_via_listing', 'via listing link'))}</b></div>"
+    return _render_card_body(card, lang, s, agreed, contact_html, fee_on=True)
+
+
+def _render_card_body(card: dict, lang: str, s: dict, agreed: str,
+                      contact_html: str, fee_on: bool) -> str:
+    e = html.escape
     sim_note = (
         f"<p class='line'>{e(s.get('card_sim_note', 'Haggle simulated with a scripted seller; live haggling runs in Telegram from your account. Inspection and documents stay with you.'))}</p>"
         if card.get("simulated_haggle") else ""
@@ -583,11 +767,29 @@ def render_card_html(card: dict, lang: str = "en") -> str:
     if card.get("why_best"):
         items = "".join(f"<li>{e(str(line))}</li>" for line in card["why_best"])
         why_html = f"<p class='line'><strong>{e(s.get('card_why_best', 'Why this is the best option'))}</strong></p><ul class='line'>{items}</ul>"
-    comm_note = (s.get("comm_note_success", "10% of savings, pay only on success")
-                 if card.get("commission_uzs")
-                 else s.get("card_free_unlock", "Savings are small, so the 10% commission rounds to 0. The contact opens free.")
-                 if card.get("savings_uzs")
-                 else s.get("comm_note_zero", "No savings, commission 0"))
+    if fee_on:
+        comm_note = (s.get("comm_note_success", "10% of savings, pay only on success")
+                     if card.get("commission_uzs")
+                     else s.get("card_free_unlock", "Savings are small, so the 10% commission rounds to 0. The contact opens free.")
+                     if card.get("savings_uzs")
+                     else s.get("comm_note_zero", "No savings, commission 0"))
+        fee_html = (
+            f"<div class='kv'><span>{e(s.get('card_commission', 'Commission (10%)'))}</span><b>{e(card['commission'] or '0')}</b></div>"
+            f"<p class='line'>{e(comm_note)}</p>"
+        )
+    else:
+        fee_html = ""
+    installment_html = ""
+    offer = card.get("installment_offer") or {}
+    if offer.get("offer_id") and card.get("outcome") == "agreed":
+        go = f"/go/{quote_plus(str(offer['offer_id']))}"
+        if card.get("request_id"):
+            go += f"?rid={quote_plus(str(card['request_id']))}&src=web"
+        installment_html = (
+            f"<div class='actions'><a class='haggle' href='{e(go, quote=True)}' rel='sponsored noopener'>"
+            f"{e(s.get('partner_installment_btn', 'Buy in installments'))}</a>"
+            f"<span class='adlabel'>{e(s.get('partner_ad', 'Partner · Ad'))}</span></div>"
+        )
     return (
         "<article class='card'>"
         f"<p class='status {e(card['status'])}'>{e(_status_label(card['status'], s))}</p>"
@@ -598,8 +800,8 @@ def render_card_html(card: dict, lang: str = "en") -> str:
         f"<div>{e(s.get('proof_after', 'After haggle'))}<b>{e(agreed)}</b></div>"
         f"<div>{e(s.get('card_savings', 'Savings'))}<b>{e(savings)}</b></div>"
         "</div>"
-        f"<div class='kv'><span>{e(s.get('card_commission', 'Commission (10%)'))}</span><b>{e(card['commission'] or '0')}</b></div>"
-        f"<p class='line'>{e(comm_note)}</p>"
+        + _vs_median_html(card.get("vs_median_pct"), s)
+        + fee_html
         + risk_html
         + why_html
         + contact_html
@@ -608,7 +810,8 @@ def render_card_html(card: dict, lang: str = "en") -> str:
         + sim_note
         + (f"<div class='actions'><a class='buy' href='{e(card['url'], quote=True)}' target='_blank' rel='noopener'>{e(s.get('card_open_listing', 'Open listing'))}</a></div>"
            if card.get("url") else
-           f"<p class='line'>{e(s.get('card_link_gated', 'Listing link opens after payment'))}</p>")
+           (f"<p class='line'>{e(s.get('card_link_gated', 'Listing link opens after payment'))}</p>" if fee_on else ""))
+        + installment_html
         + "</article>"
     )
 
@@ -629,7 +832,10 @@ def render_request_html(payload: dict, lang: str = "en") -> str:
           f"{e(s.get('req_note', 'Savdo checks characteristics, asks the seller about anything missing, exits before haggling on a mismatch, and never offers above your budget.'))}</p></div>"
         + f"<h2>{e(s.get('req_funnel', 'Funnel of this run'))}</h2>" + ui.funnel_viz(funnel, lang)
         + f"<p class='meta'>{e(s.get('funnel_note', funnel['note']))}</p>"
+        + _anchor_html(payload.get("price_band"), lang)
         + f"<h2>{e(s.get('req_cards', 'Result cards'))}</h2>" + cards
+        + _partners_block_html(payload.get("category", ""), payload.get("model_text", ""),
+                               payload.get("deal_state", "deal"), lang)
         + f"<p><a class='back' href='/'>{e(s.get('req_new', 'New request'))}</a> · <a class='back' href='/demo'>{e(s.get('req_guided', 'Guided demo'))}</a> · "
           f"<a class='back' href='/watch'>{e(s.get('req_watch', 'Watch a new post arrive'))}</a></p>"
     )
@@ -809,6 +1015,9 @@ def _result_cards_html(payload: dict, lang: str = "en") -> str:
     e = html.escape
     cards = []
     budget = payload["budget_usd"]
+    band = payload.get("price_band")
+    if band is None:
+        band = agent_run._price_band(payload.get("results") or [], None)
     share_text = quote_plus(f"Savdo AI found this for me: {payload['query']} within ${int(budget) if budget else ''}")
     for i, r in enumerate(payload["results"], 1):
         url = r.get("url") or ""
@@ -852,6 +1061,7 @@ def _result_cards_html(payload: dict, lang: str = "en") -> str:
             + f"<h3>{i}. {e(r['title'])}{storage}</h3>"
             + f"<div class='pricerow'><span class='price price-main' data-usd='{e(price_usd, quote=True)}' data-uzs='{e(price_uzs, quote=True)}'>{e(price_usd)}</span>"
               f"<span class='uzs price-alt' data-usd='{e(price_usd, quote=True)}' data-uzs='{e(price_uzs, quote=True)}'>({e(price_uzs)})</span> {badge}</div>"
+            + _vs_median_html(_vs_median_pct(r.get("price_usd"), band), s)
             + under
             + f"<div class='notes'>{notes}</div>"
             + f"<p class='line reason'>{e(reason_txt)}</p>"
@@ -866,7 +1076,7 @@ def _result_cards_html(payload: dict, lang: str = "en") -> str:
                f"<button type='button' class='share copy-link' data-url='{e(url, quote=True)}'>{e(s.get('res_copy', 'Copy link'))}</button>"
                f"<a class='share' href='https://t.me/share/url?url={quote_plus(url)}&amp;text={share_text}' target='_blank' rel='noopener'>{e(s.get('res_share_tg', 'Share to Telegram'))}</a>"
                if url else
-               f"<span class='line'>{e(s.get('card_link_gated', 'Listing link opens after payment'))}</span>")
+               (f"<span class='line'>{e(s.get('card_link_gated', 'Listing link opens after payment'))}</span>" if fee_enabled() else ""))
             + f"<button type='button' class='share share-card' data-title='{e(r['title'], quote=True)}' data-price='{e(price_usd, quote=True)}' data-reason='{e(reason_txt, quote=True)}' data-notes='{e(notes_plain, quote=True)}'>{e(s.get('res_share_card', 'Share card'))}</button>"
             + f"<label class='cmp'><input type='checkbox' aria-label='{e(s.get('res_compare', 'Compare'), quote=True)}'> {e(s.get('res_compare', 'Compare'))}</label>"
             + "</div></div></article>"
@@ -916,13 +1126,22 @@ def render_results_html(payload: dict, lang: str = "en") -> str:
     else:
         freshness = s.get("res_live", "Live results, fetched just now.")
     budget = payload["budget_usd"]
+    band = agent_run._price_band(payload.get("results") or [], None)
+    payload = dict(payload, price_band=band)
+    category = agent_run._category_of(payload["query"], {})
+    floor = _market_floor(payload.get("results") or [])
+    deal_state = "gap" if (budget and floor and floor > budget) else "deal"
+    model_text = payload["query"] + " " + " ".join(
+        (r.get("title") or "") for r in (payload.get("results") or [])[:1])
     body = (
         _header(lang)
         + _search_form(payload["query"], str(int(budget)) if budget else "", payload.get("location", ""), lang, compact=True)
         + f"<p class='meta'>{len(payload['results'])} {html.escape(s.get('res_options', 'option(s)'))} · {html.escape(s.get('res_budget', 'Budget'))} {html.escape(fmt_usd(budget))} · {html.escape(s.get('res_sources', 'Sources checked'))}: {html.escape(sources)} · {html.escape(freshness)}</p>"
+        + _anchor_html(band, lang, show_empty=bool(payload.get("results")))
         + _budget_gap_panel(payload, lang)
         + "<div class='skel' id='skeleton' aria-hidden='true'><div class='s'></div><div class='s'></div></div>"
         + _results_grid_html(payload, lang)
+        + _partners_block_html(category, model_text, deal_state, lang)
     )
     return _page(f"Savdo AI: {payload['query']}", body, lang=lang, active="search",
                  path="/search")
@@ -938,11 +1157,27 @@ def _agent_results_fragment(run: dict, lang: str = "en") -> str:
         "results": search.get("results", []), "cached": False, "cached_age_s": 0,
     }
     funnel = result.get("funnel") or {}
-    cards_html = "".join(render_card_html(c, lang) for c in (result.get("cards") or []))
     s = get_strings(lang)
     e = html.escape
     band = result.get("price_band") or {}
-    band_html = ""
+    request = result.get("request") or {}
+    category = request.get("category") or agent_run._category_of(search.get("query", ""), {})
+    model_text = " ".join(
+        [search.get("query", ""), request.get("summary", "")]
+        + [c.get("title", "") for c in (result.get("cards") or [])[:1]])
+    deal_state = "gap" if result.get("budget_gap") else (
+        "deal" if any(c.get("outcome") == "agreed" for c in (result.get("cards") or []))
+        else "gap")
+    enriched = _enrich_cards(
+        [dict(c) for c in (result.get("cards") or [])],
+        band or None, category, model_text)
+    for c in enriched:
+        c["request_id"] = run.get("id") or c.get("id") or ""
+    cards_html = "".join(render_card_html(c, lang) for c in enriched)
+    partners_html = _partners_block_html(
+        category, model_text, deal_state, lang, request_id=run.get("id") or "")
+    band_html = _anchor_html(band or None, lang,
+                             show_empty=bool(search.get("results")))
     if band.get("count"):
         lo, hi = float(band["min_usd"]), float(band["max_usd"])
         span = max(1.0, hi - lo)
@@ -955,7 +1190,7 @@ def _agent_results_fragment(run: dict, lang: str = "en") -> str:
             f"<line x1='{budget_x}' y1='2' x2='{budget_x}' y2='22' stroke='#b91c1c' stroke-width='2'/>"
             if budget_x is not None else ""
         )
-        band_html = (
+        band_html += (
             f"<h3>{e(s.get('band_title', 'Market price band (this run)'))}</h3>"
             "<svg viewBox='0 0 100 24' width='100%' height='36' role='img' "
             f"aria-label='{e(s.get('band_title', 'Market price band'), quote=True)}'>"
@@ -981,10 +1216,11 @@ def _agent_results_fragment(run: dict, lang: str = "en") -> str:
         + f"<p class='lede'>{e(s.get('result_best', ''))} "
         f"{e(s.get('result_nodeal', ''))} "
         f"{e(s.get('result_flagged', ''))}</p>"
-        + ui.funnel_viz(funnel, lang)
         + band_html
+        + ui.funnel_viz(funnel, lang)
         + _budget_gap_panel(payload, lang)
         + (f"<h3>{e(s.get('agent_cards', 'Your cards'))}</h3>" + cards_html if cards_html else "")
+        + partners_html
         + f"<h3>{e(s.get('agent_market', 'Marketplace options'))}</h3>"
         + _results_grid_html(payload, lang)
     )
@@ -1084,7 +1320,7 @@ def _ex_rows(s: dict, ask: str, agreed: str, saved: str, fee: str, keep: str) ->
         f"<div class='r'><span>{html.escape(s.get('price_ask', 'Seller asking price'))}</span><b>{html.escape(ask)}</b></div>"
         f"<div class='r'><span>{html.escape(s.get('price_agreed', 'Agreed price'))}</span><b>{html.escape(agreed)}</b></div>"
         f"<div class='r save'><span>{html.escape(s.get('price_saved', 'You save'))}</span><b>{html.escape(saved)}</b></div>"
-        f"<div class='r fee'><span>{html.escape(s.get('price_fee', 'Savdo commission (10%)'))}</span><b>{html.escape(fee)}</b></div>"
+        f"<div class='r fee'><span>{html.escape(s.get('price_fee', 'What you pay Savdo'))}</span><b>{html.escape(fee)}</b></div>"
         f"<div class='r'><span>{html.escape(s.get('price_keep', 'You keep'))}</span><b>{html.escape(keep)}</b></div>"
         "</div>"
     )
@@ -1092,43 +1328,74 @@ def _ex_rows(s: dict, ask: str, agreed: str, saved: str, fee: str, keep: str) ->
 
 def _pricing_section(s: dict) -> str:
     rate = uzs_per_usd()
+    fee_on = fee_enabled()
 
     def usd(uzs: float) -> str:
         return fmt_usd(uzs / rate)
 
-    def both(uzs: float) -> str:
-        return f"{fmt_uzs(uzs)} ({usd(uzs)})"
+    def uzs_txt(uzs: float) -> str:
+        # fmt_uzs(0) is "" (no-price sentinel); a 0 fee must read 0.
+        return fmt_uzs(int(uzs)) or "0 so'm"
 
+    def both(uzs: float) -> str:
+        return f"{uzs_txt(uzs)} ({usd(uzs)})"
+
+    # Lead-gen pivot: the buyer fee is 0; examples keep the full
+    # savings with the buyer. FEE_MODE=on restores the old math.
+    car_fee = 1_300_000 if fee_on else 0
     car = _ex_rows(s, both(125_000_000), both(112_000_000), both(13_000_000),
-                   both(1_300_000), both(11_700_000))
+                   both(car_fee), both(13_000_000 - car_fee))
     phone_saved_uzs = 45 * rate
-    phone_fee_uzs = round(phone_saved_uzs * 0.1 / 1000) * 1000
+    phone_fee_uzs = round(phone_saved_uzs * 0.1 / 1000) * 1000 if fee_on else 0
     phone = _ex_rows(
         s, f"$540 ({fmt_uzs(int(540 * rate))})", f"$495 ({fmt_uzs(int(495 * rate))})",
         f"$45 ({fmt_uzs(int(phone_saved_uzs))})",
-        f"{fmt_usd(phone_fee_uzs / rate)} ({fmt_uzs(int(phone_fee_uzs))})",
-        f"{fmt_usd(45 - phone_fee_uzs / rate)} ({fmt_uzs(int(phone_saved_uzs - phone_fee_uzs))})")
+        f"{fmt_usd(phone_fee_uzs / rate)} ({uzs_txt(phone_fee_uzs)})",
+        f"{fmt_usd(45 - phone_fee_uzs / rate)} ({uzs_txt(phone_saved_uzs - phone_fee_uzs)})")
     none = _ex_rows(s, "$530", "$530 (no deal)", "$0", "$0", "$0")
+    big = ("10% <span class='accent'>of savings</span>" if fee_on else
+           f"{html.escape(s.get('price_big', "0 som"))} "
+           f"<span class='accent'>{html.escape(s.get('price_big_sub', 'for buyers'))}</span>")
+    # Calculator initial outputs are server-rendered so the numbers
+    # are right before (and without) JS; JS recomputes on input.
+    calc_saved0 = 9766 - 8750
+    calc_fee_uzs0 = (round(calc_saved0 * rate * 0.1 / 1000) * 1000
+                     if fee_on else 0)
+    calc_fee0 = calc_fee_uzs0 / rate
+    calc_keep0 = calc_saved0 - calc_fee0
+    calc_uzs0 = (
+        s.get("calc_uzs_in",
+              "In so'm: saved {saved} · you pay Savdo {fee} · you keep {keep}")
+        .replace("{saved}", uzs_txt(calc_saved0 * rate))
+        .replace("{fee}", uzs_txt(calc_fee_uzs0))
+        .replace("{keep}", uzs_txt(calc_keep0 * rate)))
+    partners_html = ""
+    if not fee_on:
+        partners_html = (
+            f"<h3 style='margin:18px 0 8px'>{html.escape(s.get('price_partners_link', 'For partners: how Savdo earns'))}</h3>"
+            f"<p class='line'>{html.escape(s.get('price_partners_note', ''))}</p>"
+        )
     return (
         "<section class='block reveal' id='pricing'>"
         f"<div class='sec-head'><div class='sec-kicker'>{html.escape(s.get('price_kicker', 'Pricing'))}</div>"
-        f"<h2 class='big'>{html.escape(s.get('price_title', '10% of savings. 0 if we save you nothing.'))}</h2>"
+        f"<h2 class='big'>{html.escape(s.get('price_title', "Free for buyers."))}</h2>"
         f"<p class='lede'>{html.escape(s.get('price_sub', ''))}</p></div>"
         "<div class='pricing-grid'>"
         "<div class='price-card'>"
-        "<div class='price-big'>10% <span class='accent'>of savings</span></div>"
+        f"<div class='price-big'>{big}</div>"
         "<div class='ex-grid'>"
         f"<div class='ex-card'><h3>{html.escape(s.get('price_ex_car', 'Car example (Cobalt)'))}</h3>{car}</div>"
         f"<div class='ex-card'><h3>{html.escape(s.get('price_ex_phone', 'Phone example'))}</h3>{phone}</div>"
         f"<div class='ex-card'><h3>{html.escape(s.get('price_ex_none', 'No-deal example'))}</h3>"
         f"<p class='line'>{html.escape(s.get('price_none_line', ''))}</p>{none}</div>"
         "</div>"
-        f"<h3 style='margin:22px 0 8px'>{html.escape(s.get('price_unlock_t', 'How the contact unlock works'))}</h3>"
+        f"<h3 style='margin:22px 0 8px'>{html.escape(s.get('price_unlock_t', 'How the seller contact works'))}</h3>"
         f"<p class='line'>{html.escape(s.get('price_unlock', ''))}</p>"
-        f"<h3 style='margin:18px 0 8px'>{html.escape(s.get('price_covers_t', 'What the fee covers'))}</h3>"
+        f"<h3 style='margin:18px 0 8px'>{html.escape(s.get('price_covers_t', 'What is free, and what stays yours'))}</h3>"
         f"<p class='line'>{html.escape(s.get('price_covers', ''))}</p>"
-        "</div>"
-        "<div class='calc' id='pricing-calc'>"
+        + partners_html
+        + "</div>"
+        f"<div class='calc' id='pricing-calc' data-fee-mode='{'on' if fee_on else 'off'}'>"
         f"<h3>{html.escape(s.get('price_calc_title', 'Try the math yourself'))}</h3>"
         f"<p class='cnote'>{html.escape(s.get('price_calc_note', ''))}</p>"
         f"<label>{html.escape(s.get('price_ask', 'Seller asking price'))} ($)"
@@ -1136,10 +1403,10 @@ def _pricing_section(s: dict) -> str:
         f"<label>{html.escape(s.get('price_agreed', 'Agreed price'))} ($)"
         "<input id='calc-agreed' type='number' min='0' step='1' value='8750' inputmode='decimal'></label>"
         "<div class='calc-out'>"
-        f"<div class='cell save'><b id='calc-saved'>$0</b><span>{html.escape(s.get('price_saved', 'You save'))}</span></div>"
-        f"<div class='cell fee'><b id='calc-fee'>$0</b><span>{html.escape(s.get('price_fee', 'Savdo commission (10%)'))}</span></div>"
-        f"<div class='cell'><b id='calc-keep'>$0</b><span>{html.escape(s.get('price_keep', 'You keep'))}</span></div>"
-        "</div><p class='calc-uzs' id='calc-uzs'></p>"
+        f"<div class='cell save'><b id='calc-saved'>{html.escape(fmt_usd(calc_saved0))}</b><span>{html.escape(s.get('price_saved', 'You save'))}</span></div>"
+        f"<div class='cell fee'><b id='calc-fee'>{html.escape(fmt_usd(calc_fee0))}</b><span>{html.escape(s.get('price_fee', 'Savdo fee for you'))}</span></div>"
+        f"<div class='cell'><b id='calc-keep'>{html.escape(fmt_usd(calc_keep0))}</b><span>{html.escape(s.get('price_keep', 'You keep'))}</span></div>"
+        f"</div><p class='calc-uzs' id='calc-uzs'>{html.escape(calc_uzs0)}</p>"
         "</div></div></section>"
     )
 
@@ -1171,9 +1438,13 @@ def _trust_section(s: dict) -> str:
         f"<p class='lede'>{html.escape(s.get('trust_sub', ''))}</p></div>"
         f"<div class='trust-grid'>{cards}</div>"
         "<div class='seller-strip'>"
+        f"<p><strong>{html.escape(s.get('partner_ad', 'Partner · Ad'))}:</strong> "
+        f"{html.escape(s.get('trust_partner_rule', 'Partner offers are labeled and never influence the choice of the best option.'))}</p>"
+        "</div>"
+        "<div class='seller-strip'>"
         "<p><strong>Are you a seller?</strong> Savdo writes once about your public listing, "
         "for a real buyer with a real budget. Reply <strong>no</strong> or <strong>stop</strong> "
-        "and the chat ends for good. Your number stays masked until a deal is agreed.</p>"
+        "and the chat ends for good. Buyers see your public listing link; your number is never sold.</p>"
         "<a class='buy' style='display:inline-flex;padding:12px 18px;border-radius:11px;text-decoration:none;font-weight:700' href='#faq'>Seller FAQ</a>"
         "</div></section>"
     )
@@ -1647,7 +1918,7 @@ def render_haggle_html(payload: dict) -> str:
         third = f"<div class='cell'><b>{e(fmt_usd(savings))}</b><span>{e(s.get('hag_you_save', 'You save vs asking price'))}</span></div>"
     elif outcome == "WALK_AWAY":
         banner_cls, banner_text = "walk", s.get("hag_walk", "Walked away: seller stayed above your budget")
-        third = f"<div class='cell'><b>$0</b><span>{e(s.get('hag_pay_nothing', 'You pay nothing. No deal, no commission'))}</span></div>"
+        third = f"<div class='cell'><b>$0</b><span>{e(s.get('hag_pay_nothing', 'You pay nothing. Savdo is free for buyers'))}</span></div>"
     elif outcome == "HANDOFF":
         banner_cls, banner_text = "needs", s.get("hag_needs", "Needs you: the seller asked something only you can answer")
         third = f"<div class='cell'><b>{e(s.get('hag_you', 'You'))}</b><span>{e(s.get('hag_one_question', 'One question only you can answer'))}</span></div>"
@@ -1676,8 +1947,8 @@ def render_haggle_html(payload: dict) -> str:
           f"<button type='button' class='ghostbtn' id='chat-showall'>{e(s.get('hag_show_all', 'Show all'))}</button></div></div>"
         + f"<div class='card'><h3>{e(s.get('hag_next', 'Next steps'))}</h3>"
           f"<p class='line'>{e(s.get('hag_next1', '1. Savdo pings you only at your price. You inspect the item and check documents yourself.'))}</p>"
-          f"<p class='line'>{e(s.get('hag_next2', '2. You pay Savdo 10% of savings through Click or Payme in the bot, only on success.'))}</p>"
-          f"<p class='line'>{e(s.get('hag_next3', '3. The seller contact opens after payment. No savings, commission 0.'))}</p></div>"
+          f"<p class='line'>{e(s.get('hag_next2', '2. Savdo is free for buyers: partners pay Savdo, you pay nothing.'))}</p>"
+          f"<p class='line'>{e(s.get('hag_next3', '3. The seller contact and listing link are open right away.'))}</p></div>"
         + f"<p><a class='back' href='{e(back_url, quote=True)}'>&larr; {e(s.get('hag_back', 'Back to results'))}</a> · "
           f"<a class='back' href='/'>{e(s.get('hag_new_search', 'New search'))}</a></p>"
     )
@@ -1985,6 +2256,21 @@ class Handler(BaseHTTPRequestHandler):
         if (parsed.path != "/" and parsed.path.endswith("/")
                 and parsed.path.rstrip("/") in _KNOWN_PATHS):
             self._redirect(302, parsed.path.rstrip("/"))
+            return
+        if parsed.path.startswith("/go/"):
+            # Partner click tracking: log the event (no personal
+            # data) and redirect to the partner URL.
+            offer_id = unquote(parsed.path[len("/go/"):]).strip("/")
+            offer = partner_offers.get_offer(offer_id) if offer_id else None
+            if not offer or not offer.get("url"):
+                self._send(render_not_found(lang), "text/html; charset=utf-8", 404)
+                return
+            partner_offers.log_click(
+                offer_id,
+                request_id=(params.get("rid") or [""])[0],
+                source=(params.get("src") or ["web"])[0],
+            )
+            self._redirect(302, str(offer["url"]))
             return
         if parsed.path == "/demo-video.mp4":
             import os as _os
@@ -2430,8 +2716,12 @@ class Handler(BaseHTTPRequestHandler):
                 self._send_json({"error": "listing_price_uzs and agreed_price_uzs must be positive integers"}, 400)
                 return
             quote = commission_quote(listing, agreed)
+            note = ("Demo quote. Fee is 10% of savings, 0 if no savings. No real money moves in demo."
+                    if fee_enabled() else
+                    "Savdo is free for buyers: the fee is 0. Partners pay Savdo.")
             self._send_json({"ok": True, "demo": True, "quote": quote.to_dict(),
-                             "note": "Demo quote. Fee is 10% of savings, 0 if no savings. No real money moves in demo."})
+                             "fee_mode": quote.to_dict()["fee_mode"],
+                             "note": note})
             return
         if parsed.path == "/card/pay":
             pay_json = (parse_qs(parsed.query).get("format") or [""])[0] == "json"
@@ -2443,8 +2733,36 @@ class Handler(BaseHTTPRequestHandler):
             if card is None:
                 self._send_json({"error": "unknown card"}, 404)
                 return
-            stats.bump("demo_payments")
             card_dict = card.to_dict()
+            if not fee_enabled():
+                # Lead-gen pivot: no payment step exists. The contact
+                # is already open on the card; answer with the card
+                # and the savings proof, no invoice or receipt.
+                proof = savings_proof_card(card_dict)
+                if (parse_qs(parsed.query).get("format") or [""])[0] == "json":
+                    self._send_json({"ok": True, "fee_mode": "off",
+                                     "demo_payment": False, "card": card_dict,
+                                     "proof_card": {"text": proof["text"], "html": proof["html"]}})
+                    return
+                pay_lang = form.get("lang") or "en"
+                if pay_lang not in ("en", "uz", "ru"):
+                    pay_lang = "en"
+                s = get_strings(pay_lang)
+                e = html.escape
+                body = (
+                    _header(pay_lang)
+                    + f"<h2>{e(s.get('card_free_line', 'Free for buyers.'))}</h2>"
+                    + render_card_html(card_dict, pay_lang)
+                    + f"<h3>{e(s.get('pay_proof_card', 'Your savings proof card'))}</h3>"
+                    + proof["html"]
+                    + f"<p class='line'>{e(proof['text'].get(pay_lang) or proof['text']['en'])}</p>"
+                    + f"<p><a class='back' href='/'>{e(s.get('req_new', 'New request'))}</a> · <a class='back' href='/demo'>{e(s.get('req_guided', 'Guided demo'))}</a></p>"
+                )
+                self._send(_page("Savdo AI: contact open", body, lang=pay_lang,
+                                 path="/card/pay", noindex=True),
+                           "text/html; charset=utf-8")
+                return
+            stats.bump("demo_payments")
             invoice = make_invoice(card_dict)
             receipt = pay_invoice_demo(invoice)
             proof = savings_proof_card(card_dict)

@@ -26,7 +26,7 @@ LANGS = ("en", "uz", "ru")
 _IDENTICAL_OK = {
     "Demo", "Savdo Coins", "STOP", "FAQ", "OLX", "Telegram", "Click",
     "Payme", "Uzum", "so'm", "Savdo", "Cobalt", "iPhone", "Chevrolet",
-    "bonus", "Model", "Face",  # standard loanwords / brand names in uz/ru UI
+    "bonus", "Model", "Face", "0 so'm",  # standard loanwords / brand names in uz/ru UI
 }
 
 # Tokens allowed to contain w/c in Uzbek UI strings (brand/loanwords and
@@ -192,11 +192,15 @@ def test_rendered_card_localized():
         "transcript": [], "kind": "best", "characteristics": "",
         "commission_note": "", "rank_label": "Best", "price_label": "",
     }
+    # Lead-gen pivot: fee off by default, so the card shows the
+    # free-for-buyers line and the open listing link, localized.
     uz = web.render_card_html(card, "uz")
-    assert "yashirin" in uz  # "to'lovgacha yashirin", apostrophe HTML-escaped
+    assert "bepul" in uz
     assert "hidden until payment" not in uz
+    assert "yashirin" not in uz
     ru = web.render_card_html(card, "ru")
-    assert "скрыт до оплаты" in ru
+    assert "Бесплатно для покупателей" in ru
+    assert "скрыт до оплаты" not in ru
 
 
 def test_rendered_proof_localized():

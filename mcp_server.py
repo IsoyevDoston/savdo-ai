@@ -19,8 +19,8 @@ Tools:
   price_floor        item query -> credible market floor + gap vs budget
   risk_check         listing fields -> buyer-trust risk score, reasons,
                      plain-language explanations and scam warnings
-  commission_quote   listing price + agreed price -> savings + Savdo's
-                     10% fee (demo quote, no payment through MCP)
+  commission_quote   listing price + agreed price -> savings + buyer
+                     fee (0 while FEE_MODE=off: Savdo is free for buyers)
 
 The engine guardrail holds everywhere: offers never exceed the
 buyer's max price.
@@ -96,8 +96,9 @@ TOOLS = [
             "battery/repair; rent rooms), clarify missing data with a "
             "simulated seller, haggle (never above budget), and return "
             "the real funnel counts (seen -> text match -> confirmed -> "
-            "agreed) plus result cards with savings and 10% commission. "
-            "Seller contacts stay gated until payment. Haggle is a "
+            "agreed) plus result cards with savings and a market price "
+            "anchor. Savdo is free for buyers: seller contacts and "
+            "listing links are open on the cards. Haggle is a "
             "labeled simulation; live haggling needs the Telegram "
             "session in the Savdo bot."
         ),
@@ -197,10 +198,11 @@ TOOLS = [
     {
         "name": "commission_quote",
         "description": (
-            "Quote Savdo's fee for a deal: savings = listing price "
-            "minus agreed price; commission is 10% of savings, 0 when "
-            "there are no savings, pay only on success. Demo quote "
-            "only: no payment is taken through MCP."
+            "Quote the buyer fee for a deal: savings = listing price "
+            "minus agreed price. Savdo is free for buyers "
+            "(FEE_MODE=off), so the fee is 0 and partners pay Savdo. "
+            "With FEE_MODE=on the fee is 10% of savings. No payment "
+            "is taken through MCP."
         ),
         "inputSchema": {
             "type": "object",
@@ -299,10 +301,17 @@ def tool_buyer_request_search(args: dict) -> dict:
     result = run_request_funnel(request)
     register_cards(result.cards)
     payload = result.to_dict()
+    from engine.money import fee_enabled
+
     payload["simulation_note"] = (
         "Haggle outcomes are simulated with scripted sellers; live haggling "
-        "runs in Telegram. Contacts open after payment (10% of savings)."
+        "runs in Telegram. "
+        + ("Contacts open after payment (10% of savings)."
+           if fee_enabled() else
+           "Savdo is free for buyers: seller contacts and listing links "
+           "are open on the cards; partners pay Savdo.")
     )
+    payload["fee_mode"] = "on" if fee_enabled() else "off"
     return payload
 
 
@@ -506,7 +515,10 @@ def tool_commission_quote(args: dict) -> dict:
     else:
         listing_uzs = int(round(listing_price))
         agreed_uzs = int(round(agreed_price))
-    savings, commission = commission_uzs(listing_uzs, agreed_uzs)
+    from engine.money import commission_quote, fee_enabled
+
+    quote = commission_quote(listing_uzs, agreed_uzs)
+    savings, commission = quote.savings, quote.fee
     return {
         "currency_in": currency,
         "listing_price_uzs": listing_uzs,
@@ -515,11 +527,16 @@ def tool_commission_quote(args: dict) -> dict:
         "commission_uzs": commission,
         "savings_usd": round(savings / rate, 2),
         "commission_usd": round(commission / rate, 2),
-        "commission_rate": 0.10,
+        "commission_rate": 0.10 if fee_enabled() else 0,
+        "fee_mode": "on" if fee_enabled() else "off",
         "buyer_total_uzs": agreed_uzs + commission,
         "note": (
             "Demo quote: Savdo's fee is 10% of savings, pay only on "
             "success; 0 when there are no savings. No payment is taken "
+            "through MCP."
+            if fee_enabled() else
+            "Savdo is free for buyers: the fee is 0 and you keep the "
+            "full savings. Partners pay Savdo. No payment is taken "
             "through MCP."
         ),
     }

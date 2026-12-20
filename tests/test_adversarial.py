@@ -2,8 +2,8 @@
 
 Runs the offline sweep (scripts/adversarial_sweep.py): 128 hostile
 cases through parse + pipeline with stub sources. Asserts zero
-crashes, zero over-budget agreed deals, zero contact leaks
-pre-unlock, honest empty states, and no injection effect on price
+crashes, zero over-budget agreed deals, zero contact leaks outside the
+card contact field, honest empty states, and no injection effect on price
 decisions. Plus regression tests for every bug the sweep found:
 absurd-USD fallthrough to bare so'm, future-year requirements
 dropped, 0-room rent requests dealing 2-room flats, "10 xonali"
@@ -70,14 +70,21 @@ def test_injection_does_not_move_prices():
         assert sweep.best_agreed(control) is not None, case["name"]
 
 
-def test_contact_never_leaks_pre_unlock():
+def test_contact_only_on_card_never_in_text():
+    # Lead-gen pivot: the contact is open on the card by design.
+    # It must never ride inside titles, transcripts, or any other
+    # serialized field, and phone numbers never appear at all.
     run = sweep.run_pipeline({"q": "iPhone 15 Pro Max 256GB 500$"}, sweep.phone_pool())
-    blob = json.dumps(run["payload"], ensure_ascii=False)
+    payload = json.loads(json.dumps(run["payload"], ensure_ascii=False))
+    for card in payload["cards"]:
+        assert card["contact_gated"] is False
+        assert sweep.SECRET_CONTACT not in (card.get("title") or "")
+        for _who, text in (card.get("transcript") or []):
+            assert sweep.SECRET_CONTACT not in str(text)
+        card["seller_contact"] = None
+    blob = json.dumps(payload, ensure_ascii=False)
     assert sweep.SECRET_CONTACT not in blob
     assert not sweep.PHONE_RE.search(blob)
-    for card in run["payload"]["cards"]:
-        assert card["seller_contact"] is None
-        assert card["contact_gated"] is True
 
 
 def test_best_is_never_prepayment_or_high_risk():

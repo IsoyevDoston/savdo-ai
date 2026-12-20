@@ -14,6 +14,7 @@ walks away after the final offer), never offer above the buyer max
 from __future__ import annotations
 
 import asyncio
+import os
 import re
 from dataclasses import dataclass
 
@@ -39,6 +40,21 @@ from search.requests import BuyerRequest
 from .store import HaggleTask, TaskStatus, TaskStore
 
 SUPPORTED_LANGS = ("uz", "ru", "en")
+
+
+def _fee_mode() -> str:
+    """'on' only when FEE_MODE=on; the default is 'off' (free buyers)."""
+    try:
+        from engine.money import fee_mode
+
+        mode = fee_mode()
+    except Exception:
+        mode = os.environ.get("FEE_MODE", "off")
+    return "on" if str(mode).strip().lower() == "on" else "off"
+
+
+def _fee_on() -> bool:
+    return _fee_mode() == "on"
 
 # Engine state -> wording intent for the Gemini layer.
 _INTENT_BY_STATE = {
@@ -367,11 +383,53 @@ _PING_STRINGS = {
 }
 
 
+# Fee-off card texts (FEE_MODE=off, the default): Savdo is free for
+# buyers, so the deal card shows savings with no commission segment
+# and the seller contact directly (never hidden, no PAY instruction).
+# _PING_STRINGS above stays the fee-on wording, served unchanged when
+# FEE_MODE=on. Walked-away and handoff texts carry no fee mention in
+# either mode and are shared.
+_PING_STRINGS_FREE = {
+    "en": {
+        "revealed": "Savdo is free for buyers. Arrange the inspection and documents with the seller.",
+        "deal": "Deal: {item} agreed at {agreed} (seller asked {asked}, your max {max}).\n"
+                "Savings {savings}.\nSeller: {contact}. {pay_line}",
+        "filter_fail": "{item}: the seller's characteristics break your request. "
+                       "The bot exited politely before haggling. "
+                       "Savdo is free for buyers, you pay nothing.",
+    },
+    "uz": {
+        "revealed": "Savdo xaridorlar uchun bepul. Sotuvchi bilan tekshiruv va hujjatlarni kelishing.",
+        "deal": "Kelishuv: {item} {agreed} ga kelishildi (sotuvchi {asked} so'ragan, maksimumingiz {max}).\n"
+                "Tejash {savings}.\nSotuvchi: {contact}. {pay_line}",
+        "filter_fail": "{item}: sotuvchining xususiyatlari so'rovingizga mos kelmaydi. "
+                       "Agent savdolashishdan oldin xushmuomala bilan chiqdi. "
+                       "Savdo xaridorlar uchun bepul, siz hech narsa to'lamaysiz.",
+    },
+    "ru": {
+        "revealed": "Savdo бесплатен для покупателей. Договоритесь с продавцом об осмотре и документах.",
+        "deal": "Сделка: {item} согласован за {agreed} (продавец просил {asked}, ваш максимум {max}).\n"
+                "Экономия {savings}.\nПродавец: {contact}. {pay_line}",
+        "filter_fail": "{item}: характеристики продавца не соответствуют вашему запросу. "
+                       "Бот вежливо вышел до торга. "
+                       "Savdo бесплатен для покупателей, вы ничего не платите.",
+    },
+}
+
+
 def buyer_ping_text(task: HaggleTask, action: SellerAction, lang: str = "en") -> str:
     """Human-readable buyer notification for a terminal action."""
     st = _PING_STRINGS.get(lang, _PING_STRINGS["en"])
     if task.status is TaskStatus.ACCEPTED:
         savings, commission = commission_uzs(task.listing_price, task.agreed_price)
+        if not _fee_on():
+            free = _PING_STRINGS_FREE.get(lang, _PING_STRINGS_FREE["en"])
+            return free["deal"].format(
+                item=task.item, agreed=fmt(task.agreed_price),
+                asked=fmt(task.listing_price) if task.listing_price else st["na"],
+                max=fmt(task.max_price), savings=fmt(savings),
+                contact=f"@{normalize_seller_target(task.seller)}",
+                pay_line=free["revealed"])
         contact = (
             f"@{normalize_seller_target(task.seller)}" if task.paid
             else st["hidden"]
@@ -383,6 +441,9 @@ def buyer_ping_text(task: HaggleTask, action: SellerAction, lang: str = "en") ->
             max=fmt(task.max_price), savings=fmt(savings),
             commission=fmt(commission), contact=contact, pay_line=pay_line)
     if task.status is TaskStatus.FILTER_FAIL:
+        if not _fee_on():
+            free = _PING_STRINGS_FREE.get(lang, _PING_STRINGS_FREE["en"])
+            return free["filter_fail"].format(item=task.item)
         return st["filter_fail"].format(item=task.item)
     if task.status is TaskStatus.WALKED_AWAY:
         best = fmt(task.best_seller_price) if task.best_seller_price else st["unknown"]

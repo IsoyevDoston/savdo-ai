@@ -237,19 +237,29 @@ def test_risk_check_invalid_input_structured_error():
     assert result["content"][0]["text"].startswith("Error:")
 
 
-def test_commission_quote_uzs_and_usd():
+def test_commission_quote_uzs_and_usd(monkeypatch):
+    # Lead-gen pivot: fee off by default, buyers pay 0.
     payload = _structured("commission_quote", {
         "listing_price": 6_400_000, "agreed_price": 6_000_000, "currency": "uzs",
     })
     assert payload["savings_uzs"] == 400_000
-    assert payload["commission_uzs"] == 40_000
-    assert payload["buyer_total_uzs"] == 6_040_000
-    assert "Demo quote" in payload["note"]
+    assert payload["commission_uzs"] == 0
+    assert payload["fee_mode"] == "off"
+    assert payload["buyer_total_uzs"] == 6_000_000
+    assert "free for buyers" in payload["note"]
     usd = _structured("commission_quote", {
         "listing_price_usd": 500, "agreed_price_usd": 470,
     })
     assert usd["currency_in"] == "usd"
-    assert usd["savings_usd"] > 0 and usd["commission_uzs"] > 0
+    assert usd["savings_usd"] > 0 and usd["commission_uzs"] == 0
+    # FEE_MODE=on restores the old 10% demo quote.
+    monkeypatch.setenv("FEE_MODE", "on")
+    on = _structured("commission_quote", {
+        "listing_price": 6_400_000, "agreed_price": 6_000_000, "currency": "uzs",
+    })
+    assert on["commission_uzs"] == 40_000
+    assert on["buyer_total_uzs"] == 6_040_000
+    assert "Demo quote" in on["note"]
 
 
 def test_commission_quote_no_savings_and_errors():

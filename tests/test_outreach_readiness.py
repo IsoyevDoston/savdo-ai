@@ -319,7 +319,7 @@ def test_demo_script_complete():
     text = _read("docs/DEMO-SCRIPT-DEC20.md")
     assert "—" not in text, "no em-dashes in the demo script"
     for marker in ("18:00", "100", "79", "$41,431", "simulated",
-                   "10% of savings", "warm_cache.py", "/proof",
+                   "Free for buyers", "warm_cache.py", "/proof",
                    "demo-video.mp4", "reset on redeploy", "Telegram Web",
                    "Telethon", "do-not-contact", "t.me/savdo_ai_test",
                    "Probegi qancha, kraska bormi?"):

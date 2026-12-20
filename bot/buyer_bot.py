@@ -26,6 +26,7 @@ engine/humanizer.py and never appears here.
 from __future__ import annotations
 
 import asyncio
+import os
 import re
 
 from engine import fmt, parse_price
@@ -40,6 +41,11 @@ from .store import HaggleTask, TaskStatus, TaskStore
 # Every buyer-facing string, in Uzbek, Russian and English. The three
 # languages say the same thing with the same numbers and the same
 # {placeholders}; tests/test_buyer_bot_i18n.py enforces the parity.
+# STRINGS keeps the fee-on texts verbatim (10% of savings, PAY unlocks
+# the contact). With FEE_MODE=off (the default, lead-gen pivot) Savdo
+# is free for buyers and t() serves _FEE_OFF_STRINGS instead: no
+# commission mention, no PAY instruction, the seller contact is shown
+# directly. With FEE_MODE=on the old texts and flow return unchanged.
 STRINGS = {
     "uz": {
         "welcome": (
@@ -292,6 +298,119 @@ STRINGS = {
     },
 }
 
+# Fee-off overrides (FEE_MODE=off, the default): Savdo is free for
+# buyers, partners pay Savdo. These replace the STRINGS entries of the
+# same key in t(); keys not listed here are unchanged. "pay_free" is
+# fee-off only (the PAY reply when there is nothing to pay). The three
+# languages keep the same numbers and {placeholders} per key, like
+# STRINGS; tests/test_buyer_bot_i18n.py enforces that too.
+_FEE_OFF_STRINGS = {
+    "uz": {
+        "welcome": (
+            "Salom! Men Savdo AI, xarid agentingizman.\n\n"
+            "Mashina, telefon yoki kvartirani xususiyatlari bilan bir marta "
+            "tasvirlang. Men Telegram kanallari va OLXni kuzataman, "
+            "xususiyatlaringiz bo'yicha filtrlayman, yetishmayotganini "
+            "sotuvchidan so'rayman, o'zbekcha yoki ruscha savdolashaman va "
+            "natija kartalarini olib kelaman. Byudjetingizdan hech qachon "
+            "oshirmayman. Savdo xaridorlar uchun bepul. Hamkorlar Savdoga "
+            "to'laydi, siz hech narsa to'lamaysiz.\n\n"
+            "/new - tuzilgan so'rov (mashina, telefon, ijara)\n"
+            "/find iPhone 15 Pro Max 500 - tez bozor qidiruvi\n"
+            "/status - vazifalaringiz\n"
+            "/cancel <id> - vazifani bekor qilish"
+        ),
+        "task_savings": "  tejamkorlik {savings}",
+        "task_pay_hint": " · sotuvchi kontakti: @{seller}",
+        "new_created": (
+            "So'rov yaratildi [{id}]: {summary}.\n"
+            "Sotuvchi @{seller}. Avval xususiyatlarni sotuvchi bilan "
+            "tekshiraman, mos kelmasa savdodan oldin chiqaman, keyin "
+            "savdolashaman. Savdo xaridorlar uchun bepul, siz hech narsa "
+            "to'lamaysiz."
+        ),
+        "pay_free": (
+            "Savdo xaridorlar uchun bepul, to'lov kerak emas. Hamkorlar "
+            "Savdoga to'laydi, siz hech narsa to'lamaysiz. Sotuvchi "
+            "kontakti kelishuv kartasida to'g'ridan-to'g'ri ko'rsatilgan."
+        ),
+    },
+    "ru": {
+        "welcome": (
+            "Здравствуйте! Я Savdo AI, ваш агент по покупкам.\n\n"
+            "Опишите машину, телефон или квартиру один раз, с "
+            "характеристиками. Я смотрю каналы Telegram и OLX, фильтрую по "
+            "вашим характеристикам, спрашиваю продавца о недостающем, "
+            "торгуюсь на узбекском или русском и приношу карточки "
+            "результатов. Я никогда не предлагаю выше вашего бюджета. "
+            "Savdo бесплатен для покупателей. Партнёры платят Savdo, вы "
+            "ничего не платите.\n\n"
+            "/new - структурированный запрос (машина, телефон, аренда)\n"
+            "/find iPhone 15 Pro Max 500 - быстрый поиск по рынку\n"
+            "/status - ваши задачи\n"
+            "/cancel <id> - отменить задачу"
+        ),
+        "task_savings": "  экономия {savings}",
+        "task_pay_hint": " · контакт продавца: @{seller}",
+        "new_created": (
+            "Запрос создан [{id}]: {summary}.\n"
+            "Продавец @{seller}. Сначала проверяю характеристики с "
+            "продавцом, выхожу до торга, если они не подходят, затем "
+            "торгуюсь. Savdo бесплатен для покупателей, вы ничего не "
+            "платите."
+        ),
+        "pay_free": (
+            "Savdo бесплатен для покупателей, платить ничего не нужно. "
+            "Партнёры платят Savdo, вы ничего не платите. Контакт "
+            "продавца показан прямо в карточке сделки."
+        ),
+    },
+    "en": {
+        "welcome": (
+            "Hello! I am Savdo AI, your buying agent.\n\n"
+            "Describe the car, phone or flat once, with characteristics. I "
+            "watch Telegram channels and OLX, filter by your "
+            "characteristics, ask the seller about anything missing, "
+            "haggle in Uzbek or Russian, and bring you result cards. I "
+            "never offer above your budget. Savdo is free for buyers. "
+            "Partners pay Savdo, you pay nothing.\n\n"
+            "/new - structured request (car, phone, rent)\n"
+            "/find iPhone 15 Pro Max 500 - quick market search\n"
+            "/status - your tasks\n"
+            "/cancel <id> - cancel a task"
+        ),
+        "task_savings": "  savings {savings}",
+        "task_pay_hint": " · seller contact: @{seller}",
+        "new_created": (
+            "Request created [{id}]: {summary}.\n"
+            "Seller @{seller}. I check the characteristics with the seller "
+            "first, exit before haggling if they do not fit, then haggle. "
+            "Savdo is free for buyers, you pay nothing."
+        ),
+        "pay_free": (
+            "Savdo is free for buyers, so there is nothing to pay. "
+            "Partners pay Savdo, you pay nothing. The seller contact is "
+            "shown directly in your deal card."
+        ),
+    },
+}
+
+
+def _fee_mode() -> str:
+    """'on' only when FEE_MODE=on; the default is 'off' (free buyers)."""
+    try:
+        from engine.money import fee_mode
+
+        mode = fee_mode()
+    except Exception:
+        mode = os.environ.get("FEE_MODE", "off")
+    return "on" if str(mode).strip().lower() == "on" else "off"
+
+
+def _fee_on() -> bool:
+    return _fee_mode() == "on"
+
+
 # Back-compat aliases (English); handlers use t() with the buyer language.
 WELCOME = STRINGS["en"]["welcome"]
 
@@ -339,8 +458,18 @@ _PAY_WORDS = ("pay", "pay 10%", "оплатить", "оплата", "to'lash", "
 
 
 def t(lang: str, key: str, **kw) -> str:
-    """Localized buyer string; unknown languages fall back to Uzbek."""
-    template = STRINGS.get(lang, STRINGS["uz"])[key]
+    """Localized buyer string; unknown languages fall back to Uzbek.
+
+    With FEE_MODE=off the _FEE_OFF_STRINGS override wins for its keys;
+    with FEE_MODE=on the STRINGS text is served exactly as before.
+    """
+    lang = lang if lang in STRINGS else "uz"
+    if not _fee_on() and key in _FEE_OFF_STRINGS[lang]:
+        template = _FEE_OFF_STRINGS[lang][key]
+    elif key in STRINGS[lang]:
+        template = STRINGS[lang][key]
+    else:  # fee-off-only keys (pay_free) stay resolvable in any mode
+        template = _FEE_OFF_STRINGS[lang][key]
     return template.format(**kw) if kw else template
 
 
@@ -394,9 +523,16 @@ def format_task(task: HaggleTask, lang: str = "uz") -> str:
         from search.funnel import commission_uzs
 
         savings, commission = commission_uzs(task.listing_price, task.agreed_price)
-        lines.append(t(lang, "task_savings", savings=fmt(savings),
-                       commission=fmt(commission))
-                     + (t(lang, "task_paid") if task.paid else t(lang, "task_pay_hint")))
+        if _fee_on():
+            lines.append(t(lang, "task_savings", savings=fmt(savings),
+                           commission=fmt(commission))
+                         + (t(lang, "task_paid") if task.paid else t(lang, "task_pay_hint")))
+        else:
+            # Free for buyers: savings only, seller contact shown
+            # directly, no PAY instruction and no paid state.
+            lines.append(t(lang, "task_savings", savings=fmt(savings))
+                         + t(lang, "task_pay_hint",
+                             seller=normalize_seller_target(task.seller)))
     if task.handoff_question:
         lines.append(t(lang, "task_seller_asks", question=task.handoff_question))
     return "\n".join(lines)
@@ -599,8 +735,18 @@ def register_handlers(client, store: TaskStore, on_task_created) -> None:
     async def plain_text(event):
         text = event.raw_text.strip()
         lang = buyer_lang(event.sender_id, text)
-        # Demo payment: reveal the seller contact after PAY.
+        # Demo payment: reveal the seller contact after PAY. With
+        # FEE_MODE=off there is nothing to pay: PAY just confirms
+        # Savdo is free and re-shows the deal card with the contact.
         if text.lower() in _PAY_WORDS:
+            if not _fee_on():
+                deals = [task for task in store.for_buyer(event.sender_id)
+                         if task.status is TaskStatus.ACCEPTED]
+                reply = t(lang, "pay_free")
+                if deals:
+                    reply += "\n" + buyer_ping_text(deals[-1], None, lang=lang)
+                await event.respond(reply)
+                return
             accepted = [task for task in store.for_buyer(event.sender_id)
                         if task.status is TaskStatus.ACCEPTED and not task.paid]
             if accepted:

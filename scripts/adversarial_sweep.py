@@ -158,8 +158,16 @@ def invariant_problems(run: dict) -> list[str]:
             elif agreed and agreed > budget:
                 problems.append(
                     f"over-budget deal {agreed:,} > {budget:,}: {card.get('title')}")
-        if card.get("seller_contact"):
-            problems.append(f"contact leaked pre-unlock: {card.get('title')}")
+        # Lead-gen pivot: the seller contact is open on the card by
+        # design (FEE_MODE=off). It may appear ONLY in the card's
+        # seller_contact field, never in titles or transcripts.
+        contact = card.get("seller_contact") or ""
+        if contact and contact in (card.get("title") or ""):
+            problems.append(f"contact leaked into title: {card.get('title')}")
+        for _who, text in (card.get("transcript") or []):
+            if SECRET_CONTACT in str(text) or PHONE_RE.search(str(text)):
+                problems.append(f"contact leaked into transcript: {card.get('title')}")
+                break
         if card.get("status") == "best":
             if card.get("outcome") != "agreed":
                 problems.append(f"non-agreed card is Best: {card.get('title')}")
@@ -168,7 +176,13 @@ def invariant_problems(run: dict) -> list[str]:
             title = (card.get("title") or "").lower()
             if any(w in title for w in ("chexol", "case", "amortizator", "singan")):
                 problems.append(f"accessory/flagged card is Best: {card.get('title')}")
-    blob = json.dumps(payload, ensure_ascii=False)
+    # The fixture contact may appear only as a card seller_contact
+    # value (open by design); anywhere else is a leak. Phone
+    # numbers must never appear anywhere.
+    scrubbed = json.loads(json.dumps(payload, ensure_ascii=False))
+    for card in scrubbed.get("cards") or []:
+        card["seller_contact"] = None
+    blob = json.dumps(scrubbed, ensure_ascii=False)
     if SECRET_CONTACT in blob:
         problems.append("fixture contact leaked into serialized result")
     if PHONE_RE.search(blob):
@@ -540,8 +554,11 @@ def run_live(base: str = "https://savdo-ai-production.up.railway.app",
                         problems.append("live deal with no budget")
                     elif agreed and agreed > budget:
                         problems.append(f"live over-budget deal {agreed:,} > {budget:,}")
-                if card.get("seller_contact"):
-                    problems.append("live contact leaked pre-unlock")
+                # Contact is open on cards by design (lead-gen);
+                # it must not ride inside titles or transcripts.
+                contact = card.get("seller_contact") or ""
+                if contact and contact in (card.get("title") or ""):
+                    problems.append("live contact leaked into title")
                 if card.get("status") == "best" and not best_eligible(card.get("risk")):
                     problems.append(f"live ineligible Best: {card.get('title')}")
             if PHONE_RE.search(json.dumps(result, ensure_ascii=False)):

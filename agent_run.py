@@ -444,8 +444,14 @@ def _price_band(results: list, request) -> dict | None:
         return None
 
     def pct(q: float) -> float:
-        idx = min(len(prices) - 1, max(0, int(round(q * (len(prices) - 1)))))
-        return round(prices[idx], 2)
+        # Linear interpolation between closest ranks, so the median
+        # of an even count is the mean of the middle two and the
+        # p25-p75 range brackets it (nearest-rank made median == p75
+        # for 4 prices).
+        pos = q * (len(prices) - 1)
+        lo = int(pos)
+        hi = min(lo + 1, len(prices) - 1)
+        return round(prices[lo] + (prices[hi] - prices[lo]) * (pos - lo), 2)
 
     budget = request.budget_usd() if request is not None else None
     return {

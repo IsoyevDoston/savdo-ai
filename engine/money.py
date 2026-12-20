@@ -1,10 +1,18 @@
 """Savdo AI money flow: DEMO mode only. No real money ever moves here.
 
+Lead-gen pivot (Dec 20, 2026): Savdo is free for buyers. The buyer
+fee module stays in the code behind the FEE_MODE flag (env var,
+default "off"). With FEE_MODE=off, commission_quote returns a 0 fee,
+no invoices or disputes are created, and partner offers (see
+engine/partners.py) carry the revenue story. With FEE_MODE=on the
+old demo flow below works exactly as before.
+
 This module is the complete, honest money story for the demo:
 
 - commission_quote(): the fee math. 10% of savings, rounded to the
   nearest 1,000 so'm exactly like search/funnel.commission_uzs
   (``int(round(savings * 0.10 / 1000.0)) * 1000``). No savings -> fee 0.
+  With FEE_MODE=off the fee is always 0; savings stay real.
 - make_invoice(): a DEMO invoice for the Savdo fee only. Savdo never
   collects the item price; the buyer pays the seller directly.
 - pay_invoice_demo(): a simulated Click/Payme success. It returns a
@@ -30,10 +38,25 @@ from __future__ import annotations
 
 import hashlib
 import html
+import os
 import re
 from datetime import datetime, timedelta, timezone
 
 COMMISSION_RATE = 0.10
+
+
+def fee_mode() -> str:
+    """'on' only when FEE_MODE=on; every other value means 'off'.
+
+    Default is off: Savdo is free for buyers and partners pay.
+    Read on every call so tests and deploys can flip the flag
+    without a restart of imported modules.
+    """
+    return "on" if os.environ.get("FEE_MODE", "").strip().lower() == "on" else "off"
+
+
+def fee_enabled() -> bool:
+    return fee_mode() == "on"
 ROUND_TO_UZS = 1000
 DISPUTE_WINDOW_DAYS = 7
 CURRENCY = "UZS"
@@ -233,7 +256,8 @@ class CommissionQuote(tuple):
             "savings_uzs": self[0],
             "fee_uzs": self[1],
             "commission_uzs": self[1],
-            "rate": COMMISSION_RATE,
+            "rate": COMMISSION_RATE if fee_enabled() else 0,
+            "fee_mode": fee_mode(),
             "currency": CURRENCY,
             "demo": True,
         }
@@ -245,6 +269,9 @@ def commission_quote(listing_price, agreed_price) -> CommissionQuote:
     Matches search/funnel.commission_uzs exactly, including Python's
     round-half-to-even at the 1,000 so'm step. No savings (agreed >=
     listing, or a missing price) -> savings 0, fee 0.
+
+    Lead-gen pivot: with FEE_MODE=off (default) buyers pay nothing,
+    so the fee is always 0 while savings stay the real difference.
     """
     listing = _price(listing_price)
     agreed = _price(agreed_price)
@@ -253,6 +280,8 @@ def commission_quote(listing_price, agreed_price) -> CommissionQuote:
     savings = listing - agreed
     if savings <= 0:
         return CommissionQuote(0, 0)
+    if not fee_enabled():
+        return CommissionQuote(savings, 0)
     fee = int(round(savings * COMMISSION_RATE / ROUND_TO_UZS)) * ROUND_TO_UZS
     return CommissionQuote(savings, fee)
 
@@ -266,8 +295,48 @@ def make_invoice(deal, now=None) -> dict:
     Status starts as 'demo_unpaid'. The invoice covers only the Savdo
     fee (10% of savings); the agreed item price is paid by the buyer
     directly to the seller and is never collected by Savdo.
+
+    With FEE_MODE=off no invoice is created: the returned record says
+    so (created=False, fee 0) and carries the savings math only.
     """
     fields = _deal_fields(deal)
+    if not fee_enabled():
+        quote = commission_quote(fields["listing_price"], fields["agreed_price"])
+        created = _now(now if now is not None else _get(fields["raw"], "created_ts", "created_at"))
+        return {
+            "id": None,
+            "invoice_id": None,
+            "created": False,
+            "fee_mode": "off",
+            "demo": True,
+            "status": "fee_off_no_charge",
+            "item": fields["item"],
+            "buyer_item": fields["item"],
+            "listing_price": fields["listing_price"],
+            "listing_price_uzs": fields["listing_price"],
+            "agreed_price": fields["agreed_price"],
+            "agreed_price_uzs": fields["agreed_price"],
+            "savings": quote.savings,
+            "savings_uzs": quote.savings,
+            "fee": 0,
+            "fee_uzs": 0,
+            "commission_uzs": 0,
+            "total_due_uzs": 0,
+            "fee_due": False,
+            "currency": CURRENCY,
+            "rate": 0,
+            "mode": deal_mode(fields["raw"]),
+            "created_ts": _iso(created),
+            "created_at": _iso(created),
+            "lines": [],
+            "demo_notice": dict(DEMO_NOTICE),
+            "notice": dict(DEMO_NOTICE),
+            "note": {
+                "uz": "Savdo xaridor uchun bepul: hisob-faktura yaratilmaydi.",
+                "ru": "Savdo бесплатен для покупателя: счёт не создаётся.",
+                "en": "Savdo is free for buyers: no invoice is created.",
+            },
+        }
     raw = fields["raw"]
     created = _now(now if now is not None else _get(raw, "created_ts", "created_at"))
     quote = commission_quote(fields["listing_price"], fields["agreed_price"])
@@ -349,6 +418,30 @@ def pay_invoice_demo(invoice, now=None) -> dict:
     No real money moves and no card details are involved.
     """
     inv = _as_dict(invoice)
+    if inv.get("created") is False or not fee_enabled():
+        # FEE_MODE=off: nothing to pay, no receipt is issued.
+        return {
+            "id": None,
+            "receipt_id": None,
+            "invoice_id": None,
+            "created": False,
+            "fee_mode": "off",
+            "demo": True,
+            "status": "fee_off_no_charge",
+            "amount_uzs": 0,
+            "fee_uzs": 0,
+            "currency": CURRENCY,
+            "method": "none_free_for_buyers",
+            "timestamp": _iso(_now(now)),
+            "item": inv.get("item") or inv.get("buyer_item") or "item",
+            "note": {
+                "uz": "Savdo xaridor uchun bepul: to'lov kerak emas.",
+                "ru": "Savdo бесплатен для покупателя: оплата не нужна.",
+                "en": "Savdo is free for buyers: no payment is needed.",
+            },
+            "demo_notice": dict(DEMO_NOTICE),
+            "invoice": inv,
+        }
     invoice_id = str(_get(inv, "id", "invoice_id", default="SAV-UNKNOWN"))
     fee = _price(_get(inv, "fee_uzs", "fee", "commission_uzs", "total_due_uzs"))
     already_paid = inv.get("status") == "paid_demo"
@@ -406,29 +499,61 @@ def savings_proof_card(deal, now=None) -> dict:
     keep = fmt_uzs(quote.savings - quote.fee)
     labels = _MODE_LABELS[mode]
 
-    text = {
-        "uz": (
-            f"DEMO | Savdo AI orqali kelishildi: {item}\n"
-            f"E'lon narxi: {before} -> kelishilgan: {after}\n"
-            f"Tejadingiz: {saved} (Savdo komissiyasi {fee}, sizda qoladi {keep})\n"
-            f"{labels['uz']}\n"
-            f"Demo to'lov: haqiqiy pul o'tkazilmadi."
-        ),
-        "ru": (
-            f"DEMO | Согласовано через Savdo AI: {item}\n"
-            f"Цена объявления: {before} -> согласовано: {after}\n"
-            f"Вы сэкономили: {saved} (комиссия Savdo {fee}, у вас остаётся {keep})\n"
-            f"{labels['ru']}\n"
-            f"Демо-оплата: реальные деньги не переводились."
-        ),
-        "en": (
-            f"DEMO | Negotiated by Savdo AI: {item}\n"
-            f"Listing price: {before} -> agreed: {after}\n"
-            f"You saved: {saved} (Savdo commission {fee}, you keep {keep})\n"
-            f"{labels['en']}\n"
-            f"Demo payment: no real money moved."
-        ),
-    }
+    if fee_enabled():
+        text = {
+            "uz": (
+                f"DEMO | Savdo AI orqali kelishildi: {item}\n"
+                f"E'lon narxi: {before} -> kelishilgan: {after}\n"
+                f"Tejadingiz: {saved} (Savdo komissiyasi {fee}, sizda qoladi {keep})\n"
+                f"{labels['uz']}\n"
+                f"Demo to'lov: haqiqiy pul o'tkazilmadi."
+            ),
+            "ru": (
+                f"DEMO | Согласовано через Savdo AI: {item}\n"
+                f"Цена объявления: {before} -> согласовано: {after}\n"
+                f"Вы сэкономили: {saved} (комиссия Savdo {fee}, у вас остаётся {keep})\n"
+                f"{labels['ru']}\n"
+                f"Демо-оплата: реальные деньги не переводились."
+            ),
+            "en": (
+                f"DEMO | Negotiated by Savdo AI: {item}\n"
+                f"Listing price: {before} -> agreed: {after}\n"
+                f"You saved: {saved} (Savdo commission {fee}, you keep {keep})\n"
+                f"{labels['en']}\n"
+                f"Demo payment: no real money moved."
+            ),
+        }
+        saved_line_html = (
+            f"<p style=\"margin:4px 0;font-size:15px\">You saved: <b>{saved}</b>"
+            f" (Savdo commission {fee}, you keep {keep})</p>"
+        )
+        pay_line_html = "Demo payment: no real money moved. Savdo never collects the item price."
+    else:
+        text = {
+            "uz": (
+                f"DEMO | Savdo AI orqali kelishildi: {item}\n"
+                f"E'lon narxi: {before} -> kelishilgan: {after}\n"
+                f"Tejadingiz: {saved}. Savdo xaridor uchun bepul.\n"
+                f"{labels['uz']}"
+            ),
+            "ru": (
+                f"DEMO | Согласовано через Savdo AI: {item}\n"
+                f"Цена объявления: {before} -> согласовано: {after}\n"
+                f"Вы сэкономили: {saved}. Savdo бесплатен для покупателя.\n"
+                f"{labels['ru']}"
+            ),
+            "en": (
+                f"DEMO | Negotiated by Savdo AI: {item}\n"
+                f"Listing price: {before} -> agreed: {after}\n"
+                f"You saved: {saved}. Savdo is free for buyers.\n"
+                f"{labels['en']}"
+            ),
+        }
+        saved_line_html = (
+            f"<p style=\"margin:4px 0;font-size:15px\">You saved: <b>{saved}</b>. "
+            "Savdo is free for buyers.</p>"
+        )
+        pay_line_html = "Savdo is free for buyers and never collects the item price."
 
     item_html = html.escape(item)
     mode_en = html.escape(labels["en"])
@@ -442,16 +567,16 @@ def savings_proof_card(deal, now=None) -> dict:
         f"<h3 style=\"margin:10px 0 4px;font-size:18px\">Negotiated by Savdo AI: {item_html}</h3>"
         f"<p style=\"margin:4px 0;font-size:14px\">Listing price: <s>{before}</s>"
         f" &rarr; Agreed: <b>{after}</b></p>"
-        f"<p style=\"margin:4px 0;font-size:15px\">You saved: <b>{saved}</b>"
-        f" (Savdo commission {fee}, you keep {keep})</p>"
-        f"<p style=\"margin:8px 0 2px;font-size:12px;color:#57534e\">{mode_en}</p>"
+        + saved_line_html
+        + f"<p style=\"margin:8px 0 2px;font-size:12px;color:#57534e\">{mode_en}</p>"
         "<p style=\"margin:2px 0;font-size:12px;color:#57534e\">"
-        "Demo payment: no real money moved. Savdo never collects the item price.</p>"
+        + pay_line_html + "</p>"
         "</div>"
     )
 
     return {
         "demo": True,
+        "fee_mode": fee_mode(),
         "item": item,
         "mode": mode,
         "mode_label": dict(labels),
@@ -475,7 +600,42 @@ def savings_proof_card(deal, now=None) -> dict:
 
 
 def refund_policy() -> dict:
-    """Refund rules in uz/ru/en, plus the structured rule summary."""
+    """Refund rules in uz/ru/en, plus the structured rule summary.
+
+    With FEE_MODE=off there is no buyer fee to refund; the policy
+    says so plainly and keeps the same structure.
+    """
+    if not fee_enabled():
+        return {
+            "demo": True,
+            "fee_mode": "off",
+            "dispute_window_days": DISPUTE_WINDOW_DAYS,
+            "rules": {
+                "no_buyer_fee": True,
+                "no_savings_no_fee": True,
+                "seller_no_show_full_fee_refund": True,
+                "wrong_item_full_fee_refund": True,
+                "price_not_honored_full_fee_refund": True,
+                "buyer_changed_mind_after_unlock_no_refund": True,
+            },
+            "uz": (
+                "Savdo xaridor uchun bepul: to'lov ham, qaytarish ham yo'q. "
+                "Sotuvchi bilan kelishilgan narx bo'yicha muammo chiqsa, "
+                "Savdo suhbat tarixini ko'rsatib yordam beradi, pul esa "
+                "xaridor va sotuvchi orasida qoladi."
+            ),
+            "ru": (
+                "Savdo бесплатен для покупателя: нет ни оплаты, ни возвратов. "
+                "Если с согласованной ценой возникнет проблема, Savdo поможет "
+                "историей переписки, а деньги остаются между покупателем и продавцом."
+            ),
+            "en": (
+                "Savdo is free for buyers: there is no fee and nothing to "
+                "refund. If an agreed price is not honored, Savdo helps "
+                "with the conversation history; money stays between the "
+                "buyer and the seller."
+            ),
+        }
     return {
         "demo": True,
         "dispute_window_days": DISPUTE_WINDOW_DAYS,
@@ -570,8 +730,30 @@ def refund_eligibility(invoice, reason: str, now=None) -> dict:
 
 
 def open_dispute(invoice, reason: str, now=None) -> dict:
-    """Open a DEMO dispute on an invoice. Initial state: 'open'."""
+    """Open a DEMO dispute on an invoice. Initial state: 'open'.
+
+    With FEE_MODE=off no dispute is created (there is no buyer fee
+    to dispute); the returned record says created=False.
+    """
     inv = _as_dict(invoice)
+    if not fee_enabled():
+        return {
+            "id": None,
+            "dispute_id": None,
+            "invoice_id": _get(inv, "id", "invoice_id"),
+            "created": False,
+            "fee_mode": "off",
+            "demo": True,
+            "status": "disabled_fee_off",
+            "state": "disabled_fee_off",
+            "reason": reason,
+            "reason_code": reason,
+            "refund_eligible": False,
+            "eligibility_reason": "no_buyer_fee",
+            "refund_amount_uzs": 0,
+            "fee_uzs": 0,
+            "demo_notice": dict(DEMO_NOTICE),
+        }
     invoice_id = str(_get(inv, "id", "invoice_id", default="SAV-UNKNOWN"))
     opened = _now(now)
     eligibility = refund_eligibility(inv, reason, now=opened)
@@ -654,6 +836,8 @@ def resolve_dispute(dispute, now=None) -> dict:
 
 
 __all__ = [
+    "fee_mode",
+    "fee_enabled",
     "COMMISSION_RATE",
     "ROUND_TO_UZS",
     "DISPUTE_WINDOW_DAYS",

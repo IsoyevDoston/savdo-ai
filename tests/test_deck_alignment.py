@@ -221,13 +221,15 @@ def test_cobalt_demo_cards_match_deck():
     assert best["seller_price_uzs"] == 125 * MLN
     assert best["agreed_price_uzs"] == 112 * MLN
     assert best["savings_uzs"] == 13 * MLN
-    assert best["commission_uzs"] == 1_300_000
+    # Lead-gen pivot: buyer fee is 0 (FEE_MODE=off); the 10% math
+    # stays covered by test_commission_math_deck_examples above.
+    assert best["commission_uzs"] == 0 and best["fee_mode"] == "off"
     assert "45 ming km" in best["characteristics"]
     assert backup["agreed_price_uzs"] == 109 * MLN
-    assert backup["commission_uzs"] == 900_000
+    assert backup["commission_uzs"] == 0
     assert no_deal["agreed_price_uzs"] is None
     assert no_deal["commission_uzs"] == 0
-    assert "No savings" in no_deal["commission_note"]
+    assert "Free for buyers" in no_deal["commission_note"]
 
 
 def test_iphone13_demo_card_matches_deck():
@@ -236,10 +238,13 @@ def test_iphone13_demo_card_matches_deck():
     assert card["seller_price_uzs"] == 4_600_000
     assert card["agreed_price_uzs"] == 3_480_000
     assert card["savings_uzs"] == 1_120_000
-    assert card["commission_uzs"] == 112_000
+    assert card["commission_uzs"] == 0  # free for buyers (FEE_MODE=off)
 
 
-def test_contact_hidden_before_demo_payment_shown_after():
+def test_contact_hidden_before_demo_payment_shown_after(monkeypatch):
+    # Contact gating is the FEE_MODE=on flow; fee-off openness is
+    # covered in tests/test_leadgen.py.
+    monkeypatch.setenv("FEE_MODE", "on")
     req = cobalt_request(paint="no_paint")
     result = run_request_funnel(
         req,
@@ -330,7 +335,7 @@ def test_demo_page_three_step_flow_renders():
         status, body = _get(base, "/demo")
         assert status == 200
         assert "Step 1" in body and "Step 2" in body and "Step 3" in body
-        assert "112" in body and "1 300 000" in body
+        assert "112" in body and "13 000 000" in body
         assert "simulation" in body.lower()
     finally:
         server.shutdown()
@@ -360,8 +365,11 @@ def test_request_endpoint_and_demo_payment_flow():
             status, body = _post(base, "/card/pay?format=json", f"card_id={card_id}".encode())
             assert status == 200
             paid = json.loads(body)
-            assert paid["ok"] is True and paid["demo_payment"] is True
-            assert get_card(card_id).paid is True
+            # Lead-gen pivot: no payment step; contact already open.
+            assert paid["ok"] is True and paid["fee_mode"] == "off"
+            assert paid["demo_payment"] is False
+            assert paid["card"]["seller_contact"] is not None
+            assert paid["card"]["contact_gated"] is False
     finally:
         server.shutdown()
 
@@ -374,8 +382,8 @@ def test_watch_simulate_endpoint():
         data = json.loads(body)
         assert data["ok"] is True
         assert data["agreed_price_uzs"] == 112 * MLN
-        assert data["card"]["commission_uzs"] == 1_300_000
-        assert data["card"]["seller_contact"] is None  # gated
+        assert data["card"]["commission_uzs"] == 0  # free for buyers
+        assert data["card"]["seller_contact"] is not None  # open, no gating
     finally:
         server.shutdown()
 
@@ -387,7 +395,7 @@ def test_homepage_has_structured_request_form():
         assert status == 200
         assert "Find, check and haggle" in body
         assert "fields-car" in body and "fields-phone" in body and "fields-rent" in body
-        assert "10% of savings" in body
+        assert "Free for buyers" in body
     finally:
         server.shutdown()
 

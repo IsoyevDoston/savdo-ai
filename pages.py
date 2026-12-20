@@ -91,7 +91,7 @@ def render_mentors(page, header, counters: dict, sources: dict) -> str:
           "≤80k km, no paint, 120 mln). Watch the funnel: seen → text match → confirmed with seller → agreed. "
           "Missing characteristics are asked before haggling; a mismatch exits politely. Every offer stays "
           "at or under budget. That clamp is code, not a prompt, and the test suite covers it. "
-          "Result cards show savings and the 10% commission; the seller contact opens after demo payment. "
+          "Result cards show savings, a market price anchor, and the seller contact with the listing link, open right away. Savdo is free for buyers. "
           "Live listings rarely state paint or battery, so a strict request can end at the clarification "
           "question on the card: that is the filter working, not a failure. To see agreed cards live, "
           "relax paint to any and budget to 130 mln.</p></div>"
@@ -100,7 +100,7 @@ def render_mentors(page, header, counters: dict, sources: dict) -> str:
           "(tools: <code>search_listings</code>, <code>haggle_simulate</code>, "
           "<code>buyer_request_search</code>, <code>listing_condition</code>). "
           "<code>buyer_request_search</code> runs the full pipeline from Step 2: structured request, "
-          "characteristic filter, funnel counts and cards with commission. "
+          "characteristic filter, funnel counts and result cards. "
           "Setup snippets are in the repo at <code>docs/MCP.md</code>.</p></div>"
         + "<h2>Live proof</h2>"
         + "<div class='card'>"
@@ -121,11 +121,14 @@ def render_mentors(page, header, counters: dict, sources: dict) -> str:
           "<p class='line'>2. Delivery, payment and meeting questions stop the bot and hand the chat to the buyer.</p>"
           "<p class='line'>3. One chat per public listing, human-paced. A firm no ends the chat politely.</p>"
           "<p class='line'>4. Suspicious prices are flagged, not celebrated: iCloud bypass, cracked glass, installment bait.</p></div>"
-        + "<h2>Business model: pay only for results</h2><div class='card'>"
-          "<p class='line'><strong>10% of savings, only on success.</strong> Cobalt example: seller 125 mln, "
-          "agreed 112 mln, savings 13 mln, Savdo revenue 1.3 mln. No savings means commission 0.</p>"
-          "<p class='line'>Payment runs through Click / Payme inside the bot (demo payment on this site). "
-          "The seller contact opens after payment, so the contact cannot be taken without the fee.</p>"
+        + "<h2>Business model: free for buyers, partners pay</h2><div class='card'>"
+          "<p class='line'><strong>Buyers pay 0 so'm.</strong> Cobalt example: seller 125 mln, "
+          "agreed 112 mln, savings 13 mln, all kept by the buyer. Search, checks and haggling are free, "
+          "and the seller contact opens immediately.</p>"
+          "<p class='line'>Revenue comes from partners: finance partners (BNPL and banks) pay for leads "
+          "when a buyer chooses installments or an auto loan, and stores pay for labeled Partner · Ad placements "
+          "shown after buyer results. Partner offers never affect ranking. Pilot targets are named in the spec; "
+          "no partner is signed yet and rates are set at pilot.</p>"
           "<p class='line'>Inspection and documents stay with the buyer. Savdo agrees the price, never pays.</p></div>"
         + "<h2>Market</h2><div class='card'>"
           "<p class='line'><strong>&gt;70%</strong> of Uzbekistan's population uses Telegram, including for business. "
@@ -144,7 +147,7 @@ def render_mentors(page, header, counters: dict, sources: dict) -> str:
           "One engine: monitoring → filter → first contact → haggle → card.</p></div>"
         + "<h2>Roadmap</h2><div class='card'>"
           "<p class='line'><strong>Next:</strong> live Telegram haggling from the buyer-consented account (built, connecting tonight).</p>"
-          "<p class='line'><strong>Then:</strong> real Click/Payme payments, more marketplaces, price-drop watch.</p></div>"
+          "<p class='line'><strong>Then:</strong> partner pilot (leads and placements), more marketplaces, price-drop watch.</p></div>"
         + "<p><a class='back' href='/demo'>Run the guided demo →</a> · <a class='back' href='/pitch'>Pitch &amp; judge Q&amp;A</a> · "
           "<a class='back' href='/feedback'>Leave feedback</a></p>"
     )
@@ -273,7 +276,7 @@ def _pipeline_card(it: dict, pool: dict | None = None, lang: str = "en") -> str:
                         + e(", ".join(str(m) for m in missing)) + "</p>")
     phone = it.get("phone_masked")
     phone_html = (f"<p class='line'>{e(s.get('proof_phone', 'Seller phone:'))} <strong>{e(str(phone))}</strong> "
-                  f"{e(s.get('proof_phone_note', '(full number opens after payment)'))}</p>") if phone else ""
+                  f"{e(s.get('proof_phone_note', '(seller contact is on the listing)'))}</p>") if phone else ""
     # Show the exact casual wording Savdo sends (human voice layer);
     # seller lines stay as the simulated seller wrote them.
     from engine.humanizer import detect_language, humanize_message
@@ -382,7 +385,11 @@ def _live_transcripts_section(s: dict) -> str:
     try:
         from bot.outreach import ProofLog
 
-        records = [r for r in ProofLog(path).read_all() if not r.get("dry_run")]
+        # Only real conversation records render here: a transcript
+        # must exist. Bookkeeping rows (channel posts, resolve
+        # attempts) share the log file and are not live transcripts.
+        records = [r for r in ProofLog(path).read_all()
+                   if not r.get("dry_run") and r.get("transcript")]
     except Exception:
         records = []
     head = f"<h3>{e(s.get('proof_live_title', 'Live negotiation transcripts'))}</h3>"
@@ -394,6 +401,8 @@ def _live_transcripts_section(s: dict) -> str:
     cards = []
     for r in records[-6:]:
         listing = r.get("listing") or {}
+        if isinstance(listing, str):
+            listing = {"title": listing}
         lines = []
         for t in (r.get("transcript") or [])[:14]:
             if isinstance(t, dict):
@@ -930,7 +939,7 @@ PITCH_SECTIONS = [
     ("2:00 to 2:30 · Filter and safety (Shohjahon)",
      "\"Characteristics are a filter, not decoration. Year, mileage, gearbox, paint: if the listing does not say, the bot asks the seller. If the answer breaks the request, it exits politely before any haggle. The budget cap is code, not a prompt. Inspection and documents stay with the buyer.\""),
     ("2:30 to 3:00 · Business and close (David)",
-     "\"Pay only for results: 10% of savings. On this Cobalt, savings are 13 mln, our revenue is 1.3 mln. No savings, zero. Payment through Click or Payme in the bot, and the seller contact opens after payment. We start with cars and phones, rent runs on the same engine, real estate is next. Savdo AI: your agent on the listings market.\""),
+     "\"Free for buyers. On this Cobalt, savings are 13 mln and the buyer keeps all of it; the seller contact opens right away. Savdo earns from partners: finance partners pay for installment and auto-loan leads, stores pay for labeled placements after your results, and partner offers never change the ranking. We start with cars and phones, rent runs on the same engine, real estate is next. Savdo AI: your agent on the listings market.\""),
 ]
 
 QA = [
@@ -947,9 +956,9 @@ QA = [
     ("How big is this market?",
      "Over 70% of Uzbekistan's population uses Telegram, 1 in 4 residents buys online through Telegram, and OLX Uzbekistan has 5.4M monthly users with 2.2M active listings (U.S. Trade.gov, Uzum, OLX Group). In the US, CarEdge's AI agent already saves car buyers $1,000+ and about 5 hours of dealer chats (Fortune). The marketplaces and the haggling habit already exist; the question is whether buyers trust a bot to haggle."),
     ("How do you make money?",
-     "10% of savings, only on success. Cobalt example: 125 to 112 mln is 13 mln saved, our revenue 1.3 mln. No savings, zero. Payment through Click or Payme in the bot; the seller contact opens after payment, which answers the take-the-contact-and-skip risk."),
+     "Buyers pay nothing; partners pay. Finance partners (BNPL and banks) pay for a lead when a buyer chooses installments or an auto loan, and stores pay for labeled Partner · Ad placements shown after buyer results. Partner offers never affect ranking, and the seller contact opens immediately. Pilot targets are named in our spec; none is signed yet and rates are set at pilot."),
     ("What did you actually build in 48 hours?",
-     "Structured buyer requests with characteristic filters, a Telegram channel watcher, seller clarification before haggling, the haggle engine with code-enforced budget cap, trilingual wording with guardrails, result cards with 10% commission and contact gating, the website with live demo and mentors pages, and an MCP server so other AIs can use Savdo."),
+     "Structured buyer requests with characteristic filters, a Telegram channel watcher, seller clarification before haggling, the haggle engine with code-enforced budget cap, trilingual wording with guardrails, result cards with a market price anchor and labeled partner offers, the website with live demo and mentors pages, and an MCP server so other AIs can use Savdo."),
 ]
 
 

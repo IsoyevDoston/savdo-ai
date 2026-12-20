@@ -5,6 +5,7 @@ bot/main.py, everything here is pure logic.
 Run: pytest tests/  (or python3 tests/test_bot_logic.py)
 """
 
+import contextlib
 import os
 import sys
 import tempfile
@@ -15,6 +16,23 @@ from bot.buyer_bot import format_task, parse_max_price_input
 from bot.seller import SellerConversation, buyer_ping_text, normalize_seller_target
 from bot.store import TaskStatus, TaskStore
 from engine import State
+
+
+@contextlib.contextmanager
+def _fee_env(mode):
+    """Run with FEE_MODE set to `mode` (None = unset, the default)."""
+    old = os.environ.get("FEE_MODE")
+    if mode is None:
+        os.environ.pop("FEE_MODE", None)
+    else:
+        os.environ["FEE_MODE"] = mode
+    try:
+        yield
+    finally:
+        if old is None:
+            os.environ.pop("FEE_MODE", None)
+        else:
+            os.environ["FEE_MODE"] = old
 
 
 def make_store():
@@ -70,7 +88,42 @@ def test_seller_conversation_closes_deal():
     assert task.status is TaskStatus.ACCEPTED
     assert task.agreed_price == 3_062_500
     assert conv.done
-    assert "Deal:" in buyer_ping_text(task, action)
+    # Fee-off (default): deal card shows the contact directly, with
+    # savings and no commission segment or PAY instruction.
+    with _fee_env("off"):
+        ping = buyer_ping_text(task, action)
+        assert "Deal:" in ping and "@seller" in ping
+        assert "Savings" in ping and "free for buyers" in ping
+        assert "commission" not in ping.lower() and "10%" not in ping
+        assert "PAY" not in ping and "hidden" not in ping.lower()
+
+
+def test_buyer_ping_fee_on_hidden_until_paid():
+    store, _ = make_store()
+    task = store.create(buyer_id=42, item="iPhone 13", max_price=3_500_000, seller="@seller", lang="en")
+    task.listing_price = 4_600_000
+    task.agreed_price = 3_400_000
+    task.status = TaskStatus.ACCEPTED
+    with _fee_env("on"):
+        ping = buyer_ping_text(task, None)
+        assert "hidden until payment" in ping and "Reply PAY" in ping
+        assert "commission (10%) 120 000" in ping
+        assert "@seller" not in ping
+        task.paid = True
+        ping = buyer_ping_text(task, None)
+        assert "@seller" in ping and "Contact revealed" in ping
+        task.status = TaskStatus.FILTER_FAIL
+        assert "No commission." in buyer_ping_text(task, None)
+    with _fee_env("off"):
+        task.paid = False
+        task.status = TaskStatus.ACCEPTED
+        ping = buyer_ping_text(task, None)
+        assert "@seller" in ping and "Savings 1 200 000." in ping
+        assert "commission" not in ping.lower() and "PAY" not in ping
+        task.status = TaskStatus.FILTER_FAIL
+        ping = buyer_ping_text(task, None)
+        assert "free for buyers" in ping
+        assert "commission" not in ping.lower()
 
 
 def test_seller_conversation_handoff_on_delivery():

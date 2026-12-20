@@ -26,6 +26,17 @@ from search.funnel import commission_uzs
 
 NOW = datetime(2026, 12, 20, 12, 0, tzinfo=timezone.utc)
 
+
+# Lead-gen pivot (Dec 20, 2026): these tests cover the FEE_MODE=on
+# demo flow, kept working behind the flag. Fee-off behavior is
+# covered in tests/test_leadgen.py.
+def setup_module():
+    os.environ["FEE_MODE"] = "on"
+
+
+def teardown_module():
+    os.environ.pop("FEE_MODE", None)
+
 DEAL = {
     "item": "Cobalt 2021 avtomat",
     "listing_price": 125_000_000,
@@ -348,6 +359,7 @@ def test_every_money_artifact_says_demo():
 
 
 if __name__ == "__main__":
+    setup_module()
     tests = [(name, fn) for name, fn in sorted(globals().items()) if name.startswith("test_")]
     failed = 0
     for name, fn in tests:

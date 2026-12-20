@@ -13,6 +13,7 @@ Run directly: python3 tests/test_buyer_bot_i18n.py
 """
 
 import asyncio
+import contextlib
 import os
 import re
 import sys
@@ -46,6 +47,23 @@ from bot.store import TaskStatus, TaskStore
 from search.normalize import uzs_per_usd
 
 LANGS = ("uz", "ru", "en")
+
+
+@contextlib.contextmanager
+def _fee_env(mode):
+    """Run with FEE_MODE set to `mode` (None = unset, the default)."""
+    old = os.environ.get("FEE_MODE")
+    if mode is None:
+        os.environ.pop("FEE_MODE", None)
+    else:
+        os.environ["FEE_MODE"] = mode
+    try:
+        yield
+    finally:
+        if old is None:
+            os.environ.pop("FEE_MODE", None)
+        else:
+            os.environ["FEE_MODE"] = old
 
 
 # ------------------------------------------------------------------ fakes
@@ -199,6 +217,39 @@ def test_numbers_identical_across_languages():
     assert not bad, f"number mismatches: {bad[:5]}"
 
 
+# Fee-off (lead-gen pivot) wording: no commission mention in any
+# buyer text, in any language. The fee-on texts keep the old wording.
+_FEE_WORDS = ("10%", "komissiya", "комисси", "commission",
+              "only on success", "только при успехе", "muvaffaqiyatda")
+
+
+def test_fee_off_strings_parity_and_no_commission_mentions():
+    overrides = buyer_bot._FEE_OFF_STRINGS
+    sets = {lang: set(overrides[lang]) for lang in LANGS}
+    assert sets["uz"] == sets["ru"] == sets["en"]
+    for key in overrides["uz"]:
+        placeholders = {lang: set(re.findall(r"\{(\w+)\}", overrides[lang][key]))
+                        for lang in LANGS}
+        assert placeholders["uz"] == placeholders["ru"] == placeholders["en"], key
+        nums = {lang: _numbers(overrides[lang][key]) for lang in LANGS}
+        assert nums["uz"] == nums["ru"] == nums["en"], (key, nums)
+        for lang in LANGS:
+            low = overrides[lang][key].lower()
+            for word in _FEE_WORDS:
+                assert word not in low, f"{lang}.{key} fee-off mentions {word!r}"
+    # The fee-off welcome is the default (FEE_MODE unset) and says free.
+    with _fee_env(None):
+        assert "bepul" in t("uz", "welcome")
+        assert "бесплатен" in t("ru", "welcome")
+        assert "free for buyers" in t("en", "welcome")
+    # Fee-on keeps the exact old 10% wording.
+    with _fee_env("on"):
+        for lang in LANGS:
+            assert t(lang, "welcome") == STRINGS[lang]["welcome"]
+            assert "10%" in t(lang, "welcome")
+            assert "10%" in t(lang, "new_created", id="x", summary="y", seller="s")
+
+
 # English words that must never appear in uz/ru UI strings. Brand names,
 # commands, codes (USD, GB, auto, id) and the neutral PAY keyword are
 # stripped before the scan, so they are not leakage.
@@ -303,34 +354,67 @@ def test_format_task_localized():
     task.agreed_price = 3_400_000
     task.status = TaskStatus.ACCEPTED
 
-    en = format_task(task, "en")
-    ru = format_task(task, "ru")
-    uz = format_task(task, "uz")
-    assert "status: deal done" in en and "reply PAY" in en
-    assert "статус: сделка готова" in ru and "ответьте PAY" in ru
-    assert "holat: kelishuv tayyor" in uz and "PAY deb yozing" in uz
-    for text in (en, ru, uz):
-        assert task.id in text and "@seller" in text
-    assert format_task(task) == uz  # Uzbek is the default
+    # Fee-off (default): savings only, seller contact shown directly,
+    # no commission segment and no PAY instruction.
+    with _fee_env("off"):
+        en = format_task(task, "en")
+        ru = format_task(task, "ru")
+        uz = format_task(task, "uz")
+        assert "status: deal done" in en and "seller contact: @seller" in en
+        assert "статус: сделка готова" in ru and "контакт продавца: @seller" in ru
+        assert "holat: kelishuv tayyor" in uz and "sotuvchi kontakti: @seller" in uz
+        for text in (en, ru, uz):
+            assert task.id in text and "@seller" in text
+            assert "PAY" not in text and "10%" not in text
+            low = text.lower()
+            assert "commission" not in low and "komissiya" not in low
+            assert "комисси" not in low
+        assert format_task(task) == uz  # Uzbek is the default
+
+    # Fee-on: the exact old savings + commission + PAY hint lines.
+    with _fee_env("on"):
+        en = format_task(task, "en")
+        ru = format_task(task, "ru")
+        uz = format_task(task, "uz")
+        assert "status: deal done" in en and "reply PAY" in en
+        assert "commission (10%) 120 000" in en
+        assert "статус: сделка готова" in ru and "ответьте PAY" in ru
+        assert "комиссия (10%) 120 000" in ru
+        assert "holat: kelishuv tayyor" in uz and "PAY deb yozing" in uz
+        assert "komissiya (10%) 120 000" in uz
+        for text in (en, ru, uz):
+            assert task.id in text and "@seller" in text
 
 
 # ------------------------------------------------------------------- handlers
 
 def test_start_defaults_to_uzbek():
     client, _store, _created = make_bot()
-    event = send(client, 11, "/start")
-    assert event.responses == [STRINGS["uz"]["welcome"]]
-    assert event.responses[0].startswith("Salom!")
+    with _fee_env("off"):
+        event = send(client, 11, "/start")
+        assert event.responses == [t("uz", "welcome")]
+        assert event.responses[0].startswith("Salom!")
+        assert "bepul" in event.responses[0]
+        assert "10%" not in event.responses[0]
+        assert "komissiya" not in event.responses[0].lower()
+        event = send(client, 11, "/help")
+        assert event.responses == [t("uz", "welcome")]
+    with _fee_env("on"):
+        event = send(client, 11, "/start")
+        assert event.responses == [STRINGS["uz"]["welcome"]]
 
 
 def test_russian_buyer_gets_russian_ui():
     client, _store, _created = make_bot()
-    event = send(client, 12, "Здравствуйте, какая цена?")
-    assert event.responses == [STRINGS["ru"]["plain_help"]]
-    event = send(client, 12, "/start")
-    assert event.responses == [STRINGS["ru"]["welcome"]]
-    event = send(client, 12, "/status")
-    assert event.responses == [STRINGS["ru"]["no_tasks"]]
+    with _fee_env("off"):
+        event = send(client, 12, "Здравствуйте, какая цена?")
+        assert event.responses == [STRINGS["ru"]["plain_help"]]
+        event = send(client, 12, "/start")
+        assert event.responses == [t("ru", "welcome")]
+        assert "бесплатен" in event.responses[0]
+        assert "10%" not in event.responses[0]
+        event = send(client, 12, "/status")
+        assert event.responses == [STRINGS["ru"]["no_tasks"]]
 
 
 def test_english_buyer_gets_english_ui():
@@ -401,10 +485,12 @@ def test_new_flow_russian():
                "автомат", "бензин", "без краски", "Ташкент", "120 млн",
                "@seller", "ru"]
     client, _store, created = make_bot(answers)
-    send(client, 19, "/new")
+    with _fee_env("off"):
+        send(client, 19, "/new")
     assert client.sent[0] == STRINGS["uz"]["new_category"]  # default until a signal
     assert client.sent[1] == STRINGS["ru"]["new_car_make"]  # Russian answer switches
     assert client.sent[-1].startswith("Запрос создан")
+    assert "бесплатен" in client.sent[-1] and "10%" not in client.sent[-1]
     assert len(created) == 1
     task = created[0]
     assert task.max_price == 120_000_000
@@ -420,10 +506,12 @@ def test_new_flow_uzbek_phone():
     answers = ["telefon", "iPhone 13", "128", "85", "ochilmagan",
                "Toshkent", "3.5 mln", "@seller", "auto"]
     client, _store, created = make_bot(answers)
-    send(client, 20, "/new")
+    with _fee_env("off"):
+        send(client, 20, "/new")
     assert client.sent[0] == STRINGS["uz"]["new_category"]
     assert client.sent[1] == STRINGS["uz"]["new_phone_model"]
     assert client.sent[-1].startswith("So'rov yaratildi")
+    assert "bepul" in client.sent[-1] and "10%" not in client.sent[-1]
     assert len(created) == 1
     task = created[0]
     assert task.max_price == 3_500_000
@@ -431,6 +519,29 @@ def test_new_flow_uzbek_phone():
     assert task.request["storage_gb"] == 128
     assert task.request["battery_min_pct"] == 85
     assert task.request["repair"] == "never_opened"
+
+
+def test_pay_flow_fee_off_free_reply():
+    client, store, _created = make_bot()
+    task = store.create(buyer_id=21, item="iPhone 13", max_price=3_500_000,
+                        seller="@seller")
+    task.listing_price = 4_600_000
+    task.agreed_price = 3_400_000
+    task.status = TaskStatus.ACCEPTED
+    store.save()
+    with _fee_env("off"):
+        send(client, 21, "Здравствуйте, какая цена?")
+        event = send(client, 21, "оплатить")
+        # Free for buyers: no demo payment runs, the reply says so and
+        # re-shows the deal card with the seller contact.
+        assert event.responses[0].startswith(t("ru", "pay_free"))
+        assert "@seller" in event.responses[0]
+        assert STRINGS["ru"]["pay_success"] not in event.responses[0]
+        assert "10%" not in event.responses[0]
+        assert task.paid is False
+
+        event = send(client, 22, "PAY")
+        assert event.responses == [t("uz", "pay_free")]
 
 
 def test_pay_flow_localized_prefix():
@@ -441,15 +552,69 @@ def test_pay_flow_localized_prefix():
     task.agreed_price = 3_400_000
     task.status = TaskStatus.ACCEPTED
     store.save()
-    send(client, 21, "Здравствуйте, какая цена?")
-    event = send(client, 21, "оплатить")
-    # The payment line is localized here; the deal card after it comes
-    # from bot.seller.buyer_ping_text (outside this file's scope).
-    assert event.responses[0].startswith(STRINGS["ru"]["pay_success"])
-    assert task.paid is True
+    with _fee_env("on"):
+        send(client, 21, "Здравствуйте, какая цена?")
+        event = send(client, 21, "оплатить")
+        # The payment line is localized here; the deal card after it comes
+        # from bot.seller.buyer_ping_text (outside this file's scope).
+        assert event.responses[0].startswith(STRINGS["ru"]["pay_success"])
+        assert task.paid is True
 
-    event = send(client, 22, "PAY")
-    assert event.responses == [STRINGS["uz"]["no_unpaid_deal"]]
+        event = send(client, 22, "PAY")
+        assert event.responses == [STRINGS["uz"]["no_unpaid_deal"]]
+
+
+def test_ping_localized_fee_modes():
+    from bot.seller import buyer_ping_text
+    fd, path = tempfile.mkstemp(suffix=".json")
+    os.close(fd)
+    os.unlink(path)
+    store = TaskStore(path)
+    task = store.create(buyer_id=42, item="iPhone 13", max_price=3_500_000,
+                        seller="@seller")
+    task.listing_price = 4_600_000
+    task.agreed_price = 3_400_000
+    task.status = TaskStatus.ACCEPTED
+
+    with _fee_env("off"):
+        en = buyer_ping_text(task, None, lang="en")
+        ru = buyer_ping_text(task, None, lang="ru")
+        uz = buyer_ping_text(task, None, lang="uz")
+        assert "Savings 1 200 000." in en and "free for buyers" in en
+        assert "Экономия 1 200 000." in ru and "бесплатен" in ru
+        assert "Tejash 1 200 000." in uz and "bepul" in uz
+        for text in (en, ru, uz):
+            assert "@seller" in text
+            assert "PAY" not in text and "10%" not in text
+            low = text.lower()
+            assert "commission" not in low and "komissiya" not in low
+            assert "комисси" not in low
+        assert "hidden" not in en.lower()
+        assert "yashirin" not in uz.lower()
+        assert "скрыт" not in ru.lower()
+
+    with _fee_env("on"):
+        en = buyer_ping_text(task, None, lang="en")
+        ru = buyer_ping_text(task, None, lang="ru")
+        uz = buyer_ping_text(task, None, lang="uz")
+        assert "hidden until payment" in en and "Reply PAY" in en
+        assert "commission (10%) 120 000" in en
+        assert "скрыт до оплаты" in ru and "комиссия (10%) 120 000" in ru
+        assert "to'lovgacha yashirin" in uz and "komissiya (10%) 120 000" in uz
+        task.paid = True
+        en = buyer_ping_text(task, None, lang="en")
+        assert "@seller" in en and "Contact revealed" in en
+
+    task.status = TaskStatus.FILTER_FAIL
+    with _fee_env("off"):
+        for lang in LANGS:
+            low = buyer_ping_text(task, None, lang=lang).lower()
+            assert "commission" not in low and "komissiya" not in low
+            assert "комисси" not in low
+    with _fee_env("on"):
+        assert "No commission." in buyer_ping_text(task, None, lang="en")
+        assert "Komissiya yo'q." in buyer_ping_text(task, None, lang="uz")
+        assert "Комиссии нет." in buyer_ping_text(task, None, lang="ru")
 
 
 if __name__ == "__main__":

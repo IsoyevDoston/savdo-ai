@@ -67,25 +67,40 @@ class ResultCard:
 
     @property
     def visible_contact(self) -> str:
-        """Contact stays hidden until payment (deck slide 10 risk note)."""
-        if self.paid or not self.contact_gated:
+        """Contact stays hidden until payment (deck slide 10 risk note).
+
+        Lead-gen pivot: with FEE_MODE=off there is no payment step,
+        so the contact is open right away.
+        """
+        from engine.money import fee_enabled
+
+        if self.paid or not self.contact_gated or not fee_enabled():
             return self.seller_contact or "via listing link"
         return "hidden until payment"
 
     def to_dict(self, reveal_contact: bool = False) -> dict:
-        revealed = reveal_contact or self.paid
+        from engine.money import fee_enabled, fee_mode
+
+        fee_on = fee_enabled()
+        revealed = reveal_contact or self.paid or not fee_on
         # The listing link is part of the gated contact route on an
         # agreed deal (judge simulation Dec 20): an ungated "Open
         # listing" link let the buyer reach the seller and skip the
         # commission the card exists to collect. Search-grid links
         # for non-deal listings stay open; agreed-card links open
-        # with the contact, after the commission step.
-        url_gated = bool(self.contact_gated and not revealed
+        # with the contact, after the commission step. With
+        # FEE_MODE=off there is no commission step: contact and link
+        # are open immediately (lead-gen pivot).
+        url_gated = bool(fee_on and self.contact_gated and not revealed
                          and self.outcome == "agreed")
         transcript = self.transcript
-        if not revealed:
+        # Transcripts stay contact-redacted even when the card contact
+        # is open: the contact belongs on the card, not inside chat
+        # text that gets copied around.
+        if not (reveal_contact or self.paid):
             transcript = [[who, redact_contacts(text)]
                           for who, text in (self.transcript or [])]
+        buyer_fee = self.commission_uzs if fee_on else 0
         return {
             "id": self.id,
             "title": redact_contacts(self.title),
@@ -94,17 +109,20 @@ class ResultCard:
             "seller_price": fmt_uzs(self.seller_price_uzs),
             "agreed_price_uzs": self.agreed_price_uzs,
             "agreed_price": fmt_uzs(self.agreed_price_uzs),
-            "seller_contact": self.seller_contact if (reveal_contact or self.paid) else None,
-            "contact_gated": self.contact_gated and not self.paid,
+            "seller_contact": self.seller_contact if revealed else None,
+            "contact_gated": bool(fee_on and self.contact_gated and not self.paid),
             "paid": self.paid,
             "savings_uzs": self.savings_uzs,
             "savings": fmt_uzs(self.savings_uzs),
-            "commission_uzs": self.commission_uzs,
-            "commission": fmt_uzs(self.commission_uzs),
+            "fee_mode": fee_mode(),
+            "buyer_fee_uzs": buyer_fee,
+            "commission_uzs": buyer_fee,
+            "commission": fmt_uzs(buyer_fee),
             "commission_note": (
-                "10% of savings, pay only on success" if self.commission_uzs
-                else "Savings are small, so the 10% commission rounds to 0"
-                if self.savings_uzs else "No savings, commission 0"
+                ("10% of savings, pay only on success" if self.commission_uzs
+                 else "Savings are small, so the 10% commission rounds to 0"
+                 if self.savings_uzs else "No savings, commission 0")
+                if fee_on else "Free for buyers; partners pay Savdo"
             ),
             "status": self.status,
             "outcome": self.outcome,

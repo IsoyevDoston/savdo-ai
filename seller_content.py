@@ -8,8 +8,8 @@ Honesty rules baked into the copy:
 - The agent never offers above the buyer's max, never asks for
   prepayment, card numbers, or codes, and never holds money.
 - The buyer pays the seller directly, in person, after inspection.
-- The seller pays Savdo nothing. Any Savdo commission is paid by
-  the buyer, separately, and only on savings.
+- The seller pays Savdo nothing, and neither does the buyer:
+  Savdo is free for buyers and earns from partners.
 - One word stops everything: STOP / YO'Q / НЕТ. After that the
   agent sends one short polite closing and never writes again.
 - Contact details come only from the seller's own public listing.
@@ -54,8 +54,8 @@ SELLER_LANDING = {
             "Agent xaridor belgilagan eng yuqori narxdan (byudjetdan) hech "
             "qachon oshmaydi. Kelishilgan narxda xaridor siz bilan o'zi "
             "uchrashadi, tovarni tekshiradi va pulni sizga to'g'ridan-to'g'ri beradi.",
-            "Siz Savdoga hech narsa to'lamaysiz. Savdo komissiyasi bo'lsa, "
-            "uni xaridor alohida to'laydi, siz kelishilgan narxni to'liq olasiz.",
+            "Siz Savdoga hech narsa to'lamaysiz, xaridor ham to'lamaydi: "
+            "Savdo xaridorlar uchun bepul, daromad hamkorlardan. Siz kelishilgan narxni to'liq olasiz.",
         ],
         "why_agent_writes": [
             "Xaridor e'loningizdagi tovarni olmoqchi, lekin avval narx va "
@@ -130,8 +130,8 @@ SELLER_LANDING = {
             "Агент никогда не предлагает выше максимальной цены "
             "(бюджета) покупателя. После договорённости покупатель "
             "встречается с вами сам, проверяет товар и платит вам напрямую.",
-            "Вы ничего не платите Savdo. Если есть комиссия Savdo, её "
-            "платит покупатель отдельно, а вы получаете согласованную "
+            "Вы ничего не платите Savdo, и покупатель тоже: Savdo "
+            "бесплатен для покупателей и зарабатывает на партнёрах. Вы получаете согласованную "
             "цену полностью.",
         ],
         "why_agent_writes": [
@@ -206,8 +206,8 @@ SELLER_LANDING = {
             "The agent never offers above the buyer's maximum price "
             "(budget). Once a price is agreed, the buyer meets you in "
             "person, inspects the item, and pays you directly.",
-            "You pay Savdo nothing. If there is a Savdo commission, the "
-            "buyer pays it separately, and you receive the agreed price in full.",
+            "You pay Savdo nothing, and neither does the buyer: Savdo is "
+            "free for buyers and earns from partners. You receive the agreed price in full.",
         ],
         "why_agent_writes": [
             "The buyer wants the item in your listing but wants to "
@@ -288,8 +288,8 @@ SELLER_FAQ = {
             "a": "Ha, agent ortida aniq xaridor va uning byudjeti turadi. Agent byudjetdan yuqori narx taklif qila olmaydi, shuning uchun kelishuv faqat xaridor to'lay oladigan narxda bo'ladi.",
         },
         {
-            "q": "Men Savdoga komissiya to'laymanmi?",
-            "a": "Yo'q. Sotuvchi hech narsa to'lamaydi. Savdo komissiyasi bo'lsa, uni xaridor tejagan summadan alohida to'laydi; siz kelishilgan narxni to'liq olasiz.",
+            "q": "Men Savdoga biror narsa to'laymanmi?",
+            "a": "Yo'q. Sotuvchi hech narsa to'lamaydi, xaridor ham: Savdo xaridorlar uchun bepul va hamkorlardan daromad qiladi. Siz kelishilgan narxni to'liq olasiz.",
         },
         {
             "q": "Narxga rozi bo'lsam, nima qilaman?",
@@ -338,8 +338,8 @@ SELLER_FAQ = {
             "a": "Да, за агентом стоит конкретный покупатель и его бюджет. Агент не может предложить выше бюджета, поэтому договорённость возможна только по цене, которую покупатель готов заплатить.",
         },
         {
-            "q": "Я плачу комиссию Savdo?",
-            "a": "Нет. Продавец ничего не платит. Если есть комиссия Savdo, её платит покупатель отдельно из сэкономленной суммы; вы получаете согласованную цену полностью.",
+            "q": "Я плачу Savdo что-нибудь?",
+            "a": "Нет. Продавец ничего не платит, и покупатель тоже: Savdo бесплатен для покупателей и зарабатывает на партнёрах. Вы получаете согласованную цену полностью.",
         },
         {
             "q": "Что делать, если цена меня устраивает?",
@@ -388,8 +388,8 @@ SELLER_FAQ = {
             "a": "Yes, there is a specific buyer and budget behind the agent. The agent cannot offer above that budget, so a deal only happens at a price the buyer can actually pay.",
         },
         {
-            "q": "Do I pay Savdo a commission?",
-            "a": "No. The seller pays nothing. If there is a Savdo commission, the buyer pays it separately out of their savings; you receive the agreed price in full.",
+            "q": "Do I pay Savdo anything?",
+            "a": "No. The seller pays nothing, and neither does the buyer: Savdo is free for buyers and earns from partners. You receive the agreed price in full.",
         },
         {
             "q": "What do I do if the price works for me?",

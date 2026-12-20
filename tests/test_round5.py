@@ -230,9 +230,8 @@ def test_site_visible_numbers_match_sources():
     assert f"<b>{totals['deals']}</b>" in proof
     assert pages._fmt_usd0(totals["total_savings_usd"]) in proof
     assert "simulated savings" in proof
-    # pricing worked example: 125 -> 112 mln, save 13, fee 1.3, keep 11.7
-    for needle in ("125 000 000", "112 000 000", "13 000 000",
-                   "1 300 000", "11 700 000"):
+    # pricing worked example: 125 -> 112 mln, save 13, buyer fee 0
+    for needle in ("125 000 000", "112 000 000", "13 000 000"):
         assert needle in home, needle
 
 

@@ -84,8 +84,9 @@ def test_card_math_consistent():
         if card["agreed_price_uzs"] and card["seller_price_uzs"]:
             assert card["savings_uzs"] == max(
                 0, card["seller_price_uzs"] - card["agreed_price_uzs"])
-            expected_commission = round(card["savings_uzs"] * 0.10 / 1000) * 1000
-            assert abs(card["commission_uzs"] - expected_commission) <= 1000
+            # Lead-gen pivot: buyer fee is 0 (FEE_MODE=off).
+            assert card["commission_uzs"] == 0
+            assert card["fee_mode"] == "off"
 
 
 def test_agent_http_endpoints():

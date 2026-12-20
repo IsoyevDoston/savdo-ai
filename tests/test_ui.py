@@ -44,7 +44,7 @@ def test_home_hero_nav_console():
                    "agent-form", "agent-timeline", "console3", "hero3",
                    "replay-chat", "replay-play", "cases-grid", "total-band",
                    "faq", "data-agent-example", "Watch it haggle",
-                   "Never above your budget", "Pay only if we save you money", "tests passing",
+                   "Never above your budget", "Free for buyers", "tests passing",
                    "class='top'", "How it works", "id='start'",
                    "data-cat='car'", "data-cat='phone'", "data-cat='rent'",
                    "id='request-form'", "id='search-form'",

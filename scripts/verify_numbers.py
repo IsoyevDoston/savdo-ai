@@ -174,12 +174,13 @@ def check_site_visible(totals, tests_total):
               "simulated savings across these cases")
     # pricing worked example arithmetic: 125 -> 112 mln
     # (search the numeric part; the so'm apostrophe is HTML-escaped)
-    for value in (125_000_000, 112_000_000, 13_000_000, 1_300_000,
-                  11_700_000):
+    # Lead-gen pivot: the buyer fee is 0, so the example shows the
+    # full 13 mln savings kept by the buyer; no fee figure renders.
+    for value in (125_000_000, 112_000_000, 13_000_000):
         expect_in("home pricing example", home,
                   fmt_uzs(value).replace("'", "&#x27;"))
     check("pricing example savings", 125_000_000 - 112_000_000, 13_000_000)
-    check("pricing example fee", _commission(13_000_000), 1_300_000)
+    expect_in("home pricing free for buyers", home, "Free for buyers")
 
     expect_in("proof analyzed", proof_html, f"<b>{totals.get('analyzed')}</b>")
     expect_in("proof deals", proof_html, f"<b>{totals.get('deals')}</b>")
@@ -195,7 +196,8 @@ def check_site_visible(totals, tests_total):
     expect_in("demo caption tests at recording", demo_html,
               f"{VIDEO_TESTS_AT_RECORDING} tests at recording")
     # deck Cobalt fixture run: 125 -> 112 mln through the real funnel
-    for value in (125_000_000, 112_000_000, 13_000_000, 1_300_000):
+    # (buyer fee 0 under the lead-gen model; savings unchanged)
+    for value in (125_000_000, 112_000_000, 13_000_000):
         expect_in("demo deck cobalt card", demo_html,
                   fmt_uzs(value).replace("'", "&#x27;"))
 
@@ -228,9 +230,12 @@ def check_docs(totals, tests_total, deals, savings_uzs, commission_uzs,
     demo_script = read_text("docs/DEMO-SCRIPT-DEC20.md")
     offline = read_text("static/offline-fallback.html")
 
-    for label, text in (("MENTOR-QA", mentor), ("channel_posts", channel),
-                        ("DEMO-SCRIPT", demo_script)):
+    for label, text in (("MENTOR-QA", mentor), ("DEMO-SCRIPT", demo_script)):
         expect_in(f"{label} tests total", text, f"{tests_total}")
+    # channel_posts.md is the log of posts already sent/queued today;
+    # do not rewrite sent history to chase the current suite count.
+    expect_in("channel_posts tests total", channel, f"{tests_total}",
+              tier="warn")
     expect_not_in("MENTOR-QA", mentor, "265 tests")
     expect_not_in("channel_posts", channel, "454")
     expect_in("BACKUP video seconds", backup, f"{VIDEO_SECONDS} seconds")
