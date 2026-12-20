@@ -54,6 +54,7 @@ from search.requests import BuyerRequest
 from .phones import SellerContact, extract_seller_contact, mask_phone
 from .seller import SellerConversation
 from .store import HaggleTask, TaskStatus
+from .suppression import add_suppression, is_suppressed
 from .telegram_resolve import (
     ResolveResult,
     ResolveStatus,
@@ -111,6 +112,7 @@ class OutreachConfig:
     max_turns: int = 12
     kill_file: str = "STOP_OUTREACH"
     proof_log_path: str = "data/proof_log.jsonl"
+    suppression_path: str = ""          # "" -> bot.suppression default path
     buyer_id: int = 0
     seller_script: list = field(default_factory=list)  # dry-run seller replies
 
@@ -140,6 +142,7 @@ class OutreachConfig:
             quiet_end_hour=_int("SAVDO_QUIET_END", 8),
             kill_file=os.environ.get("SAVDO_KILL_FILE", "STOP_OUTREACH"),
             proof_log_path=os.environ.get("SAVDO_PROOF_LOG", "data/proof_log.jsonl"),
+            suppression_path=os.environ.get("SAVDO_SUPPRESSION_PATH", ""),
         )
 
 
@@ -363,6 +366,10 @@ class OutreachResult:
     steps: list = field(default_factory=list)
     detail: str = ""
     followup_plan: dict = field(default_factory=dict)
+    # In-memory only, for the suppression write after a live opt-out.
+    # Never serialized: to_record() builds its dict explicitly.
+    _seller_phone: str = field(default="", repr=False)
+    _seller_username: str = field(default="", repr=False)
 
     def to_record(self, listing: Listing, request: BuyerRequest) -> dict:
         return {
@@ -574,7 +581,10 @@ class OutreachRunner:
                 break
             reply = await transport.recv(self.config.reply_timeout_s)
         task = conversation.task
-        if task.status is TaskStatus.ACCEPTED:
+        if task.opted_out:
+            result.outcome = "opted_out"
+            result.detail = "seller opted out; conversation closed"
+        elif task.status is TaskStatus.ACCEPTED:
             result.outcome = "accepted"
         elif task.status is TaskStatus.WALKED_AWAY:
             result.outcome = "walked_away"
@@ -611,6 +621,16 @@ class OutreachRunner:
             result.outcome = "safety_stopped_flood"
             result.detail = str(exc)
             result.steps.append("FLOOD: run stopped, no retries")
+        if result.outcome == "opted_out" and not self.config.dry_run:
+            added = add_suppression(
+                phone=result._seller_phone or None,
+                username=result._seller_username or None,
+                reason="opt_out",
+                path=self.config.suppression_path or None,
+            )
+            result.steps.append(
+                f"suppression: seller recorded ({', '.join(added) or 'already listed'}); "
+                "never contacted again")
         self.proof_log.append(result.to_record(listing, request))
         return result
 
@@ -633,11 +653,23 @@ class OutreachRunner:
 
         contact = self.contact_extractor(listing)
         result.contact = contact.public_dict()
+        result._seller_phone = contact.phone
+        result._seller_username = contact.telegram_username
         result.steps.append(
             f"contact: phone {contact.phone_masked or 'none'}, "
             f"username @{contact.telegram_username or 'none'}, "
             f"olx_chat={contact.olx_chat_available}, via {contact.sources}"
         )
+
+        # Suppression: a seller who opted out before is never contacted
+        # again, on any channel, in any later batch.
+        if is_suppressed(phone=contact.phone or None,
+                         username=contact.telegram_username or None,
+                         path=self.config.suppression_path or None):
+            result.outcome = "blocked_suppressed"
+            result.detail = "seller is on the suppression list (prior opt-out)"
+            result.steps.append("suppression: blocked before any message")
+            return
 
         # Safety gate before any first message.
         decision = self.gate.check_start(self.clock.now())

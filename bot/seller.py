@@ -166,6 +166,7 @@ class SellerConversation:
             self.task.transcript.append(("bot", closing))
             self.engine.state = State.WALK_AWAY
             self.task.status = TaskStatus.WALKED_AWAY
+            self.task.opted_out = True
             ping = f"{self.task.item}: seller opted out. Conversation closed, no further messages."
             self.task.transcript.append(("ping", ping))
             return SellerAction(reply_to_seller=closing, ping_buyer=ping, state=State.WALK_AWAY)

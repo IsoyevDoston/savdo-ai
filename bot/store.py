@@ -48,6 +48,7 @@ class HaggleTask:
     listing_text: str = ""                        # listing text the task came from
     listing_price: int | None = None              # seller ask, UZS
     paid: bool = False                            # demo payment done (contact revealed)
+    opted_out: bool = False                       # seller said stop; suppression applies
 
     def to_dict(self) -> dict:
         data = asdict(self)

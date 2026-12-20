@@ -1,5 +1,5 @@
 {
- "tests_total": 499,
+ "tests_total": 505,
  "tests_per_file": {
   "test_adversarial.py": 23,
   "test_agent_run.py": 5,
@@ -29,6 +29,7 @@
   "test_search.py": 21,
   "test_sellable.py": 9,
   "test_seller_fsm.py": 32,
+  "test_suppression.py": 6,
   "test_telegram_golive.py": 17,
   "test_trust_mcp.py": 20,
   "test_ui.py": 14,

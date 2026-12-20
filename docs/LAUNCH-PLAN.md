@@ -20,7 +20,7 @@ are simulations until a live deal closes and is labeled LIVE.
 | Day | Focus | Exit check |
 |---|---|---|
 | Mon Dec 21 | Demo results recap on channel; first outreach batch review; Telethon session live (David's paste + QR) | Batch-1 outcomes logged in proof log; session verified with one dry-run |
-| Tue Dec 22 | How-it-works post; batch 2 if batch 1 healthy; build persistent seller suppression list | Suppression check wired before first contact; opt-out rate reviewed |
+| Tue Dec 22 | How-it-works post; batch 2 if batch 1 healthy; suppression backfill check | Suppression store live since Dec 20; opt-out rate reviewed |
 | Wed Dec 23 | Seller story post (only if a real live conversation exists); waitlist invite batch 1 (5 buyers) | Invite criteria applied; no placeholder post |
 | Thu Dec 24 | Buyer savings card post (LIVE or labeled SIMULYATSIYA); Click/Payme merchant path decision | Entity/bank route chosen or explicitly parked |
 | Fri Dec 25 | FAQ post; batch review; metrics checkpoint | Week-1 numbers published from proof log only |
@@ -126,20 +126,14 @@ Opt-out (live today, enforced in `engine/seller_fsm.py`):
 - "Are you a bot?" is answered honestly: Savdo helps a buyer; a human
   reviews every deal before meeting or payment.
 
-**Known gap to close in week 1 (Tue Dec 22):** opt-out is terminal
-inside a conversation, but there is no persistent cross-conversation
-suppression list in code yet. Build before any scale-up:
-
-- A suppression store on the volume (`suppression.jsonl`): hashed
-  phone/Telegram id + masked display + reason (opt_out / refuse /
-  angry / sold) + timestamp. Hashes only; raw numbers stay in the
-  local-only phones file.
-- Pre-contact check in the outreach runner: a suppressed seller is
-  skipped before resolve, and the skip is logged.
-- Backfill from existing proof-log outcomes.
-- Interim rule until it ships: before each batch, manually check the
-  batch list against proof-log opt-out/refuse outcomes. No batch runs
-  without that check.
+**Suppression list: SHIPPED Dec 20 (round 5, before demo).** A live
+opt-out now writes a hashed record (SHA-256 of normalized phone and
+username, reason, timestamp) to `suppression.jsonl` on the volume
+(`bot/suppression.py`); the outreach runner checks it before any
+first message and logs `blocked_suppressed` skips. Dry-run rehearsals
+never write suppression. Remaining week-1 items: backfill from any
+proof-log opt-out outcomes recorded before Dec 20 (none live yet),
+and the manual batch-list check stays as a belt-and-braces step.
 
 Opt-in (to build in week 1, **[ASSUMPTION]** on wording): after a
 completed conversation, a seller may opt in to receive future Savdo

@@ -42,3 +42,6 @@ data/*.local.json
 .DS_Store
 .idea/
 .vscode/
+
+# Seller suppression list (hashes only, but runtime state stays out of git)
+data/suppression.jsonl
