@@ -6,6 +6,7 @@ __pycache__/
 
 # Secrets and local state, never commit
 .env
+.session
 *.session
 *.session-journal
 tasks.json
