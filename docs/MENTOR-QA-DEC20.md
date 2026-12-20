@@ -300,18 +300,23 @@ presenter lines:
   "100 real listings analyzed, 79 simulated deals, $41,431 of simulated
   savings. Simulated means a scripted seller with a floor at 90% of
   asking, so savings land at exactly 10%: an assumption we state, not
-  measured seller behavior. 381 automated tests pass; one script
-  recomputes every number." Re-verify the test count after merge.
-- **Real-estate purchase (slide 11), NOT BACKED TODAY.** Roadmap only.
-  Say: "Real-estate purchase is roadmap. Today the agent buys cars,
-  phones, and handles rent."
-- **"1 in 4 buys online through Telegram" (slide 6), NOT BACKED TODAY.**
-  Do not use the figure; no primary source supports it (closest survey:
-  RGCA Feb 2024 puts Telegram at 14% most-used shopping service). If
-  asked: "We could not verify that number to a primary source, so we
-  dropped it. What is sourced: OLX reports 5.4M monthly users and 2.2M
-  listings in Uzbekistan, and Telegram reaches over 70% of the
-  population."
+  measured seller behavior. 463 automated tests pass; one script
+  recomputes every number."
+- **Real-estate purchase (slide 11), IN BUILD WITH WAITLIST (round 4).**
+  The structured apartment-purchase request is live at /realestate and
+  feeds a real waitlist; agent search and haggle for real estate are in
+  build, no apartment search runs today. Say: "Real-estate purchase is
+  in build: the structured request and waitlist are live, the agent
+  buys cars and phones and handles rent today."
+- **"1 in 4 buys online through Telegram" (slide 6), CORRECTED (round 4).**
+  Do not use the 1-in-4 figure; no primary source supports it. Use the
+  corrected sourced line instead: "14% of online shoppers name Telegram
+  their most-used shopping service (RGCA survey, Feb 2024). OLX reports
+  5.4M monthly users and 2.2M listings in Uzbekistan (OLX Group, Aug
+  2025), and Telegram reaches over 70% of the population (U.S. ITA
+  eCommerce guide, Dec 2025)." If asked about 1-in-4: "We could not
+  verify that number to a primary source, so we replaced it with the
+  sourced 14%."
 - **Case cards (slide 5), BACKED as labeled simulations.** Cobalt
   125 to 112 and iPhone 13 4.6 to 3.48 run through the real pipeline
   with scripted seller floors. Do not call the iPhone 13 case a real

@@ -1,5 +1,5 @@
 {
- "tests_total": 454,
+ "tests_total": 463,
  "tests_per_file": {
   "test_adversarial.py": 23,
   "test_agent_run.py": 5,
@@ -22,6 +22,7 @@
   "test_rehearsal09.py": 18,
   "test_reliability.py": 12,
   "test_resilience2.py": 16,
+  "test_round4.py": 9,
   "test_search.py": 21,
   "test_sellable.py": 9,
   "test_seller_fsm.py": 32,

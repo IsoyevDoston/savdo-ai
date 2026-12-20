@@ -354,6 +354,70 @@ def _header_for(header, lang: str) -> str:
         return header()
 
 
+def _mask_phones(text: str) -> str:
+    import re as _re
+
+    return _re.sub(r"\+?998[\s\-]?\d{2}[\s\-]?\d{3}[\s\-]?\d{2}[\s\-]?\d{2}",
+                   "+998 ** *** ** **", str(text or ""))
+
+
+def _live_transcripts_section(s: dict) -> str:
+    """Real outreach transcripts from the proof log (dry_run=false).
+
+    Until the first live reply lands the slot renders an honest empty
+    state; simulations never appear here.
+    """
+    import os as _os
+
+    e = html.escape
+    path = (_os.environ.get("SAVDO_PROOF_LOG", "").strip()
+            or _os.path.join(_os.environ.get("SAVDO_DATA_DIR", "").strip() or "data",
+                             "proof_log.jsonl"))
+    records = []
+    try:
+        from bot.outreach import ProofLog
+
+        records = [r for r in ProofLog(path).read_all() if not r.get("dry_run")]
+    except Exception:
+        records = []
+    head = f"<h3>{e(s.get('proof_live_title', 'Live negotiation transcripts'))}</h3>"
+    if not records:
+        return (head + "<div class='empty'><p>"
+                + e(s.get("proof_live_wait",
+                          "Live transcripts appear here as outreach runs."))
+                + "</p></div>")
+    cards = []
+    for r in records[-6:]:
+        listing = r.get("listing") or {}
+        lines = []
+        for t in (r.get("transcript") or [])[:14]:
+            if isinstance(t, dict):
+                who = t.get("role") or t.get("from") or ""
+                text = t.get("text") or t.get("message") or ""
+            else:
+                who, text = "", str(t)
+            if text:
+                lines.append(f"<p class='line'><b>{e(str(who))}</b> {e(_mask_phones(text))}</p>")
+        cards.append(
+            "<div class='card'><p class='line'><strong>LIVE</strong> · "
+            + e(_mask_phones(listing.get("title") or ""))
+            + f" · {e(str(r.get('outcome') or ''))}</p>"
+            + "".join(lines) + "</div>")
+    return head + "".join(cards)
+
+
+def _market_stats_section(s: dict) -> str:
+    e = html.escape
+    return (
+        "<div class='card' style='margin-top:18px'>"
+        f"<h3>{e(s.get('mkt_title', 'Market numbers, with sources'))}</h3>"
+        f"<p class='line'>{e(s.get('mkt_olx', ''))}</p>"
+        f"<p class='line'>{e(s.get('mkt_tg', ''))}</p>"
+        f"<p class='line'>{e(s.get('mkt_rgca', ''))}</p>"
+        "</div>"
+    )
+
+
 def render_proof_pipeline(page, header, pipe: dict, lang: str = "en") -> str:
     from i18n import get_strings
     from search.risk import pool_stats_from_listings
@@ -377,7 +441,9 @@ def render_proof_pipeline(page, header, pipe: dict, lang: str = "en") -> str:
         + f"<h2>{e(s.get('proof_pipe_title', 'Proof: 100 real listings, engine simulations, outreach queue ready'))}</h2>"
         + f"<p class='sec-sub'>{e(s.get('proof_pipe_sub', 'Savdo analyzed real marketplace listings, simulated the haggle on each one, and ranked the outreach queue by priority.'))}</p>"
         + _pipeline_band(pipe, lang)
+        + _live_transcripts_section(s)
         + "<div class='proof-grid'>" + cards + "</div>"
+        + _market_stats_section(s)
         + f"<p><a class='back' href='/'>{e(s.get('proof_try_search', 'Try your own search'))}</a> · <a class='back' href='/demo'>{e(s.get('proof_watch_demo', 'Watch the demo'))}</a></p>"
     )
     return _page_for(page, "Savdo AI proof", body, lang)
@@ -649,9 +715,23 @@ def render_demo_deck(page, header, render_card, live_payload: dict) -> str:
 
 
 def render_watch(page, header) -> str:
+    from search.watcher import watcher_status
+
+    st = watcher_status()
+    e = html.escape
+    status_html = (
+        "<div class='card'><h3>Monitoring status</h3>"
+        "<p class='line'>Watcher polls public Telegram channel previews read-only. "
+        "It never messages sellers; first contact is supervised.</p>"
+        f"<p class='line'>Running: {'yes' if st.get('running') else 'starting'} · "
+        f"channels: {e(', '.join('@' + c for c in st.get('channels') or []))} · "
+        f"polls: {st.get('polls', 0)} · new posts seen: {st.get('new_posts_seen', 0)} · "
+        f"last poll: {e(str(st.get('last_poll_at') or 'not yet'))}</p></div>"
+    )
     body = (
         header()
         + "<h2>Watch a new post arrive</h2>"
+        + status_html
         + "<p class='demo-note'>Monitoring demo. The watcher polls Telegram channel previews "
           "read-only. Here a fixture post plays the teammate's listing in a test channel, "
           "labeled honestly: no real channel is written to.</p>"

@@ -88,3 +88,52 @@ Summary: 22 claims. BACKED 12, PARTIAL 8, NOT BACKED TODAY 2.
 - No watcher daemon was wired up to "back" the monitoring claim: doing
   so today would risk unsupervised seller contact. The honest flag and
   presenter line above are the fix for this demo.
+
+## Round 4 updates (Dec 20, about 08:30 +05)
+
+Verdict changes after product work. Pptx still untouched.
+
+- Claim 21 (real-estate purchase): NOT BACKED TODAY -> PARTIAL, "in
+  build with waitlist". Live now: /realestate structured request page
+  (city, district, rooms, area, floor, building, budget, must-haves)
+  feeding the real waitlist with category=realestate and stored
+  structured details; agent runs for apartment-purchase intent return
+  an honest roadmap card (no fake search); homepage roadmap card and
+  waitlist category option. Still not backed: agent search/haggle for
+  apartments does not run today. Presenter line: "in build, waitlist
+  live."
+- Claim 22 ("1 in 4 via Telegram"): NOT BACKED TODAY -> CORRECTED.
+  The figure stays unusable, but the presenter now has a sourced
+  replacement line (RGCA Feb 2024: 14% most-used shopping service;
+  OLX Group Aug 2025: 5.4M MAU, 2.2M listings; U.S. ITA Dec 2025:
+  Telegram over 70% of population) in PRESENTER-CHEATSHEET and
+  MENTOR-QA, and the same sourced stats render on /proof.
+- Claim 14 (monitoring 24/7): PARTIAL, strengthened. A read-only
+  watcher daemon now runs in production (60s polls of public channel
+  previews, status on /watch and /api/watcher/status). It never
+  messages sellers; first contact stays supervised. Still partial:
+  automated first contact needs the Telethon session (David's
+  api_hash paste + QR).
+- Claim 15 (live demo writes within seconds): PARTIAL, strengthened.
+  /proof now has a live-transcript slot fed by the outreach proof log
+  (dry_run=false only, phones masked); it stays honestly empty until
+  the first live reply. Still partial: no live reply exists yet.
+- Claim 16 (Click/Payme): PARTIAL, strengthened. Card pay form now
+  shows a payment-method selector: demo unlock active, Click and
+  Payme disabled and labeled "integration next". Still partial: no
+  real money movement.
+- Claim 17 (OLX later): PARTIAL (deck understates), strengthened.
+  Homepage sources-status strip and /api/sources state OLX live,
+  Telegram live, Birbir degraded with the reason.
+- Claim 18 (rent future): PARTIAL (deck understates), strengthened.
+  Rent preset chip on the homepage console runs the live rent flow.
+- Claim 19 (problem/competition): PARTIAL, strengthened. /proof
+  market-numbers section carries the three sourced stats with source
+  labels; team observations stay labeled as observations.
+- Claim 20 (pipeline proof not in deck): PARTIAL, strengthened.
+  Test count updated to 463 (proof.json regenerated, verify_numbers
+  PASS); presenter adds numbers verbally as before.
+
+Updated summary: BACKED 12, PARTIAL 9 (claims 14-21 minus none),
+CORRECTED 1 (claim 22 figure replaced by sourced line). No claim is
+presented as fact without evidence or an honest label.

@@ -108,6 +108,72 @@ class ChannelWatcher:
                 time.sleep(interval_s)
 
 
+# --- Production monitoring status (read-only daemon) -------------------
+# The daemon polls public channel previews and counts new posts. It
+# never messages sellers: first contact stays supervised (Telegram
+# Web outreach under the safety limits). Status is exposed honestly
+# on /watch and /api/watcher/status.
+
+import threading as _threading
+from datetime import datetime as _datetime, timezone as _timezone
+
+_STATUS = {
+    "running": False,
+    "interval_s": 60,
+    "channels": [],
+    "polls": 0,
+    "new_posts_seen": 0,
+    "last_poll_at": None,
+    "last_error": None,
+    "mode": "read-only monitoring; first contact supervised",
+}
+_STATUS_LOCK = _threading.Lock()
+_DAEMON_STARTED = False
+
+
+def watcher_status() -> dict:
+    with _STATUS_LOCK:
+        return dict(_STATUS)
+
+
+def start_watcher_daemon(interval_s: int = 60) -> bool:
+    """Start the read-only monitoring thread once. Returns True if
+    this call started it. Safe to call on every boot."""
+    global _DAEMON_STARTED
+    with _STATUS_LOCK:
+        if _DAEMON_STARTED:
+            return False
+        _DAEMON_STARTED = True
+        _STATUS["running"] = True
+        _STATUS["interval_s"] = interval_s
+
+    def _loop():
+        watcher = ChannelWatcher(requests=[])
+        with _STATUS_LOCK:
+            _STATUS["channels"] = list(watcher.channels)
+        primed_seen = None
+        while True:
+            try:
+                watcher.poll_once()
+                with _STATUS_LOCK:
+                    _STATUS["polls"] += 1
+                    _STATUS["last_poll_at"] = _datetime.now(
+                        _timezone.utc).isoformat(timespec="seconds")
+                    _STATUS["last_error"] = None
+                    if primed_seen is None:
+                        primed_seen = len(watcher.seen_urls)
+                    else:
+                        _STATUS["new_posts_seen"] = max(
+                            0, len(watcher.seen_urls) - primed_seen)
+            except Exception as exc:  # daemon must never crash the app
+                with _STATUS_LOCK:
+                    _STATUS["last_error"] = f"{type(exc).__name__}: {exc}"
+            time.sleep(interval_s)
+
+    _threading.Thread(target=_loop, daemon=True, name="savdo-watcher").start()
+    return True
+
+
 def test_channel_from_env() -> str:
     """David's test channel username from env TEST_CHANNEL (no @)."""
     return os.environ.get("TEST_CHANNEL", "").strip().lstrip("@")

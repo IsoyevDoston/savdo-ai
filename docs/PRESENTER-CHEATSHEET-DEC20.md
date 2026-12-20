@@ -25,6 +25,13 @@ Site: savdo-ai-production.up.railway.app · Offline mode: savdo-ai-production.up
 | 1:55 | Switch to **channel** tab | "Today at 09:00 we started writing to real sellers, slowly: one message every 10 minutes, max 30, stop on any warning. Live updates here, labeled LIVE, separate from simulations." |
 | 2:00 | Close | "Commission is 10% of savings, only on success. No savings, zero. Try it now: tell Savdo what to buy." |
 
+## Corrected market stat (say this, not slide 6's 1-in-4)
+
+- "14% of online shoppers name Telegram their most-used shopping service (RGCA survey, Feb 2024). OLX reports 5.4M monthly users and 2.2M listings in Uzbekistan (OLX Group, Aug 2025), and Telegram reaches over 70% of the population (U.S. ITA eCommerce guide, Dec 2025)."
+- Slide 6's "1 in 4 buys via Telegram" has no primary source; if asked: "We could not verify it, so we replaced it with the sourced 14%."
+- Real estate (slide 11): "Apartment purchase is in build: the structured request and waitlist are live at /realestate; the agent buys cars and phones and handles rent today."
+- Tests: 463 automated tests pass; one script recomputes every number.
+
 ## Numbers to say (exact, verified live Dec 20 morning)
 
 - iPhone 15 Pro Max $500: Best **5,670,000** so'm, saves **630,000**, fee **63,000** (seller asked 6,300,000)

@@ -27,7 +27,10 @@ _LOCK = threading.Lock()
 _EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]{2,}$")
 _TELEGRAM_RE = re.compile(r"^@?[A-Za-z0-9_]{5,32}$")
 _PHONE_RE = re.compile(r"^\+?\d{9,15}$")
-_CATEGORIES = ("car", "phone", "rent", "other", "")
+_CATEGORIES = ("car", "phone", "rent", "realestate", "other", "")
+
+_DETAIL_KEYS = ("city", "district", "rooms", "area_m2_min", "floor",
+                "building", "budget_usd", "must_haves", "notes")
 
 
 def data_dir() -> str:
@@ -147,10 +150,16 @@ def waitlist_status() -> dict:
     Never returns contacts: the count is public, the list is not.
     """
     with _LOCK:
-        stored = len(_waitlist_entries())
+        entries = _waitlist_entries()
+        stored = len(entries)
+        by_category: dict = {}
+        for e in entries:
+            cat = str(e.get("category") or "other")
+            by_category[cat] = by_category.get(cat, 0) + 1
     durable = bool(os.environ.get("SAVDO_DATA_DIR", "").strip())
     return {
         "stored": stored,
+        "by_category": by_category,
         "storage": "waitlist.jsonl",
         "durable": durable,
         "note": (
@@ -164,7 +173,7 @@ def waitlist_status() -> dict:
 
 
 def add_waitlist_entry(contact: str, name: str = "", want: str = "",
-                       category: str = "") -> dict:
+                       category: str = "", details: dict | None = None) -> dict:
     """Validate, dedupe and append one waitlist entry.
 
     Returns {"ok", "added", "duplicate", "kind", "stored", "note"}.
@@ -183,6 +192,16 @@ def add_waitlist_entry(contact: str, name: str = "", want: str = "",
         "ts": int(time.time()),
         "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
+    if category == "realestate" and isinstance(details, dict):
+        clean = {}
+        for key in _DETAIL_KEYS:
+            value = details.get(key)
+            if isinstance(value, list):
+                clean[key] = [str(v).strip()[:40] for v in value if str(v).strip()][:8]
+            elif value is not None and str(value).strip():
+                clean[key] = str(value).strip()[:120]
+        if clean:
+            entry["details"] = clean
     with _LOCK:
         entries = _waitlist_entries()
         known = {str(e.get("contact") or "").strip().lower() for e in entries}

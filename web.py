@@ -226,7 +226,9 @@ def _search_form(query: str = "iPhone 15 Pro Max", budget: str = "500", location
         f"<div class='chips'><span class='lbl'>{html.escape(s['try'])}</span>"
         "<button type='button' class='chip' data-q='iPhone 15 Pro Max' data-budget='500'>iPhone 15 Pro Max · $500</button>"
         "<button type='button' class='chip' data-q='iPhone 17 Pro Max' data-budget='500'>iPhone 17 Pro Max · $500</button>"
-        "<button type='button' class='chip' data-q='Cobalt' data-budget='8000'>Cobalt · $8,000</button></div>"
+        "<button type='button' class='chip' data-q='Cobalt' data-budget='8000'>Cobalt · $8,000</button>"
+        f"<button type='button' class='chip' data-q='2 xonali kvartira Toshkent' data-budget='500'>{html.escape(s.get('chip_rent', '2-room rent, Tashkent · $500'))}</button>"
+        f"<a class='chip' href='/realestate' style='text-decoration:none'>{html.escape(s.get('chip_realestate', 'Buy apartment · soon'))}</a></div>"
         "<div class='chips' id='history-chips'></div>"
     )
     form = (
@@ -360,6 +362,10 @@ def render_card_html(card: dict, lang: str = "en") -> str:
             "<form action='/card/pay' method='post' style='margin-top:12px'>"
             f"<input type='hidden' name='card_id' value='{e(card['id'], quote=True)}'>"
             f"<input type='hidden' name='lang' value='{e(lang, quote=True)}'>"
+            f"<p class='line'><strong>{e(s.get('pay_methods', 'Payment methods'))}</strong></p>"
+            f"<p class='line'><label><input type='radio' name='pay_method' value='demo' checked> {e(s.get('pay_demo_now', 'Demo unlock: works now, no real money moves'))}</label></p>"
+            f"<p class='line'><label><input type='radio' name='pay_method' value='click' disabled> {e(s.get('pay_click_soon', 'Click: integration next (demo simulation today)'))}</label></p>"
+            f"<p class='line'><label><input type='radio' name='pay_method' value='payme' disabled> {e(s.get('pay_payme_soon', 'Payme: integration next (demo simulation today)'))}</label></p>"
             f"<button type='submit' class='paybtn'>{e(s.get('card_pay_btn', 'Pay 10% (demo)'))}: {e(card['commission'] or '0')}</button>"
             f"<p class='line'>{e(s.get('card_pay_note', 'Demo payment simulates Click/Payme in the bot. No real money moves. Contact opens after payment, so nobody takes the contact and skips the commission.'))}</p></form>"
         )
@@ -1036,6 +1042,89 @@ def _replay_rows(transcript: list, lang: str = "en") -> str:
     return "".join(rows)
 
 
+def render_realestate_html(lang: str = "en", joined=None) -> str:
+    """Roadmap category page: apartment purchase, in build.
+
+    The structured request form is live and feeds the waitlist with
+    category=realestate; no apartment search runs today and the page
+    says so plainly.
+    """
+    s = get_strings(lang)
+    e = html.escape
+    wl = stats.waitlist_status()
+    re_count = int((wl.get("by_category") or {}).get("realestate", 0))
+    joined_html = ""
+    if joined is True:
+        joined_html = f"<p class='paid-note'>{e(s.get('re_joined', 'You are on the real-estate waitlist.'))}</p>"
+    elif joined is False:
+        joined_html = f"<p class='demo-note'>{e(s['already'])}</p>"
+    elif joined == "invalid":
+        joined_html = f"<p class='demo-note'>{e(s.get('wl_invalid', 'That contact did not validate.'))}</p>"
+    districts = ["Mirzo Ulugbek", "Yunusobod", "Shaykhantahur", "Chilanzar",
+                 "Mirabad", "Yakkasaray", "Olmazor", "Uchtepa", "Sergeli",
+                 "Bektemir", "Yashnobod", "Yangihayot"]
+    district_opts = "".join(f"<option value='{e(d, quote=True)}'>{e(d)}</option>" for d in districts)
+    body = (
+        _header(lang)
+        + f"<p class='eyebrow'><span class='dot'></span>{e(s.get('re_soon', 'Coming soon: in build'))}</p>"
+        + f"<h2>{e(s.get('re_title', 'Buy an apartment with Savdo'))}</h2>"
+        + f"<p class='line'>{e(s.get('re_intro', ''))}</p>"
+        + f"<p class='demo-note'>{e(s.get('re_honest', ''))}</p>"
+        + f"<p class='meta'><strong>{re_count}</strong> {e(s.get('re_count', 'buyers already waiting for real estate'))}.</p>"
+        + joined_html
+        + "<div class='card' style='margin:0'>"
+        + "<form class='wl-form' action='/waitlist' method='post'>"
+        + "<input type='hidden' name='category' value='realestate'>"
+        + f"<input type='hidden' name='lang' value='{e(lang, quote=True)}'>"
+        + f"<label>{e(s['contact'])}<input name='contact' required autocomplete='off' placeholder='{e(s.get('wl_contact_ph', '@username, email, or +998…'), quote=True)}'></label>"
+        + f"<label>{e(s['name_opt'])}<input name='name' autocomplete='name'></label>"
+        + f"<label>{e(s.get('re_city', 'City'))}<input name='re_city' value='Tashkent'></label>"
+        + f"<label>{e(s.get('re_district', 'District'))}<select name='re_district'><option value=''></option>{district_opts}</select></label>"
+        + f"<label>{e(s.get('re_rooms', 'Rooms'))}<select name='re_rooms'><option value=''>1-5</option>"
+        + "".join(f"<option value='{n}'>{n}</option>" for n in (1, 2, 3, 4, 5)) + "</select></label>"
+        + f"<label>{e(s.get('re_area', 'Min area, m²'))}<input name='re_area' inputmode='numeric' placeholder='50'></label>"
+        + f"<label>{e(s.get('re_floor', 'Floor preference'))}<input name='re_floor' placeholder='2-5'></label>"
+        + f"<label>{e(s.get('re_building', 'Building type'))}<select name='re_building'>"
+        + "<option value='any'>Any</option><option value='brick'>Brick</option>"
+        + "<option value='panel'>Panel</option><option value='new'>New build</option></select></label>"
+        + f"<label>{e(s.get('re_budget', 'Budget, USD'))}<input name='re_budget' inputmode='numeric' placeholder='60000'></label>"
+        + f"<fieldset><legend>{e(s.get('re_must', 'Must-haves'))}</legend>"
+        + f"<label><input type='checkbox' name='re_must_elevator' value='1'> {e(s.get('re_must_elevator', 'Elevator'))}</label>"
+        + f"<label><input type='checkbox' name='re_must_renovation' value='1'> {e(s.get('re_must_renovation', 'Renovated'))}</label>"
+        + f"<label><input type='checkbox' name='re_must_docs' value='1'> {e(s.get('re_must_docs', 'Documents ready'))}</label>"
+        + f"<label><input type='checkbox' name='re_must_mortgage' value='1'> {e(s.get('re_must_mortgage', 'Mortgage OK'))}</label></fieldset>"
+        + f"<label>{e(s.get('re_notes', 'Notes (optional)'))}<input name='re_notes'></label>"
+        + f"<button type='submit'>{e(s.get('re_join', 'Join the real-estate waitlist'))}</button>"
+        + "</form></div>"
+        + f"<p><a class='back' href='/'>{e(s.get('proof_try_search', 'Try your own search'))}</a> · <a class='back' href='/proof'>{e(s.get('nav_proof', 'Proof'))}</a></p>"
+    )
+    return _page("Savdo AI: real estate purchase (soon)", body, lang=lang, active="search")
+
+
+def _sources_section(s: dict) -> str:
+    e = html.escape
+    return (
+        "<section class='block reveal'><div class='card' style='margin:0'>"
+        f"<h2>{e(s.get('src_title', 'Sources status'))}</h2>"
+        f"<p class='line'>{e(s.get('src_olx', 'OLX Uzbekistan: live primary source'))}</p>"
+        f"<p class='line'>{e(s.get('src_tg', 'Telegram markets: live'))}</p>"
+        f"<p class='line'>{e(s.get('src_birbir', 'Birbir: degraded'))}</p>"
+        "</div></section>"
+    )
+
+
+def _roadmap_section(s: dict) -> str:
+    e = html.escape
+    return (
+        "<section class='block reveal'><div class='card' style='margin:0'>"
+        f"<p class='eyebrow'><span class='dot'></span>{e(s.get('re_soon', 'Coming soon: in build'))}</p>"
+        f"<h2>{e(s.get('re_card_title', 'Real estate purchase'))}</h2>"
+        f"<p class='line'>{e(s.get('re_card_text', ''))}</p>"
+        f"<p><a class='buy' style='display:inline-flex;padding:12px 18px;border-radius:11px;text-decoration:none;font-weight:700' href='/realestate'>{e(s.get('re_card_btn', 'Join the real-estate waitlist'))}</a></p>"
+        "</div></section>"
+    )
+
+
 def render_home_html(lang: str = "en", joined: bool | None = None,
                      offline_demo: bool = False) -> str:
     s = get_strings(lang)
@@ -1268,6 +1357,7 @@ def render_home_html(lang: str = "en", joined: bool | None = None,
         f"<option value='phone'>{html.escape(s.get('wl_cat_phone', 'Phones'))}</option>"
         f"<option value='car'>{html.escape(s.get('wl_cat_car', 'Cars'))}</option>"
         f"<option value='rent'>{html.escape(s.get('wl_cat_rent', 'Rent'))}</option>"
+        f"<option value='realestate'>{html.escape(s.get('wl_cat_realestate', 'Real estate (soon)'))}</option>"
         f"<option value='other'>{html.escape(s.get('wl_cat_other', 'Other'))}</option></select></label>"
         f"<button type='submit' id='waitlist-btn' data-busy='{html.escape(s.get('wl_sending', 'Joining…'), quote=True)}'>{html.escape(s['join_btn'])}</button>"
         "<p class='form-msg' id='waitlist-msg' role='status' aria-live='polite'></p></form>"
@@ -1279,6 +1369,8 @@ def render_home_html(lang: str = "en", joined: bool | None = None,
         + _activity_section()
         + watch
         + cases
+        + _roadmap_section(s)
+        + _sources_section(s)
         + _pricing_section(s)
         + _trust_section(s)
         + _result_explain_section(s)
@@ -1567,6 +1659,30 @@ class Handler(BaseHTTPRequestHandler):
         if parsed.path == "/proof":
             self._send(pages.render_proof(_page, _header, lang), "text/html; charset=utf-8")
             return
+        if parsed.path == "/realestate":
+            joined_raw = (params.get("joined") or [""])[0]
+            joined = (True if joined_raw == "1" else
+                      False if joined_raw == "0" else
+                      "invalid" if joined_raw == "invalid" else None)
+            self._send(render_realestate_html(lang, joined=joined),
+                       "text/html; charset=utf-8")
+            return
+        if parsed.path == "/api/sources":
+            self._send_json({
+                "ok": True,
+                "sources": {
+                    "olx": {"status": "live", "note": "primary source"},
+                    "telegram": {"status": "live", "note": "channel previews + supervised outreach"},
+                    "birbir": {"status": "degraded",
+                               "note": "site returns 403; runs continue on OLX + Telegram"},
+                },
+            })
+            return
+        if parsed.path == "/api/watcher/status":
+            from search.watcher import watcher_status
+
+            self._send_json({"ok": True, **watcher_status()})
+            return
         if parsed.path == "/seller":
             from seller_content import get_seller_view
 
@@ -1805,16 +1921,41 @@ class Handler(BaseHTTPRequestHandler):
                 form = {k: str(v) for k, v in form.items() if v is not None}
             except (ValueError, UnicodeDecodeError):
                 form = {k: v[0] for k, v in parse_qs(raw.decode("utf-8", "replace")).items()}
+            category = (form.get("category") or "").strip().lower()
+            details = None
+            want = form.get("want", "")
+            if category == "realestate":
+                must = [k for k in ("elevator", "renovation", "docs", "mortgage")
+                        if str(form.get(f"re_must_{k}", "")).strip() in ("1", "on", "true")]
+                details = {
+                    "city": form.get("re_city", ""),
+                    "district": form.get("re_district", ""),
+                    "rooms": form.get("re_rooms", ""),
+                    "area_m2_min": form.get("re_area", ""),
+                    "floor": form.get("re_floor", ""),
+                    "building": form.get("re_building", ""),
+                    "budget_usd": form.get("re_budget", ""),
+                    "must_haves": must,
+                    "notes": form.get("re_notes", ""),
+                }
+                if not want:
+                    bits = [details["rooms"] and f"{details['rooms']} rooms",
+                            details["city"], details["district"],
+                            details["budget_usd"] and f"${details['budget_usd']}"]
+                    want = "Apartment purchase: " + ", ".join(
+                        str(b) for b in bits if b)
             try:
                 result = stats.add_waitlist_entry(
                     form.get("contact", ""), form.get("name", ""),
-                    form.get("want", ""), form.get("category", ""))
+                    want, category, details=details)
             except ValueError as exc:
                 if want_json:
                     self._send_json({"ok": False, "error": str(exc)}, 400)
                     return
                 self.send_response(303)
-                self.send_header("Location", "/?joined=invalid#waitlist")
+                loc = ("/realestate?joined=invalid" if category == "realestate"
+                       else "/?joined=invalid#waitlist")
+                self.send_header("Location", loc)
                 self.send_header("Content-Length", "0")
                 self.end_headers()
                 return
@@ -1834,7 +1975,10 @@ class Handler(BaseHTTPRequestHandler):
                                  "coins_awarded": 50 if result["added"] else 0})
                 return
             self.send_response(303)
-            self.send_header("Location", f"/?joined={'1' if result['added'] else '0'}#waitlist")
+            loc = (f"/realestate?joined={'1' if result['added'] else '0'}"
+                   if category == "realestate"
+                   else f"/?joined={'1' if result['added'] else '0'}#waitlist")
+            self.send_header("Location", loc)
             self.send_header("Content-Length", "0")
             self.end_headers()
             return
@@ -1900,6 +2044,15 @@ def start_web_thread(port: int | None = None) -> ThreadingHTTPServer | None:
                              name="savdo-warm").start()
         except Exception as exc:
             print(f"[warm] could not start warming thread: {type(exc).__name__}: {exc}")
+    # Read-only channel monitoring daemon (SAVDO_WATCHER=0 disables).
+    # It never messages sellers; status shows on /watch.
+    if os.environ.get("SAVDO_WATCHER", "1").strip() != "0":
+        try:
+            from search.watcher import start_watcher_daemon
+
+            start_watcher_daemon(60)
+        except Exception as exc:
+            print(f"[watcher] could not start daemon: {type(exc).__name__}: {exc}")
     return server
 
 

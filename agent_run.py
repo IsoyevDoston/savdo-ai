@@ -175,9 +175,18 @@ def _emit(run: dict, kind: str, title: str, detail: str = "", data: dict | None 
 
 def _category_of(query: str, params: dict) -> str:
     cat = (params.get("category") or "").strip().lower()
-    if cat in ("car", "phone", "rent"):
+    if cat in ("car", "phone", "rent", "realestate"):
         return cat
     q = (query or "").lower()
+    # Apartment PURCHASE intent routes to the honest roadmap category
+    # (in build, waitlist open) instead of rent search. Purchase words
+    # plus a home word; rent words alone still mean rent.
+    _buy_words = ("sotib ol", "sotib olish", "xarid", "купить", "покуп",
+                  "buy", "purchase", "sotiladi", "продается", "продаётся")
+    _home_words = ("kvartira", "квартир", "uy ", "uy,", "hovli", "дом",
+                   "apartment", "flat", "xonali uy", "ko'chmas", "недвижим")
+    if any(w in q for w in _buy_words) and any(w in q for w in _home_words):
+        return "realestate"
     # Rent signals first: "2 xonali" (Uzbek rooms) must never fall
     # through to the phone default, or rent filters (shared, district)
     # silently stop applying.
@@ -581,6 +590,32 @@ def _execute(run: dict, sources=None, seller_factory=None):
               request.summary(), {"request": known, "category": request.category,
                                   "budget_usd": request.budget_usd(),
                                   "must_haves": must_haves})
+
+        # Roadmap category: apartment purchase is in build. No source
+        # is searched and no result is faked; the run ends with an
+        # honest roadmap card and the waitlist path.
+        if request.category == "realestate":
+            _emit(run, "card",
+                  _t(_lang, "re_step_title", "Real estate purchase: in build"),
+                  _t(_lang, "re_step_detail",
+                     "Apartment purchase is on the roadmap and in build. "
+                     "Join the real-estate waitlist and Savdo will run "
+                     "this request when the category opens."),
+                  {"roadmap": True, "cards": [], "best": None,
+                   "budget_gap": None, "waitlist_url": "/realestate"})
+            run["result"] = {
+                "request": req_dict,
+                "funnel": {"seen": 0, "text_match": 0, "confirmed": 0, "agreed": 0},
+                "sources": {}, "cards": [],
+                "search": {"query": request.query_text(),
+                           "budget_usd": request.budget_usd(),
+                           "sources": {}, "results": []},
+                "budget_gap": None, "price_band": None,
+                "roadmap": True, "waitlist_url": "/realestate",
+            }
+            run["finished_at"] = time.time()
+            run["status"] = "done"
+            return
 
         # 2. Searching ------------------------------------------------------
         # Each source gets a hard deadline (SOURCE_TIMEOUT_S) and one
