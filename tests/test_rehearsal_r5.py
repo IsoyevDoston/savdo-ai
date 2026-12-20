@@ -121,11 +121,22 @@ def test_best_selection_identical_for_shuffled_source_order():
             sync=True)
         best = _best(run)
         assert best is not None
-        outcomes.append((best["url"], best["agreed_price_uzs"],
+        # Agreed-card URLs are gated until payment (judge R6); the
+        # card id (derived from the URL) carries the tiebreaker.
+        assert best["url"] is None and best["url_gated"] is True
+        outcomes.append((best["id"], best["agreed_price_uzs"],
                          best["savings_uzs"], best["commission_uzs"]))
     assert len(set(outcomes)) == 1, outcomes
-    # The URL tiebreaker picks the lexicographically first twin.
-    assert outcomes[0][0] == "https://example.test/iphone15-a"
+    # The URL tiebreaker picks the lexicographically first twin:
+    # its card id is the sha1 of the iphone15-a URL.
+    from search.funnel import _card_id
+    from search.normalize import Listing
+    from search.requests import BuyerRequest
+
+    twin = Listing(source="fixture", title="iPhone 15 Pro Max 256 GB",
+                   url="https://example.test/iphone15-a")
+    req = BuyerRequest(category="phone", model="iPhone 15 Pro Max")
+    assert outcomes[0][0] == _card_id(req, twin)
 
 
 def test_ranking_identical_for_shuffled_input():

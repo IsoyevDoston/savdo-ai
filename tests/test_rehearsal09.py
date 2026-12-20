@@ -209,7 +209,9 @@ def test_handoff_only_for_questions_not_specs_statements():
     engine = HaggleEngine(item="Cobalt", max_price=105_000_000, lang="uz")
     engine.start()
     _text, state, _ping = engine.reply("Hujjatlari tayyor, narxi 100 000 000")
-    assert state is State.ACCEPT  # under max: documents statement does not block the deal
+    assert state is State.COUNTER  # under max: price decides, haggle continues (judge R6)
+    _text, state, _ping = engine.reply("100 000 000, oxirgisi")
+    assert state is State.ACCEPT  # final sub-budget price closes the deal
     engine = HaggleEngine(item="Cobalt", max_price=105_000_000, lang="uz")
     engine.start()
     text, state, ping = engine.reply("Yetkazib berish bormi?")

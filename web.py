@@ -1467,7 +1467,7 @@ def render_home_html(lang: str = "en", joined: bool | None = None,
     cases = (
         "<section class='block reveal' id='cases'>"
         f"<div class='sec-head'><div class='sec-kicker'>{html.escape(s.get('cases_kicker', 'Real cases'))}</div>"
-        f"<h2 class='big'>{html.escape(s.get('cases_title', 'Real listings. Real prices. Real savings.'))}</h2>"
+        f"<h2 class='big'>{html.escape(s.get('cases_title', 'Real listings. Real prices. Honest savings math.'))}</h2>"
         f"<p class='lede'>{html.escape(s.get('cases_sub', ''))}</p></div>"
         "<div class='total-band'>"
         f"<div><b>{fmt_usd(total_saved)}</b><br><span>{html.escape(s.get('cases_total_saved', 'saved across these cases'))}</span></div>"

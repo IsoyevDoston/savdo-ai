@@ -191,7 +191,7 @@ def test_conversation_accept_uses_agreed_price():
     writer = fake_writer("Kelishdik, 3 400 000. Qachon ko'rishamiz?")
     conv = SellerConversation(task, writer=writer)
     conv.opening_message()
-    action = conv.on_seller_message("Mayli, 3 400 000 ga beraman")
+    action = conv.on_seller_message("Mayli, 3 400 000 ga beraman, oxirgisi")
     assert action.state is State.ACCEPT
     # Humanized accept: casual letters, agreed price untouched.
     assert action.reply_to_seller == "Keliwdik, 3 400 000. Qacon koriwamiz?"
