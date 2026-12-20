@@ -97,8 +97,13 @@ Approve #N?  [ ] Yes  [ ] No  [ ] Change budget/message
 - **Seller replies**: continue the engine flow; answer only what
   the engine decides. Anything personal or off-script: hand off
   to David, do not improvise.
-- **No reply**: wait. No second message the same day. Mark
-  "no reply" in the log after 24 hours.
+- **No reply**: the run records a silence plan in the proof log
+  (`followup_plan`): exactly ONE polite follow-up after 24 hours
+  (configurable, `SAVDO_SILENCE_FOLLOWUP_HOURS`), sent by the
+  scheduled outreach cycle, never twice. If the seller is still
+  silent after a second 24-hour window, the conversation closes
+  silently with no third message. The follow-up restates the last
+  offer only if it is within the buyer max.
 - **Seller says no / final price above budget**: one polite exit
   message, then silence. Never argue, never re-offer above cap.
 - **Seller angry or asks to stop**: apologize once, stop, mark
