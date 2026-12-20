@@ -46,6 +46,11 @@ _CAR_MODELS = {
     "accent": "Accent", "акцент": "Accent", "elantra": "Elantra", "элантра": "Elantra",
     "niva": "Niva", "нива": "Niva", "vesta": "Vesta", "веста": "Vesta",
     "granta": "Granta", "гранта": "Granta", "priora": "Priora", "приора": "Priora",
+    # Seller misspellings seen on OLX titles (round-3 rehearsal).
+    "lacceti": "Lacetti", "laketti": "Lacetti", "kobalt": "Cobalt",
+    "neksiya": "Nexia", "jentra": "Gentra", "malibo": "Malibu",
+    "kaptiiva": "Captiva", "treker": "Tracker", "oniks": "Onix",
+    "damas": "Damas", "epika": "Epica", "kruz": "Cruze",
 }
 
 

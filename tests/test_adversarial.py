@@ -225,3 +225,42 @@ if __name__ == "__main__":
             print(f"ERROR {name}: {type(exc).__name__}: {exc}")
     print(f"\n{len(tests) - failed}/{len(tests)} passed")
     sys.exit(1 if failed else 0)
+
+
+def test_car_model_strictness_nexia_is_not_cobalt():
+    """Round-3 deepening: model mismatch fails the car filter."""
+    from search.characteristics import classify, extract_characteristics
+    from search.requests import BuyerRequest
+    req = BuyerRequest(category="car", make="Chevrolet", model="Cobalt",
+                       year_min=2024, transmission="automatic")
+    nexia = extract_characteristics("Chevrolet Nexia 3 2024 avtomat 35000 km")
+    v = classify(nexia, req)
+    assert v.detail.get("model") == "fail"
+    cobalt = extract_characteristics("Chevrolet Cobalt 2024 avtomat 35000 km")
+    v2 = classify(cobalt, req)
+    assert v2.detail.get("model") == "ok"
+    from search.sources.telegram_channels import post_matches
+    assert not post_matches("Chevrolet Nexia 3 sotiladi 2024", "Chevrolet Cobalt")
+    assert post_matches("Chevrolet Cobalt sotiladi 2024", "Chevrolet Cobalt")
+
+
+def test_clarify_phase_firm_price_above_max_walks_away():
+    """Seller repeats an above-max price during clarification: polite
+    walk-away, never a stall into handoff, never an over-max offer."""
+    from bot.seller import SellerConversation
+    from bot.store import HaggleTask, TaskStatus
+    from search.characteristics import extract_characteristics
+    chars = extract_characteristics("Chevrolet Lacceti 1.6 2020 avtomat")
+    assert chars.car_model == "Lacetti"  # seller misspelling still resolves
+    task = HaggleTask(
+        buyer_id=0, seller="olx:test",
+        item="Chevrolet Lacetti", max_price=90_000_000, lang="uz",
+        listing_text="Chevrolet Lacceti 1.6 2020 avtomat",
+        request={"category": "car", "make": "Chevrolet", "model": "Lacetti",
+                 "year_min": 2019, "transmission": "automatic",
+                 "paint": "no_paint"})
+    conv = SellerConversation(task)
+    conv.on_seller_message("95 000 000, oxirgi narx")
+    conv.on_seller_message("95 000 000")
+    assert task.status == TaskStatus.WALKED_AWAY
+    assert task.agreed_price is None

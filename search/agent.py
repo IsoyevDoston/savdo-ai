@@ -26,12 +26,23 @@ def source_label(source: str) -> str:
     return _SOURCE_LABEL.get(source, source)
 
 
+def _url_ad_id(url: str) -> str:
+    """OLX-style numeric ad id from a listing URL ('' when absent)."""
+    m = re.search(r"(\d{6,})", url or "")
+    return m.group(1) if m else ""
+
+
 def dedupe(listings):
     seen_urls: set[str] = set()
     seen_keys: set[tuple] = set()
     out = []
     for listing in listings:
-        key = (listing.title.strip().lower()[:60], listing.price_usd)
+        # Same ad reposted under a new title still carries its ad id;
+        # title+price alone let a Cobalt twin through (round-3 flag).
+        ad_id = _url_ad_id(listing.url)
+        key = ("ad", ad_id) if ad_id else (
+            listing.title.strip().lower()[:60],
+            listing.price_uzs or listing.price_usd)
         if listing.url and listing.url in seen_urls:
             continue
         if key in seen_keys:

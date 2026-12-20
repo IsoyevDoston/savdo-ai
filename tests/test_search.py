@@ -352,3 +352,20 @@ if __name__ == "__main__":
             print(f"FAIL {name}: {exc}")
     print(f"\n{len(tests) - failed}/{len(tests)} passed")
     sys.exit(1 if failed else 0)
+
+
+def test_dedupe_same_ad_id_different_title():
+    """Round-3: same OLX ad id under two titles dedupes to one listing."""
+    from search.agent import dedupe
+    from search.normalize import Listing
+    a = Listing(source="olx", title="Chevrolet Cobalt 2024",
+                url="https://www.olx.uz/d/obyavlenie/cobalt-ID1234567.html",
+                price_usd=9500, price_uzs=121_600_000)
+    b = Listing(source="olx", title="Cobalt srochno sotiladi",
+                url="https://www.olx.uz/d/obyavlenie/cobalt-ID1234567.html?utm=1",
+                price_usd=9500, price_uzs=121_600_000)
+    c = Listing(source="olx", title="Chevrolet Cobalt 2023",
+                url="https://www.olx.uz/d/obyavlenie/cobalt-ID7654321.html",
+                price_usd=9000, price_uzs=115_200_000)
+    out = dedupe([a, b, c])
+    assert len(out) == 2

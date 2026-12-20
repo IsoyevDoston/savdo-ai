@@ -22,7 +22,7 @@ from dataclasses import dataclass, field
 
 from .condition import extract_battery_pct, extract_ram_gb, extract_storage_gb
 from .normalize import Listing
-from .requests import BuyerRequest
+from .requests import BuyerRequest, _CAR_MODELS
 
 _YEAR_RE = re.compile(r"\b(19\d\d|20\d\d)\b")
 _MILEAGE_RES = [
@@ -163,6 +163,7 @@ class Characteristics:
     model_seen: bool = False        # a phone model pattern was found in text
     model_brand: str = ""           # phone: iphone | samsung | redmi | ...
     model_generation: str = ""      # phone: 15 | s24 | note13 | ...
+    car_model: str = ""             # car: canonical model (Cobalt, Nexia, ...)
 
     def get(self, name: str):
         return getattr(self, name, None)
@@ -314,6 +315,8 @@ def extract_characteristics(text: str) -> Characteristics:
     chars.model_suffix = suffix
     chars.model_seen = seen
     chars.model_brand, chars.model_generation = extract_model_signature(low)
+    chars.car_model = next(
+        (v for k, v in _CAR_MODELS.items() if re.search(rf"\b{re.escape(k)}\b", low)), "")
     return chars
 
 
@@ -419,6 +422,16 @@ def classify(chars: Characteristics, request: BuyerRequest) -> FilterVerdict:
         detail[name] = verdict
 
     if request.category == "car":
+        # Model strictness: a Nexia is never a Cobalt, however well the
+        # other characteristics fit (round-3 adversarial finding).
+        req_model = (request.model or "").strip()
+        if req_model:
+            if not chars.car_model:
+                check("model", "missing")
+            elif chars.car_model.lower() != req_model.lower():
+                check("model", "fail")
+            else:
+                check("model", "ok")
         if chars.year is None:
             check("year", "missing")
         elif (request.year_min and chars.year < request.year_min) or \

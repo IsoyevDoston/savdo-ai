@@ -75,6 +75,18 @@ def _query_terms(query: str) -> list[str]:
 
 _STRICT_TERMS = {"max", "pro", "ultra", "plus", "mini", "fe"}
 
+# Car model names are distinctive: "Chevrolet Cobalt" must never match a
+# Nexia listing just because the brand word hit (round-3 finding).
+_MODEL_TERMS = {
+    "cobalt", "кобальт", "nexia", "нексия", "spark", "спарк", "matiz", "матиз",
+    "lacetti", "лачетти", "gentra", "джентра", "malibu", "малибу", "captiva",
+    "каптива", "tracker", "трекер", "onix", "оникс", "damas", "дамас", "tico",
+    "тико", "epica", "эпика", "cruze", "круз", "camry", "камри", "corolla",
+    "королла", "rio", "рио", "solaris", "солярис", "accent", "акцент",
+    "elantra", "элантра", "niva", "нива", "vesta", "веста", "granta",
+    "гранта", "priora", "приора",
+}
+
 
 def post_matches(text: str, query: str) -> bool:
     """Distinctive terms present: numbers and model suffixes are strict
@@ -84,7 +96,7 @@ def post_matches(text: str, query: str) -> bool:
     if not terms:
         return False
     for t in terms:
-        if (t.isdigit() or t in _STRICT_TERMS) and t not in low:
+        if (t.isdigit() or t in _STRICT_TERMS or t in _MODEL_TERMS) and t not in low:
             return False
     hits = sum(1 for t in terms if t in low)
     return hits >= max(1, len(terms) - 1)

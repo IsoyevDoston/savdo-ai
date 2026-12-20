@@ -214,6 +214,25 @@ class SellerConversation:
 
         if self._phase == "clarify" and self.request is not None:
             self.task.transcript.append(("seller", text))
+            # Price decides even mid-clarification: a seller who repeats
+            # a firm price above the buyer max ends the conversation
+            # politely instead of stalling into a handoff.
+            from engine.haggle import parse_price as _pp, plausible_seller_price as _plaus
+            _probe = _pp(text)
+            if _probe is not None and _plaus(_probe, self.engine.max_price) \
+                    and _probe > self.engine.max_price:
+                self._above_max_mentions = getattr(self, "_above_max_mentions", 0) + 1
+                if self._above_max_mentions >= 2:
+                    reply = humanize_message(polite_exit(self.engine.lang),
+                                             language=self.engine.lang)
+                    self.task.transcript.append(("bot", reply))
+                    self.task.status = TaskStatus.WALKED_AWAY
+                    ping = (f"{self.task.item}: seller holds at "
+                            f"{_probe:,} so'm, above your max "
+                            f"{self.engine.max_price:,}. The bot left politely.")
+                    self.task.transcript.append(("ping", ping))
+                    return SellerAction(reply_to_seller=reply, ping_buyer=ping,
+                                        state=State.WALK_AWAY)
             verdict = apply_seller_answer(self.chars, self.request, text)
             if verdict.status == "fails":
                 reply = humanize_message(polite_exit(self.engine.lang),
