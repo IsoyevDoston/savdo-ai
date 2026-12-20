@@ -317,11 +317,11 @@ def extract_characteristics(text: str) -> Characteristics:
 _PHONE_MODEL_RE = re.compile(
     r"(?:iphone|айфон|samsung|galaxy|redmi|poco|pixel|honor|realme|oppo|vivo)\s*\w*\s*\d+", re.I)
 _SUFFIX_RES = [
-    ("pro max", re.compile(r"pro\s*max", re.I)),
-    ("pro", re.compile(r"(?:\b|\d)pro\b", re.I)),
-    ("ultra", re.compile(r"(?:\b|\d)ultra\b", re.I)),
-    ("mini", re.compile(r"(?:\b|\d)mini\b", re.I)),
-    ("plus", re.compile(r"(?:\b|\d)plus\b", re.I)),
+    ("pro max", re.compile(r"pro\s*max|про\s*макс", re.I)),
+    ("pro", re.compile(r"(?:\b|\d)(?:pro|про)\b", re.I)),
+    ("ultra", re.compile(r"(?:\b|\d)(?:ultra|ультра)\b", re.I)),
+    ("mini", re.compile(r"(?:\b|\d)(?:mini|мини)\b", re.I)),
+    ("plus", re.compile(r"(?:\b|\d)(?:plus|плюс)\b", re.I)),
     ("fe", re.compile(r"\bfe\b", re.I)),
 ]
 

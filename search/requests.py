@@ -312,14 +312,23 @@ class BuyerRequest:
                 req.city = canonical
                 break
 
-        # phone?
+        # phone? Russian/Cyrillic brand words normalize to the Latin
+        # model names sellers also use ("Айфон 15 Про Макс" -> iPhone).
+        low_phone = low
+        for cyr, lat in (("айфон", "iphone"), ("самсунг", "samsung"),
+                         ("галакси", "galaxy"), ("редми", "redmi"),
+                         ("поко", "poco"), ("пиксель", "pixel"),
+                         ("про макс", "pro max"), ("про", "pro"),
+                         ("макс", "max"), ("ультра", "ultra"),
+                         ("мини", "mini"), ("плюс", "plus")):
+            low_phone = re.sub(rf"\b{re.escape(cyr)}\b", lat, low_phone)
         phone_m = re.search(
             r"\b(iphone\s*\d+(?:\s*(?:pro\s*max|pro|plus|mini|fe))?"
             r"|samsung\s*(?:galaxy\s*)?(?:[sazm]\s?\d{1,2}|fold\s*\d|flip\s*\d)(?:\s*(?:ultra|plus|fe))?"
             r"|galaxy\s*(?:[sazm]\s?\d{1,2})(?:\s*(?:ultra|plus|fe))?"
             r"|redmi\s*(?:note\s*)?\d+(?:\s*(?:pro|plus))?"
             r"|poco\s*[a-z]?\d+(?:\s*(?:pro|ultra))?"
-            r"|pixel\s*\d+(?:\s*(?:pro|a))?)\b", low)
+            r"|pixel\s*\d+(?:\s*(?:pro|a))?)\b", low_phone)
         rent_m = re.search(r"(\d)\s*(?:xonali|комнат\w*|rooms?)\b", low)
         car_model = next((v for k, v in _CAR_MODELS.items() if re.search(rf"\b{re.escape(k)}\b", low)), "")
         car_make = next((v for k, v in _CAR_MAKES.items() if re.search(rf"\b{re.escape(k)}\b", low)), "")

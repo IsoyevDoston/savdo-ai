@@ -282,6 +282,16 @@ def test_bare_storage_parsing_filter_and_clarify():
     assert classify(characteristics_of(wrong), request).status == "fails"
 
 
+def test_russian_phone_query_parses_and_filters_generation():
+    req = BuyerRequest.parse_free_text("Айфон 15 Про Макс 256")
+    assert req.category == "phone" and req.model == "iPhone 15 Pro Max", req.model
+    assert req.storage_gb == 256 and req.lang == "ru"
+    older = _listing("айфон 12 про сотилади 256", price_usd=300)
+    assert classify(characteristics_of(older), req).status == "fails"
+    right = _listing("Айфон 15 Про Макс 256 батарея 95%", price_usd=480)
+    assert classify(characteristics_of(right), req).status == "matches"
+
+
 # -- iPhone 17 Pro Max $500 budget gap ---------------------------------
 
 def test_iphone17_gap_no_fake_deal_accessory_excluded():
