@@ -15,6 +15,15 @@ import urllib.request
 
 BASE = os.environ.get("SAVDO_BASE_URL", "").rstrip("/")
 
+try:
+    import pytest
+
+    pytestmark = pytest.mark.skipif(
+        not BASE, reason="SAVDO_BASE_URL not set (live MCP test)"
+    )
+except ImportError:  # script mode without pytest: __main__ guard below skips
+    pytestmark = None
+
 PARTS_RE = re.compile(
     r"запчаст|fara|диск|disk|shina|шина|bumper|бампер|komplekt|комплект|"
     r"parts/accessory|not a car",
