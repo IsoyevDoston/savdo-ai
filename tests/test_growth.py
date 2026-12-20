@@ -161,9 +161,10 @@ def test_channel_calendar_has_seven_days_and_labels():
 def test_mentor_qa_has_ten_questions_with_evidence():
     text = read("docs/MENTOR-QA-DEC20.md")
     questions = re.findall(r"^## Q(\d+)\.", text, re.M)
-    assert questions == [str(n) for n in range(1, 11)], questions
-    assert text.count("**20-second answer:**") == 10
-    assert text.count("**Evidence:**") == 10
+    # Q1-Q10 core set plus Q11-Q15 from the round 6 judge simulation.
+    assert questions == [str(n) for n in range(1, 16)], questions
+    assert text.count("**20-second answer:**") == 15
+    assert text.count("**Evidence:**") == 15
     for needle in ("6,712,881", "671,329", "41,431", "79", "10.00%",
                    "scripts/verify_numbers.py"):
         assert needle in text, needle

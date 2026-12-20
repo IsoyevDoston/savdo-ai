@@ -238,3 +238,14 @@ Demo uch marta takrorlandi: raqamlar har safar bir xil (iPhone 5 670 000, Cobalt
 
 EN: Final pre-demo checks done. The watcher now matches new posts to buyer requests and shows alert cards (read-only, never messages sellers). A seller who says stop is recorded and never contacted again. The demo was rehearsed three times with identical numbers. 536 automated tests green. Demo today at 18:00.
 ```
+
+## (m) Round 6 judge-simulation update
+
+```
+Hakam simulyatsiyasi tugadi: jonli sayt hujumlar bilan tekshirildi.
+Endi savdo byudjetdan past taklifni darhol qabul qilmaydi: qarshi taklif beradi.
+Kelishilgan bitimda e'lon havolasi ham aloqa bilan birga to'lovdan keyin ochiladi.
+563 ta avtomat test yashil. Demo bugun 18:00 da.
+
+EN: Judge simulation done: the live site was attack-tested. The engine now counters sub-budget offers instead of accepting instantly, and agreed-deal listing links open with the contact after payment. 563 automated tests green. Demo today at 18:00.
+```
