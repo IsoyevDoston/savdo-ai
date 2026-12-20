@@ -115,7 +115,7 @@ EN: Prepayment was requested, so we stopped. LIVE. The {item} seller asked for m
 Bugun 18:00 da demo.
 Savdo jonli ishlaydi: qidiruv, tekshiruv, savdolashish, eng yaxshi karta.
 Keling va ko'ring: savdo-ai-production.up.railway.app/demo
-Video ham shu yerda, 66 soniya. Savollar bo'lsa shu kanalga yozing.
+Video ham shu yerda, 72 soniya. Savollar bo'lsa shu kanalga yozing.
 
 EN: Demo today at 18:00. Watch Savdo work live: search, filter, haggle, best card. Try it here: savdo-ai-production.up.railway.app/demo
 ```
