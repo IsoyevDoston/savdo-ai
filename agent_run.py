@@ -169,34 +169,121 @@ def _category_of(query: str, params: dict) -> str:
     return "phone"
 
 
+def parse_must_haves(text: str, category: str) -> dict:
+    """Onboarding step 3 free text -> structured constraints.
+
+    "256GB, battery 85%+, never opened" -> storage/battery/repair.
+    "automatic, under 80 ming km, no paint" -> gearbox/mileage/paint.
+    "2 rooms" -> rooms. Unrecognized words are ignored, never guessed.
+    """
+    import re
+
+    low = (text or "").lower()
+    out: dict = {}
+    if not low.strip():
+        return out
+    m = re.search(r"(\d{2,4})\s*(gb|гб)", low)
+    if m:
+        out["storage_gb"] = m.group(1)
+    m = re.search(r"(?:battery|batareya|батарея|аккум\w*)\s*(?:≥|>=|at least|dan yuqori|от)?\s*(\d{2,3})\s*%|(\d{2,3})\s*%\s*(?:battery|batareya|батарея)", low)
+    if m:
+        out["battery_min_pct"] = m.group(1) or m.group(2)
+    if any(w in low for w in ("never opened", "not opened", "ochilmagan", "не вскрывался", "не вскрывали", "no repair", "tamirlanmagan")):
+        out["repair"] = "never_opened"
+    m = re.search(r"(\d{1,3})\s*(ming|тыс\.?|k)\s*(km|км)", low)
+    if m:
+        out["max_mileage_km"] = str(int(m.group(1)) * 1000)
+    else:
+        m = re.search(r"(\d{4,6})\s*(km|км)", low)
+        if m:
+            out["max_mileage_km"] = m.group(1)
+    if any(w in low for w in ("automatic", "avtomat", "автомат")):
+        out["transmission"] = "automatic"
+    elif any(w in low for w in ("manual", "mexanika", "механика")):
+        out["transmission"] = "manual"
+    if any(w in low for w in ("no paint", "kraska yo'q", "kraskasiz", "без краски", "не крашена")):
+        out["paint"] = "no_paint"
+    m = re.search(r"\b(20\d{2})\s*[-–]\s*(20\d{2})\b", low)
+    if m:
+        out["year_min"], out["year_max"] = m.group(1), m.group(2)
+    if category == "rent":
+        m = re.search(r"(\d)\s*(rooms?|xonali|комнат)", low)
+        if m:
+            out["rooms"] = m.group(1)
+    return out
+
+
 def build_request(params: dict) -> BuyerRequest:
-    """Agent Console input (free text + budget) -> structured request."""
-    q = (params.get("q") or params.get("query") or "").strip()
-    budget_raw = str(params.get("budget") or "").strip()
+    """Agent Console input (free text + budget) -> structured request.
+
+    Free text is parsed as a buyer request first ("Cobalt 2024 avtomat
+    120 mln" -> model Cobalt, year 2024, automatic, 120 mln), so the
+    marketplace search query is the model name, not the whole sentence.
+    Onboarding must-haves fill fields next; explicit structured params
+    (UI tabs, warm cache, structured form fields) override both.
+    """
+    q = str(params.get("q") or params.get("query") or "").strip()
     category = _category_of(q, params)
-    merged = dict(params)
-    merged["category"] = category
-    if category == "phone" and not merged.get("model"):
-        merged["model"] = q
-    if category == "car" and not merged.get("model"):
-        merged["model"] = q
-    # Free-text console constrains only what the buyer stated; damage
-    # flags still demote listings from "best option" (see funnel).
-    if category == "rent" and not merged.get("rooms"):
-        merged["rooms"] = "2"
-    # Console sends budget_usd; the structured form sends budget in
-    # mln UZS (from_params handles that). USD wins when present.
+
+    req = BuyerRequest.parse_free_text(q) if q else BuyerRequest()
+    req.category = category
+    req.raw_text = q
+
+    must = parse_must_haves(str(params.get("must_haves") or ""), category)
+    effective = dict(must)
+    for key, value in params.items():
+        if value is not None and str(value).strip() != "":
+            effective[key] = value
+    effective["category"] = category
+
+    def _present(name):
+        value = effective.get(name)
+        return value is not None and str(value).strip() != ""
+
+    if _present("make"):
+        req.make = str(effective["make"]).strip()
+    if _present("model"):
+        req.model = str(effective["model"]).strip()
+    elif category in ("phone", "car") and not req.model and q:
+        req.model = q
+
+    structured = BuyerRequest.from_params(effective)
+    for name in ("year_min", "year_max", "max_mileage_km", "storage_gb",
+                 "ram_gb", "battery_min_pct", "rooms", "min_area_sqm",
+                 "floor"):
+        if _present(name) or (name == "max_mileage_km" and _present("mileage")):
+            setattr(req, name, getattr(structured, name))
+    if _present("transmission"):
+        req.transmission = structured.transmission
+    if _present("fuel"):
+        req.fuel = structured.fuel
+    if _present("paint"):
+        req.paint = structured.paint
+    if _present("repair"):
+        req.repair = structured.repair
+    if _present("district"):
+        req.district = structured.district
+    if _present("furnished"):
+        req.furnished = structured.furnished
+    if _present("shared_ok") or _present("shared"):
+        req.shared_ok = structured.shared_ok
+    if _present("city") or _present("location"):
+        req.city = structured.city
+    if _present("lang"):
+        req.lang = structured.lang
+
+    # Budget precedence: budget_usd (console) > budget_uzs > budget
+    # (mln UZS in the structured form) > budget parsed from free text.
     usd_raw = str(params.get("budget_usd") or "").replace(",", "").strip()
     if usd_raw:
         from search.normalize import uzs_per_usd
         try:
-            merged["budget_uzs"] = str(int(round(float(usd_raw) * uzs_per_usd())))
-            merged.pop("budget", None)
+            req.budget_uzs = int(round(float(usd_raw) * uzs_per_usd()))
         except ValueError:
             pass
-    req = BuyerRequest.from_params(merged)
+    elif _present("budget_uzs") or _present("budget"):
+        req.budget_uzs = structured.budget_uzs
     return req
-
 
 def _execute(run: dict, sources=None, seller_factory=None):
     from engine.flow import FlowResult, run_flow
@@ -214,9 +301,13 @@ def _execute(run: dict, sources=None, seller_factory=None):
         req_dict = request.to_dict()
         run["summary"] = request.summary()
         known = {k: v for k, v in req_dict.items() if v not in (None, "", [], 0)}
+        must_haves = str(params.get("must_haves") or "").strip()[:200]
+        if must_haves:
+            known["must_haves"] = must_haves
         _emit(run, "understanding", "Understanding your request",
               request.summary(), {"request": known, "category": request.category,
-                                  "budget_usd": request.budget_usd()})
+                                  "budget_usd": request.budget_usd(),
+                                  "must_haves": must_haves})
 
         # 2. Searching ------------------------------------------------------
         # Each source gets a hard deadline (SOURCE_TIMEOUT_S) and one
@@ -250,6 +341,12 @@ def _execute(run: dict, sources=None, seller_factory=None):
         # 3. Filtering ------------------------------------------------------
         for listing in listings:
             extract_condition(listing)
+        try:
+            from search.rank import below_market_listings
+
+            bait_ids = below_market_listings(listings, query=request.query_text())
+        except ImportError:  # rank helper not present in this build
+            bait_ids = set()
         factory = seller_factory or _default_seller_factory
         flows, text_match = [], 0
         verdict_rows = []
@@ -267,14 +364,25 @@ def _execute(run: dict, sources=None, seller_factory=None):
                     verdict_rows.append({"title": listing.title, "verdict": "fails",
                                          "why": "parts/motorcycle, not a car"})
                     continue
-            from search.funnel import _is_service_title
-            if request.category == "phone" and _is_service_title(listing):
+            try:
+                from search.funnel import is_phone_accessory
+            except ImportError:  # helper not present in this build
+                is_phone_accessory = lambda _l: False
+            if request.category == "phone" and is_phone_accessory(listing):
                 flows.append(FlowResult(
                     listing=listing, verdict_status="fails", outcome="filter_fail",
                     seller_price_uzs=listing.price_uzs, chars=chars,
-                    transcript=[("system", "Filter: unlock/repair service, not a phone for sale. No haggle.")]))
+                    transcript=[("system", "Filter: accessory/service/part or bait price, not a phone for sale. No haggle.")]))
                 verdict_rows.append({"title": listing.title, "verdict": "fails",
-                                     "why": "unlock/repair service"})
+                                     "why": "accessory/service, not a phone"})
+                continue
+            if id(listing) in bait_ids:
+                flows.append(FlowResult(
+                    listing=listing, verdict_status="fails", outcome="filter_fail",
+                    seller_price_uzs=listing.price_uzs, chars=chars,
+                    transcript=[("system", "Filter: price far below market (likely installment or part payment). Verify the full price with the seller. No haggle.")]))
+                verdict_rows.append({"title": listing.title, "verdict": "fails",
+                                     "why": "far below market, verify full price"})
                 continue
             verdict = classify(chars, request)
             if verdict.status == "fails":
@@ -364,7 +472,10 @@ def _execute(run: dict, sources=None, seller_factory=None):
             cards.append(make_card(request, flow, status=status))
         register_cards(cards)
         card_dicts = [c.to_dict() for c in cards]
-        best = card_dicts[0] if card_dicts else None
+        # Only a clean agreed card may be called "best". A flagged,
+        # unconfirmed or no-deal card first in the list is not a best
+        # option, and the step must say so honestly.
+        best = next((c for c in card_dicts if c["status"] == "best"), None)
         _emit(run, "card", "Your best option is ready" if best else "No deal inside budget yet",
               (f"{best['title']} · saves {best['savings_uzs']:,} so'm" if best
                else "Savdo keeps watching and writes first when a match appears."),
@@ -374,7 +485,9 @@ def _execute(run: dict, sources=None, seller_factory=None):
         # rank the listings this run already fetched (no second fetch).
         from search import ranked_to_dicts
         from search.rank import rank_listings
-        ranked = rank_listings(listings, request.budget_usd())[:12]
+        ranked = rank_listings(listings, request.budget_usd(),
+                               buyer_location=request.city,
+                               query=request.query_text(), top_n=12)
         search = {
             "query": request.query_text(),
             "budget_usd": request.budget_usd(),

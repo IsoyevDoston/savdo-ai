@@ -505,6 +505,84 @@ html:not(.anim) .reveal{opacity:1;transform:none}
 .act-pipe .act-when{color:#c9c2b4}
 .act-when{display:block;color:var(--muted);font-size:12.5px;margin-top:3px}
 .act-empty{color:var(--muted)}
+/* sellable: onboarding, pricing, trust, waitlist */
+.onboard{position:relative;margin:0 0 14px}
+.onboard .o-kicker{font-size:12px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#ffb59d;margin-bottom:10px}
+.osteps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ostep{display:flex;gap:9px;align-items:flex-start;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px 12px;font-size:13px;font-weight:700;color:#cfc8ba;line-height:1.35}
+.ostep .onum{flex:0 0 auto;width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff}
+.ostep.done{color:#fff;border-color:rgba(242,118,46,.6)}
+.ostep.done .onum{background:var(--grad);border-color:transparent}
+.obar{height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:10px}
+.obar i{display:block;height:100%;width:0;border-radius:99px;background:var(--grad);transition:width .5s ease}
+.onboard .o-hint{color:#b9b2a6;font-size:12.5px;margin:8px 2px 0}
+.agent-must{grid-column:1/-1}
+.pricing-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:20px;align-items:start}
+.price-card{background:#fff;border:1px solid var(--border-soft);border-radius:var(--r3);padding:24px;box-shadow:var(--shadow-md)}
+.price-big{font-size:clamp(30px,4.4vw,44px);font-weight:850;letter-spacing:-1.4px;line-height:1.05}
+.price-big .accent{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ex-grid{display:grid;gap:12px;margin-top:16px}
+.ex-card{background:var(--surface2);border:1px solid var(--border-soft);border-radius:16px;padding:16px}
+.ex-card h3{margin:0 0 10px;font-size:15.5px}
+.ex-rows{display:grid;gap:6px;font-size:14.5px}
+.ex-rows .r{display:flex;justify-content:space-between;gap:12px}
+.ex-rows .r span{color:var(--muted)}
+.ex-rows .r b{text-align:right;overflow-wrap:anywhere}
+.ex-rows .r.save b{color:var(--green-dark)}
+.ex-rows .r.fee b{color:var(--red-dark)}
+.calc{background:linear-gradient(160deg,#211d17,#171512 60%,#1d1712);color:#f5f1ea;border-radius:var(--r3);padding:24px;box-shadow:var(--shadow-lg)}
+.calc h3{margin:0 0 6px;font-size:20px}
+.calc .cnote{color:#b9b2a6;font-size:13.5px;margin:0 0 16px}
+.calc label{display:block;font-size:13px;font-weight:700;color:#cfc8ba;margin:0 0 12px}
+.calc input{width:100%;margin-top:6px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:#fff;border-radius:14px;padding:14px 15px;font-size:17px;font-family:inherit;min-height:52px}
+.calc input:focus{outline:2px solid rgba(242,118,46,.7);border-color:transparent}
+.calc-out{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.calc-out .cell{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:13px;text-align:center}
+.calc-out b{display:block;font-size:19px;overflow-wrap:anywhere}
+.calc-out .save b{color:#7ee2ae}
+.calc-out .fee b{color:#ffb59d}
+.calc-out span{font-size:11.5px;color:#b9b2a6}
+.calc-uzs{color:#b9b2a6;font-size:13px;margin:12px 2px 0;overflow-wrap:anywhere}
+.trust-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.tcard{background:#fff;border:1px solid var(--border-soft);border-radius:20px;padding:20px;box-shadow:var(--shadow-s)}
+.tcard .tic{width:44px;height:44px;border-radius:14px;background:var(--grad-soft);display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.tcard h3{margin:0 0 7px;font-size:16.5px;line-height:1.3}
+.tcard p{margin:0;color:var(--muted);font-size:14px;line-height:1.55}
+.result-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.wl-form{display:grid;gap:10px}
+.wl-form label{font-size:13px;font-weight:650;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+.wl-form input,.wl-form select{font-size:16px;padding:12px 13px;border:1.5px solid var(--border);border-radius:12px;background:#fff;color:var(--text);font-family:inherit;min-height:48px;width:100%}
+.wl-form input:focus,.wl-form select:focus{border-color:var(--red);outline:none;box-shadow:0 0 0 3px var(--red-soft)}
+.wl-form button{background:var(--red);color:#fff;border:0;border-radius:12px;padding:14px 22px;font-size:15.5px;font-weight:800;cursor:pointer;font-family:inherit;min-height:50px}
+.wl-form button[disabled]{opacity:.6;cursor:wait}
+.wl-note{font-size:12.5px;color:var(--muted);margin:10px 2px 0;line-height:1.5}
+.form-msg{border-radius:12px;padding:12px 14px;font-size:14.5px;margin:12px 0 0;display:none}
+.form-msg.on{display:block}
+.form-msg.ok{background:var(--green-soft);color:var(--green-dark)}
+.form-msg.err{background:var(--red-soft);color:var(--red-dark)}
+.seller-strip{margin-top:18px;background:var(--grad-soft);border:1px solid #f3d9c8;border-radius:20px;padding:20px;display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.seller-strip p{margin:0;max-width:640px;font-size:15px}
+.nav-in{max-width:1180px}
+@media (max-width:1360px){
+  .nav-links a{padding:8px 11px;font-size:13.5px}
+  .nav-in{gap:12px}
+  .cta{padding:11px 14px;font-size:14px}
+}
+@media (max-width:1150px){
+  nav.top .cur-toggle{display:none}
+}
+@media (max-width:980px){
+  .trust-grid,.result-grid{grid-template-columns:repeat(2,1fr)}
+  .pricing-grid{grid-template-columns:1fr}
+}
+@media (max-width:720px){
+  .osteps{grid-template-columns:1fr}
+  .trust-grid,.result-grid{grid-template-columns:1fr}
+  .calc-out{grid-template-columns:repeat(3,1fr);gap:7px}
+  .calc-out b{font-size:15px}
+  .price-card,.calc{padding:18px}
+  .ex-rows .r{font-size:14px}
+}
 /* overflow guards: long prices/titles must never widen the page */
 .wrap{overflow-x:clip}
 .kv b,.specgrid b,.case-card .now,.bestcard .bp,.proof-nums b,.tstep .td,.rcard h3{overflow-wrap:anywhere}
@@ -954,11 +1032,33 @@ if(agentForm){
     b.addEventListener('click',function(){
       document.getElementById('agent-q').value=b.dataset.q||'';
       document.getElementById('agent-budget').value=b.dataset.budget||'';
+      var mh=document.getElementById('agent-must');
+      if(mh) mh.value=b.dataset.must||'';
       agentCat=b.dataset.agentCat||'phone';
       catBtns.forEach(function(x){ x.classList.toggle('on', x.dataset.agentCat===agentCat); });
+      updateOnboarding();
       agentForm.requestSubmit();
     });
   });
+  /* onboarding progress: 3 steps, done as fields fill */
+  function updateOnboarding(){
+    var q=document.getElementById('agent-q'), bd=document.getElementById('agent-budget'), mh=document.getElementById('agent-must');
+    var steps=[!!(q&&q.value.trim()), !!(bd&&bd.value.trim()&&parseFloat(bd.value)>0), !!(mh&&mh.value.trim())];
+    var done=steps.filter(Boolean).length;
+    steps.forEach(function(ok,i){
+      var el=document.getElementById('ostep-'+(i+1));
+      if(el){ el.classList.toggle('done', ok); var n=el.querySelector('.onum'); if(n) n.textContent=ok?'✓':String(i+1); }
+    });
+    var bar=document.getElementById('obar-fill');
+    if(bar) bar.style.width=Math.round(done/3*100)+'%';
+    var lbl=document.getElementById('onboard-count');
+    if(lbl) lbl.textContent=done+' / 3';
+  }
+  ['agent-q','agent-budget','agent-must'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el){ el.addEventListener('input',updateOnboarding); el.addEventListener('change',updateOnboarding); }
+  });
+  updateOnboarding();
   function esc(t){ var d=document.createElement('div'); d.textContent=(t==null?'':String(t)); return d.innerHTML; }
   function money(n){ return '$'+Math.round(n).toLocaleString('en-US'); }
   function stepShell(step){
@@ -1051,13 +1151,65 @@ if(agentForm){
     if(!q){ toast('Tell Savdo what to buy first'); return; }
     tl.innerHTML=''; resBox.innerHTML=''; shownSteps=0;
     goBtn.disabled=true; goBtn.dataset.label=goBtn.textContent; goBtn.textContent='Agent working…';
+    var mustEl=document.getElementById('agent-must');
     fetch('/api/agent/run',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({q:q,budget_usd:budget,category:agentCat})})
+      body:JSON.stringify({q:q,budget_usd:budget,category:agentCat,must_haves:mustEl?mustEl.value.trim():''})})
       .then(function(r){return r.json();})
       .then(function(run){ poll(run.id); })
       .catch(function(){ goBtn.disabled=false; toast('Could not start the agent. Try again.'); });
   });
 }
+/* ---- pricing calculator: 10% of savings, 0 if no savings ---- */
+(function(){
+  var ask=document.getElementById('calc-ask'), agr=document.getElementById('calc-agreed');
+  if(!ask||!agr) return;
+  var rate=parseFloat(ask.dataset.rate||'12800')||12800;
+  function fmtUsd(n){ return '$'+n.toLocaleString('en-US',{maximumFractionDigits:2}); }
+  function fmtUzs(n){ return Math.round(n).toLocaleString('en-US')+" so'm"; }
+  function upd(){
+    var a=parseFloat(ask.value)||0, g=parseFloat(agr.value)||0;
+    var saved=Math.max(0,a-g);
+    var feeUzs=saved>0?Math.round(saved*rate*0.1/1000)*1000:0;
+    var fee=feeUzs/rate, keep=saved-fee;
+    var s=document.getElementById('calc-saved'), f=document.getElementById('calc-fee'), k=document.getElementById('calc-keep'), u=document.getElementById('calc-uzs');
+    if(s) s.textContent=fmtUsd(saved);
+    if(f) f.textContent=fmtUsd(fee);
+    if(k) k.textContent=fmtUsd(keep);
+    if(u) u.textContent='In so\u2019m: saved '+fmtUzs(saved*rate)+' · Savdo fee '+fmtUzs(feeUzs)+' · you keep '+fmtUzs(keep*rate)+(saved<=0?' · no savings, fee 0':'');
+  }
+  ask.addEventListener('input',upd); agr.addEventListener('input',upd); upd();
+})();
+/* ---- waitlist: fetch submit with inline result, form fallback stays ---- */
+(function(){
+  var form=document.getElementById('waitlist-form');
+  if(!form) return;
+  var msg=document.getElementById('waitlist-msg'), btn=document.getElementById('waitlist-btn'), cnt=document.getElementById('waitlist-count');
+  form.addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var data={};
+    form.querySelectorAll('input,select').forEach(function(el){ if(el.name) data[el.name]=el.value; });
+    if(btn){ btn.disabled=true; btn.dataset.label=btn.textContent; btn.textContent=btn.dataset.busy||'Joining\u2026'; }
+    fetch('/api/waitlist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+      .then(function(r){ return r.json().then(function(j){ return {ok:r.ok,j:j}; }); })
+      .then(function(res){
+        if(btn){ btn.disabled=false; btn.textContent=btn.dataset.label||'Join the list'; }
+        if(!msg) return;
+        msg.className='form-msg on '+(res.ok?'ok':'err');
+        if(res.ok){
+          msg.textContent=res.j.added?('You are on the list. Thank you! +50 Savdo Coins added. '+(res.j.stored||'')+' stored.'):('That contact is already on the list. '+(res.j.stored||'')+' stored.');
+          if(cnt&&res.j.stored!=null) cnt.textContent=res.j.stored;
+          if(res.j.added) earnCoins(50,'early access','waitlist');
+          form.reset();
+        }else{
+          msg.textContent=(res.j&&res.j.error)||'That contact did not validate. Use a Telegram @username, an email, or a phone like +998901234567.';
+        }
+      })
+      .catch(function(){
+        if(btn){ btn.disabled=false; btn.textContent=btn.dataset.label||'Join the list'; }
+        if(msg){ msg.className='form-msg on err'; msg.textContent='Could not reach the server. Please try again.'; }
+      });
+  });
+})();
 /* ---- live activity strip: poll /api/activity every 20s ---- */
 var actStrip=document.getElementById('activity-strip');
 if(actStrip){
