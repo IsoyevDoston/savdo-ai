@@ -9,11 +9,28 @@ __pycache__/
 .session
 *.session
 *.session-journal
+*.session-*
+*telethon*session*
 tasks.json
 seller_tasks.json
+
+# Local seller phones: full numbers live only in the local file below.
+# It must never be committed, printed, or copied into reports.
+data/outreach_phones.local.json
+data/*.local.json
+data/*phones*.local.*
+*.local.json
+
+# Runtime data is local, except the public pipeline outputs named here.
+data/*
+!data/outreach_queue.json
+!data/pipeline100.json
+!data/channel_posts.md
+# Re-assert the phone file stays ignored after the negations above.
+data/outreach_phones.local.json
+data/*.local.json
 
 # OS / editor
 .DS_Store
 .idea/
 .vscode/
-data/

@@ -1,0 +1,116 @@
+# Savdo AI demo script, Sun Dec 20, 2026, 18:00 +05
+
+Presenter: David. Main flow: 2 minutes. Then Q&A.
+Site: https://savdo-ai-production.up.railway.app
+Channel: https://t.me/savdo_ai_test
+
+## Numbers to say (exact)
+
+Say these, with the word "simulated" attached every time:
+
+- 100 real OLX listings analyzed (89 matches, 11 missing data, 0 filter fails)
+- 79 deals simulated, 10 walk-aways simulated
+- $41,431 simulated savings (about 530 mln so'm)
+- 30 sellers in today's outreach queue, 94 of 100 listings had a reachable masked phone
+- Commission: 10% of savings, only on success. No savings, commission 0.
+
+Live numbers only after outreach. Fill these in at 16:30 from the channel log and say them as LIVE:
+
+- Sellers contacted today: {live_contacted}
+- Replies: {live_replies}
+- Live deals in budget: {live_deals}
+- Best live result: {live_best}
+
+Never say:
+
+- Never call simulated savings real money earned. It is a simulation on real listings, labeled on every card.
+- Never quote the site counters (searches, haggles) as users or traction. They count real site events only and reset on redeploy.
+- Never show or read a full seller phone number. Masked only, like +998 ** *** ** 00.
+- Never promise a seller will agree. Savdo walks away above budget, by design.
+
+## Pre-demo checklist (16:30 final check)
+
+- [ ] Warm the live cache: `python3 scripts/warm_cache.py --url https://savdo-ai-production.up.railway.app`
+- [ ] Open tabs in this order: home `/`, `/demo`, `/proof`, t.me/savdo_ai_test
+- [ ] Play the /demo video for 5 seconds, check picture and sound, then pause at the start
+- [ ] Run the iPhone agent example once so the console path is warm, read the best card numbers out loud once
+- [ ] Confirm /proof shows the band: 100 real listings analyzed, 79 deals simulated, $41,431 simulated savings
+- [ ] Counters note: counters reset on redeploy, so no redeploy after testers start using the site. At 05:36 today they read searches 5, haggles 0. They will move during the day. That is fine, do not quote them.
+- [ ] Fill the LIVE numbers above from the channel posts (contacted, replies, deals)
+- [ ] Fallback ready: /demo-video.mp4 direct link and the local file static/demo-video.mp4 openable offline
+- [ ] Phone charged, notifications off, water nearby
+
+Verified at 05:36 +05 today: static/demo-video.mp4 is 66.0 seconds, 1280x720, h264 + aac, 8,833,919 bytes. Live /demo returned 200, /demo-video.mp4 returned 200 with the same byte size, /proof returned 200 with the 100 / 79 / $41,431 simulated band.
+
+## The 2-minute flow
+
+### 0:00-0:15 Hook (home page, Agent Console visible)
+
+"You tell Savdo what to buy and your budget. It finds real listings, checks the condition, asks the seller what the listing does not say, and haggles for you. One hard rule: it never offers above your budget."
+
+### 0:15-0:50 iPhone case (click the iPhone 15 Pro Max $500 example)
+
+Narrate the streaming stages as they appear: Understanding, Searching, Filtering, Asking sellers, Haggling, Best card.
+
+Point at the best card and read its numbers off the screen. Expected shape from the proof run: a real listing at $569 (about 6.94 mln so'm), simulated agreement at 6.25 mln so'm inside the 6.4 mln budget, saved about 694 ming so'm, commission 69 ming so'm (10% of savings).
+
+Say the honest line: "The listing is real. This negotiation is a simulation through the real engine, and the card says so."
+
+### 0:50-1:20 Cobalt case (click the Cobalt 120 mln example, or open the Cobalt proof card)
+
+"This is where the filter earns its keep. Year, mileage, gearbox, paint. If the listing does not say, Savdo asks first: Probegi qancha, kraska bormi? A painted or over-mileage car exits before any haggling."
+
+Numbers, read off the card on screen. Proof card: Cobalt 2022 listed at 113 mln so'm, simulated agreement 101.7 mln so'm, saved 11.3 mln so'm. Deck case on the home page: 125 mln down to 112 mln, saved 13 mln, commission 1.3 mln. Both are labeled simulations through the same pipeline.
+
+### 1:20-1:40 Budget-gap case (click the iPhone 17 Pro Max $500 example)
+
+"Sometimes the honest answer is: your budget cannot reach this yet. Savdo shows the market floor, the gap, and the nearest real alternatives with a haggle target. It does not fake a deal."
+
+Optional 5-second line: "Searches and haggles earn Savdo Coins. Early access is +50. Coins are a demo loyalty layer, not money."
+
+### 1:40-1:55 Proof page (/proof)
+
+"Everything is checkable. 100 real listings analyzed, 79 deals simulated, $41,431 simulated savings. Every card links to the real OLX listing and opens the negotiation transcript. Phones are masked; full numbers open only after payment."
+
+### 1:55-2:00 Channel and close
+
+"Today at 09:00 we started writing to real sellers, slowly: one message every 10 minutes, max 30, stop on any warning. Live updates are in t.me/savdo_ai_test, labeled LIVE, separate from simulations. Try it now: tell Savdo what to buy."
+
+## Fallback if a source is slow
+
+1. Keep narrating the stages for up to about 20 seconds. The warmed cache makes the three demo queries return fast; a slow first source is normal.
+2. If a run stalls, switch to /proof. It is precomputed from the pipeline run and renders instantly. Walk the iPhone and Cobalt cards there.
+3. If the network itself is the problem, play the 66-second video on /demo (or the local static/demo-video.mp4) and narrate over it. The video shows the same flow with voiceover and ends with a QR call to action.
+4. Never restart or redeploy mid-demo. Counters and caches reset on redeploy.
+
+## Q&A answers
+
+**How do you make money?**
+"Commission is 10% of the savings, only when a deal lands inside the buyer's budget. No savings means zero commission, and the card states it. The seller's contact opens after payment."
+
+**Is this spam? How is it safe for sellers?**
+"Outreach is approval-gated and slow by design: one first message every 10 minutes, maximum 30 sellers today, at most 3 new conversations per run, quiet hours 23:00 to 08:00 Tashkent, one conversation per seller. Any Telegram limit warning stops the whole run immediately."
+
+**Did sellers agree to this? What if they say no?**
+"Sellers posted these listings publicly to sell. The first message is a normal buyer inquiry in their language, clarification first. If a seller says no or asks to stop, Savdo apologizes once, stops, and marks them do-not-contact. If a seller asks if it is a bot, we answer honestly: Savdo helps a buyer, and a human reviews every deal before meeting or payment."
+
+**Is the haggling real or a simulation?**
+"Both, labeled separately. The listings are real OLX listings. The proof page negotiations are engine simulations with a scripted seller floor, labeled simulation on every card. Live seller conversations started today at 09:00 and are posted to the channel labeled LIVE. We never mix the two numbers."
+
+**Telethon or Telegram Web, which is it really?**
+"Honest answer: today outreach runs through Telegram Web on David's account, supervised, because that transport is live. The Telethon automation is built and dry-run tested; its session login needs one secure setup step from David, so today we do not claim full automation. The haggle engine and safety limits are the same code either way."
+
+**What if the seller lies about condition?**
+"Savdo asks for the missing characteristics before haggling and filters answers against the request. Inspection, documents, meeting and payment always hand off to the human buyer. Savdo never pays and never meets; it negotiates and pings the buyer at the agreed price."
+
+**What about phone privacy?**
+"Full numbers never appear in reports, posts, or the site. Everything public carries a masked form. The working numbers live in one local, gitignored file on the operator machine."
+
+**Why will buyers pay 10% of savings?**
+"Because the alternative is hours of searching and haggling across listings, in two languages, with no budget discipline. Savdo does the legwork, walks away when the price is wrong, and only earns when the buyer saves."
+
+## After the demo
+
+- Post the demo outcome to t.me/savdo_ai_test (use the batch summary template in data/channel_posts.md)
+- 19:30 check: how the demo went, live counters, any seller replies to continue
+- No new outreach after 23:00. Quiet hours hold even on demo day.

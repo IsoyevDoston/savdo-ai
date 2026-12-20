@@ -41,6 +41,7 @@ sys.path.insert(0, SCRIPTS_DIR)
 
 from bot.phones import SellerContact, extract_seller_contact, mask_phone, normalize_phone  # noqa: E402
 from engine.flow import run_flow  # noqa: E402
+from finalize_outreach_queue import QUEUE_STARTS, enrich_queue  # noqa: E402
 from pick_first3 import opening_offer  # noqa: E402
 from search.characteristics import characteristics_of, clarification_question, classify  # noqa: E402
 from search.condition import extract_condition  # noqa: E402
@@ -68,8 +69,9 @@ DEFAULT_REPORT_PATH = os.path.expanduser("~/workspace/your_files/savdo-100-pipel
 API_DELAY_S = 0.3          # polite gap between OLX API calls
 QUEUE_CAP_TODAY = 30
 QUEUE_SPACING_MINUTES = 10
+QUEUE_SPACING_SECONDS = 600
 QUEUE_QUIET_HOURS = "23:00-08:00 +05"
-QUEUE_STARTS = "after David QR scan + approval of first 3"
+# QUEUE_STARTS lives in finalize_outreach_queue (single source).
 FIRST3_NOTE = "first 3 = earlier approval sheet rows, re-approve"
 
 # Price floors: below these a listing is parts, an accessory, a daily
@@ -656,12 +658,18 @@ def build_outputs(items, specs=None, when: datetime | None = None,
         "rules": ANTI_SPAM_RULES,
         "cap_today": QUEUE_CAP_TODAY,
         "spacing_minutes": QUEUE_SPACING_MINUTES,
+        "spacing_seconds": QUEUE_SPACING_SECONDS,
         "quiet_hours": QUEUE_QUIET_HOURS,
         "starts": QUEUE_STARTS,
         "first3_note": FIRST3_NOTE,
         "eligible_total": len(eligible),
         "items": queue_items,
     }
+    # Enrich each row for outreach readiness: price, language,
+    # clarification questions from missing characteristics, hard
+    # max, and per-item safety metadata. Idempotent; also runnable
+    # standalone via scripts/finalize_outreach_queue.py.
+    queue = enrich_queue(queue, pipeline, when=when)
     return {"pipeline": pipeline, "queue": queue,
             "report": build_report(pipeline, queue)}
 
