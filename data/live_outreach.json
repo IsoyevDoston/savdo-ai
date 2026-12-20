@@ -1,0 +1,83 @@
+{
+ "generated_from": "data/proof_log.jsonl",
+ "note": "Masked live outreach snapshot for the proof page. Simulations are labeled separately and never mixed in.",
+ "records": [
+  {
+   "ts": "2026-12-20T13:00:03+05:00",
+   "event": "first_contact_sent",
+   "rank": 1,
+   "phone_masked": "+998 ** *** ** 00",
+   "listing": "Iphone 15 pro max",
+   "sent_at": "12:33:13",
+   "message": "Salom! «Iphone 15 pro max» elonizni kordim (Toshkent, Chilonzor tumani). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?"
+  },
+  {
+   "ts": "2026-12-20T13:00:03+05:00",
+   "event": "seller_reply",
+   "rank": 1,
+   "phone_masked": "+998 ** *** ** 00",
+   "at": "12:35",
+   "text": "Da"
+  },
+  {
+   "ts": "2026-12-20T13:00:03+05:00",
+   "event": "first_contact_sent",
+   "rank": 2,
+   "phone_masked": "+998 ** *** ** 33",
+   "listing": "Iphone 15pro max 256",
+   "sent_at": "12:45:13",
+   "message": "Salom! «Iphone 15pro max 256» elonizni kordim (256 GB · Yakkasaroy). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?"
+  },
+  {
+   "ts": "2026-12-20T13:00:03+05:00",
+   "event": "seller_reply",
+   "rank": 2,
+   "phone_masked": "+998 ** *** ** 33",
+   "at": "12:48",
+   "text": "[voice message, not yet transcribed]"
+  },
+  {
+   "ts": "2026-12-20T13:00:03+05:00",
+   "event": "first_contact_sent",
+   "rank": 3,
+   "phone_masked": "+998 ** *** ** 97",
+   "listing": "Nexia 3 Avtomat 2019",
+   "sent_at": "12:58:07",
+   "message": "Salom! «Nexia 3 Avtomat 2019» elonizni kordim (avtomat · 109 ming km · benzin). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?"
+  },
+  {
+   "ts": "2026-12-20T13:15:25+05:00",
+   "event": "clarification_observed",
+   "rank": 1,
+   "phone_masked": "+998 ** *** ** 00",
+   "listing": "Iphone 15 pro max",
+   "sent_at": "13:00",
+   "message": "Отлично! Сколько памяти (GB)? Батарея сколько процентов? Телефон вскрывался, был ли ремонт?",
+   "note": "Already in chat before 13:00 run; covers storage/battery/opened. No duplicate sent."
+  },
+  {
+   "ts": "2026-12-20T13:15:25+05:00",
+   "event": "seller_reply",
+   "rank": 2,
+   "phone_masked": "+998 ** *** ** 33",
+   "at": "12:48",
+   "text": "[voice 0:05, Telegram transcript: No words recognized; not understood]"
+  },
+  {
+   "ts": "2026-12-20T13:15:25+05:00",
+   "event": "reply_send_failed",
+   "rank": 2,
+   "phone_masked": "+998 ** *** ** 33",
+   "listing": "Iphone 15pro max 256",
+   "attempted_at": "13:09",
+   "message": "Kecirasiz, ovozli xabarni ewtolmadim, yozib yubora olasizmi? Batareyasi neca foiz, ocilmaganmi?",
+   "note": "Red failed-delivery mark; did not reach seller. Resend after re-login."
+  },
+  {
+   "ts": "2026-12-20T13:15:25+05:00",
+   "event": "session_lost",
+   "at": "13:13",
+   "note": "Telegram Web authorization error x2 (13:05, 13:10), then QR login screen after reload. No flood/limit warning. Ranks 4-6 not attempted, channel batch-2 post not posted. Needs David QR scan (Settings > Devices > Add Device) on retained tab."
+  }
+ ]
+}

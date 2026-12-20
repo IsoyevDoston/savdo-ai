@@ -228,7 +228,7 @@ def fmt_generated(value) -> str:
         return raw
 
 
-_SIM_LABEL = "Engine simulation on a real listing · live outreach queued"
+_SIM_LABEL = "Engine simulation on a real listing · live outreach in progress"
 
 
 def _pipeline_card(it: dict, pool: dict | None = None, lang: str = "en") -> str:
@@ -337,7 +337,7 @@ def _pipeline_band(pipe: dict, lang: str = "en") -> str:
         f"<div><span>{e(s.get('proof_band_generated', 'Pipeline run generated'))}<br>{e(str(generated))}</span></div>"
         "</div>"
         f"<p class='meta'>{e(s.get('proof_sim_label', _SIM_LABEL))}. "
-        f"{e(s.get('proof_band_note', 'Every card below is a real listing run through the Savdo engine with a simulated seller; live outreach is queued, no real seller has been messaged yet.'))}</p>"
+        f"{e(s.get('proof_band_note', 'Every card below is a real listing run through the Savdo engine with a simulated seller. Live seller outreach started on Dec 20, 2026; live transcripts sit in their own LIVE section and are never mixed with simulations.'))}</p>"
     )
 
 
@@ -369,37 +369,159 @@ def _mask_phones(text: str) -> str:
                    "+998 ** *** ** **", str(text or ""))
 
 
+def _live_event_cards(records: list) -> tuple:
+    """Build LIVE transcript cards from event-format proof log rows.
+
+    Returns (cards_html, counts_dict). Event rows are the outreach
+    cycle format (first_contact_sent, seller_reply, ...); transcript
+    rows from the bot runner keep their own rendering path.
+    """
+    e = html.escape
+    agent_events = {"first_contact_sent", "clarification_observed",
+                    "clarification_sent", "offer_sent", "counter_sent",
+                    "agent_message"}
+    by_rank: dict = {}
+    order: list = []
+    for r in records:
+        ev = r.get("event") or ""
+        if ev not in agent_events and ev not in {
+                "seller_reply", "reply_send_failed", "deal_agreed",
+                "deal", "walk_away", "opt_out", "scam_blocked"}:
+            continue
+        key = r.get("rank") if r.get("rank") is not None else r.get("phone_masked")
+        if key is None:
+            continue
+        if key not in by_rank:
+            by_rank[key] = {"listing": r.get("listing") or "",
+                            "phone_masked": r.get("phone_masked") or "",
+                            "lines": [], "outcome": "awaiting reply",
+                            "replied": False, "deal": False, "walk": False}
+            order.append(key)
+        slot = by_rank[key]
+        if r.get("listing"):
+            slot["listing"] = r["listing"]
+        when = r.get("sent_at") or r.get("at") or ""
+        if ev in agent_events:
+            text = r.get("message") or ""
+            if text:
+                slot["lines"].append(("agent", when, text))
+                slot["outcome"] = ("clarification sent, awaiting answers"
+                                   if slot["replied"] else "awaiting reply")
+        elif ev == "seller_reply":
+            text = r.get("text") or ""
+            if text:
+                # A later record for the same reply (e.g. a voice note
+                # first logged untranscribed, then transcribed) replaces
+                # the earlier line instead of duplicating it.
+                for idx in range(len(slot["lines"]) - 1, -1, -1):
+                    who0, when0, _ = slot["lines"][idx]
+                    if who0 == "seller" and when0 == when:
+                        slot["lines"][idx] = ("seller", when, text)
+                        break
+                else:
+                    slot["lines"].append(("seller", when, text))
+            slot["replied"] = True
+            slot["outcome"] = "seller replied"
+        elif ev == "reply_send_failed":
+            slot["lines"].append(("system", r.get("attempted_at") or when,
+                                  "Reply attempt failed to deliver; resend pending."))
+            slot["outcome"] = "reply resend pending"
+        elif ev in ("deal_agreed", "deal"):
+            slot["deal"] = True
+            slot["outcome"] = "deal agreed"
+        elif ev == "walk_away":
+            slot["walk"] = True
+            slot["outcome"] = "walked away (above budget)"
+        elif ev == "opt_out":
+            slot["outcome"] = "seller opted out; conversation closed"
+        elif ev == "scam_blocked":
+            slot["outcome"] = "stopped: prepayment requested"
+    cards = []
+    for key in order:
+        slot = by_rank[key]
+        if not slot["lines"]:
+            continue
+        lines = "".join(
+            f"<p class='line'><b>{e(who)}</b> {e(_mask_phones(text))}"
+            + (f" <span class='meta'>{e(str(when))}</span>" if when else "")
+            + "</p>"
+            for who, when, text in slot["lines"][:14])
+        title = slot["listing"] if isinstance(slot["listing"], str) else (
+            (slot["listing"] or {}).get("title") or "")
+        cards.append(
+            "<div class='card'><p class='line'><strong>LIVE</strong> · "
+            + e(_mask_phones(title))
+            + (f" · {e(slot['phone_masked'])}" if slot["phone_masked"] else "")
+            + f" · {e(slot['outcome'])}</p>" + lines + "</div>")
+    counts = {
+        "contacted": sum(1 for k in order if by_rank[k]["lines"]),
+        "replies": sum(1 for k in order if by_rank[k]["replied"]),
+        "deals": sum(1 for k in order if by_rank[k]["deal"]),
+        "walk": sum(1 for k in order if by_rank[k]["walk"]),
+    }
+    return "".join(cards), counts
+
+
 def _live_transcripts_section(s: dict) -> str:
     """Real outreach transcripts from the proof log (dry_run=false).
 
-    Until the first live reply lands the slot renders an honest empty
-    state; simulations never appear here.
+    Two record shapes render here: bot-runner transcript rows and
+    outreach-cycle event rows. When the local proof log is absent
+    (production), the committed masked snapshot data/live_outreach.json
+    is used. Until a live conversation exists the slot renders an
+    honest empty state; simulations never appear here.
     """
+    import json as _json
     import os as _os
 
     e = html.escape
+    data_dir = _os.environ.get("SAVDO_DATA_DIR", "").strip() or "data"
     path = (_os.environ.get("SAVDO_PROOF_LOG", "").strip()
-            or _os.path.join(_os.environ.get("SAVDO_DATA_DIR", "").strip() or "data",
-                             "proof_log.jsonl"))
+            or _os.path.join(data_dir, "proof_log.jsonl"))
     records = []
     try:
         from bot.outreach import ProofLog
 
-        # Only real conversation records render here: a transcript
-        # must exist. Bookkeeping rows (channel posts, resolve
-        # attempts) share the log file and are not live transcripts.
-        records = [r for r in ProofLog(path).read_all()
-                   if not r.get("dry_run") and r.get("transcript")]
+        records = ProofLog(path).read_all()
     except Exception:
         records = []
+    if not records and not _os.environ.get("SAVDO_PROOF_LOG", "").strip():
+        # Explicit SAVDO_PROOF_LOG means the caller controls the source
+        # (tests, alternate logs); only fall back to the committed
+        # snapshot for the default production path.
+        snap = _os.path.join(data_dir, "live_outreach.json")
+        try:
+            with open(snap, encoding="utf-8") as fh:
+                payload = _json.load(fh)
+            records = payload.get("records") or [] if isinstance(payload, dict) else payload
+        except Exception:
+            records = []
+    # Only real conversation records render here: a transcript must
+    # exist. Bookkeeping rows (channel posts, resolve attempts) share
+    # the log file and are not live transcripts.
+    transcript_records = [r for r in records
+                          if not r.get("dry_run") and r.get("transcript")]
     head = f"<h3>{e(s.get('proof_live_title', 'Live negotiation transcripts'))}</h3>"
-    if not records:
+    cards_html, counts = _live_event_cards(records)
+    if not transcript_records and not cards_html:
         return (head + "<div class='empty' role='status'><p>"
                 + e(s.get("proof_live_wait",
                           "Live transcripts appear here as outreach runs."))
                 + "</p></div>")
+    out = head
+    if cards_html:
+        counts_tpl = s.get(
+            "proof_live_counts",
+            "LIVE outreach: {contacted} sellers contacted · {replies} replies "
+            "· {deals} deals agreed · {walk} walk-aways. "
+            "Live results stay separate from simulations.")
+        try:
+            counts_line = counts_tpl.format(**counts)
+        except Exception:
+            counts_line = counts_tpl
+        out += f"<p class='meta'>{e(counts_line)}</p>" + cards_html
     cards = []
-    for r in records[-6:]:
+    for r in transcript_records[-6:]:
         listing = r.get("listing") or {}
         if isinstance(listing, str):
             listing = {"title": listing}
@@ -417,7 +539,7 @@ def _live_transcripts_section(s: dict) -> str:
             + e(_mask_phones(listing.get("title") or ""))
             + f" · {e(str(r.get('outcome') or ''))}</p>"
             + "".join(lines) + "</div>")
-    return head + "".join(cards)
+    return out + "".join(cards)
 
 
 def _market_stats_section(s: dict) -> str:

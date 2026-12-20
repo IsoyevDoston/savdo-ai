@@ -162,9 +162,9 @@ Sotuvchilar uchun alohida sahifa: /seller. STOP deb yozsa, agent darrov to'xtayd
 Har bir kartada risk tekshiruvi bor: juda arzon yoki oldindan to'lov so'ragan e'lon eng yaxshi variant bo'lmaydi.
 To'lovdan keyin demo hisob-faktura, chek va tejash kartasi chiqadi. Tejash bo'lmasa to'lov 0.
 Bozor narx oralig'i ham ko'rinadi: eng arzon ishonchli narx, o'rtacha va sizning byudjetingiz.
-569 ta avtomat test o'tdi. Sayt: savdo-ai-production.up.railway.app
+587 ta avtomat test o'tdi. Sayt: savdo-ai-production.up.railway.app
 
-EN: Round 2. Seller page at /seller with one-word STOP opt-out. Every card carries a risk check; high-risk listings never become Best. Demo invoice, receipt and savings proof card after payment; no savings means no fee. Market price band shows floor, median and your budget. 569 automated tests passing.
+EN: Round 2. Seller page at /seller with one-word STOP opt-out. Every card carries a risk check; high-risk listings never become Best. Demo invoice, receipt and savings proof card after payment; no savings means no fee. Market price band shows floor, median and your budget. 587 automated tests passing.
 ```
 
 ## (h) Round 2 hardening + demo prep update
@@ -173,10 +173,10 @@ EN: Round 2. Seller page at /seller with one-word STOP opt-out. Every card carri
 Savdo demo kuniga tayyor.
 Har bir kartada risk tekshiruvi va "nega bu eng yaxshi variant" izohi bor. Narx bandi bozorning haqiqiy oralig'ini ko'rsatadi.
 Internet yoki manbalar uzilsa ham demo to'xtamaydi: zaxira rejim bugun ertalab olingan 3 ta demo holatni "cached demo data" yozuvi bilan ko'rsatadi. Yolg'on raqam yo'q.
-569 ta avtomat test yashil. Jonli demo bugun 18:00 da.
+587 ta avtomat test yashil. Jonli demo bugun 18:00 da.
 Sayt: savdo-ai-production.up.railway.app
 
-EN: Savdo is ready for demo day. Every card carries a risk check and a "why this is the best option" note, and the price band shows the real market range. If the network or sources drop, an offline fallback replays the 3 demo cases captured this morning, labeled cached demo data. 569 automated tests passing. Live demo today at 18:00.
+EN: Savdo is ready for demo day. Every card carries a risk check and a "why this is the best option" note, and the price band shows the real market range. If the network or sources drop, an offline fallback replays the 3 demo cases captured this morning, labeled cached demo data. 587 automated tests passing. Live demo today at 18:00.
 ```
 
 ## (i) Demo-day morning post
@@ -223,10 +223,10 @@ EN: Demo done. Honest numbers in two parts. LIVE (real sellers today): contacted
 Yangilanish: Savdo kuchaydi.
 Ko'chmas mulk xaridi tayyorlanmoqda: tuzilgan so'rov va kutish ro'yxati ochiq, savdo-ai-production.up.railway.app/realestate
 Monitoring jonli: kuzatuvchi ochiq kanallarni faqat o'qish rejimida tekshiradi, sotuvchilarga yozmaydi.
-569 ta avtomat test o'tdi. Jonli muzokara yozuvlari proof sahifasida alohida joyda chiqadi.
+587 ta avtomat test o'tdi. Jonli muzokara yozuvlari proof sahifasida alohida joyda chiqadi.
 Demo bugun 18:00 da.
 
-EN: Round 4 update. Real-estate purchase is in build with a live structured request and waitlist. Read-only channel monitoring is live; it never messages sellers. 569 automated tests pass. Live transcripts get their own slot on the proof page. Demo today at 18:00.
+EN: Round 4 update. Real-estate purchase is in build with a live structured request and waitlist. Read-only channel monitoring is live; it never messages sellers. 587 automated tests pass. Live transcripts get their own slot on the proof page. Demo today at 18:00.
 ```
 
 ## (l) Round 5 update, post at 12:00
@@ -236,9 +236,9 @@ Demo oldidan oxirgi tekshiruv tugadi.
 Kuzatuvchi endi yangi e'lonlarni so'rov bo'yicha topib, ogohlantirish kartalarini chiqaradi: savdo-ai-production.up.railway.app/watch
 Sotuvchi "stop" desa, u ro'yxatga tushadi va unga boshqa hech qachon yozilmaydi.
 Demo uch marta takrorlandi: raqamlar har safar bir xil (iPhone 5 670 000, Cobalt 112 045 572, iPhone 17 pol $899).
-569 ta avtomat test yashil. Demo bugun 18:00 da.
+587 ta avtomat test yashil. Demo bugun 18:00 da.
 
-EN: Final pre-demo checks done. The watcher now matches new posts to buyer requests and shows alert cards (read-only, never messages sellers). A seller who says stop is recorded and never contacted again. The demo was rehearsed three times with identical numbers. 569 automated tests green. Demo today at 18:00.
+EN: Final pre-demo checks done. The watcher now matches new posts to buyer requests and shows alert cards (read-only, never messages sellers). A seller who says stop is recorded and never contacted again. The demo was rehearsed three times with identical numbers. 587 automated tests green. Demo today at 18:00.
 ```
 
 ## (m) Round 6 judge-simulation update
@@ -247,7 +247,7 @@ EN: Final pre-demo checks done. The watcher now matches new posts to buyer reque
 Hakam simulyatsiyasi tugadi: jonli sayt hujumlar bilan tekshirildi.
 Endi savdo byudjetdan past taklifni darhol qabul qilmaydi: qarshi taklif beradi.
 Kelishilgan bitimda e'lon havolasi ham aloqa bilan birga to'lovdan keyin ochiladi.
-569 ta avtomat test yashil. Demo bugun 18:00 da.
+587 ta avtomat test yashil. Demo bugun 18:00 da.
 
-EN: Judge simulation done: the live site was attack-tested. The engine now counters sub-budget offers instead of accepting instantly, and agreed-deal listing links open with the contact after payment. 569 automated tests green. Demo today at 18:00.
+EN: Judge simulation done: the live site was attack-tested. The engine now counters sub-budget offers instead of accepting instantly, and agreed-deal listing links open with the contact after payment. 587 automated tests green. Demo today at 18:00.
 ```

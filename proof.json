@@ -1,5 +1,5 @@
 {
- "tests_total": 586,
+ "tests_total": 587,
  "tests_per_file": {
   "test_adversarial.py": 23,
   "test_agent_run.py": 5,
@@ -31,7 +31,7 @@
   "test_reliability.py": 12,
   "test_rent_bait_r6.py": 2,
   "test_resilience2.py": 16,
-  "test_round4.py": 9,
+  "test_round4.py": 10,
   "test_round5.py": 14,
   "test_search.py": 21,
   "test_security.py": 26,

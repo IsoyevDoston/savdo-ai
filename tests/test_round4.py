@@ -105,3 +105,24 @@ def test_homepage_has_roadmap_and_sources():
     assert "/realestate" in page
     assert "Sources status" in page
     assert "value='realestate'" in page
+
+
+def test_live_transcripts_render_event_records(tmp_path, monkeypatch):
+    log = tmp_path / "proof_log.jsonl"
+    rows = [
+        {"event": "first_contact_sent", "rank": 1, "phone_masked": "+998 ** *** ** 00",
+         "listing": "Iphone 15 pro max", "sent_at": "12:33:13",
+         "message": "Salom! Hali sotilyaptimi?"},
+        {"event": "seller_reply", "rank": 1, "phone_masked": "+998 ** *** ** 00",
+         "at": "12:35", "text": "Da"},
+        {"event": "channel_post", "channel": "savdo_ai_test", "posts": ["A"]},
+    ]
+    log.write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
+    monkeypatch.setenv("SAVDO_PROOF_LOG", str(log))
+    import pages
+
+    html_out = pages._live_transcripts_section(get_strings("en"))
+    assert "LIVE outreach: 1 sellers contacted" in html_out
+    assert "1 replies" in html_out and "0 deals agreed" in html_out
+    assert "Iphone 15 pro max" in html_out and "Da" in html_out
+    assert "savdo_ai_test" not in html_out  # bookkeeping rows never render

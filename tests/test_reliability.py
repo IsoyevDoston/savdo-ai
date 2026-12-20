@@ -208,7 +208,7 @@ def test_proof_renders_pipeline100_top12():
     assert "100" in out and "42" in out  # analyzed + deals band
     assert "$1,648" in out  # total savings band
     assert "Engine simulation on a real listing" in out
-    assert "live outreach queued" in out
+    assert "live outreach in progress" in out
     # sorted by priority_rank: rank 1 card first, rank 15 not shown
     assert out.index("Listing rank 1<") < out.index("Listing rank 12<")
     assert "Listing rank 13" not in out
