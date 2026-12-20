@@ -9,7 +9,7 @@ Every number below was verified Dec 20, 2026 against data/pipeline100.json
 (100 analyzed, 79 simulated deals, $41,431.06 simulated savings, 30-seller
 queue, 94 masked phones), proof.json (536 tests), and live demo runs
 (iPhone 15 Best 5,670,000 saves 630,000 fee 63,000; Cobalt Best
-112,045,572 saves 12,449,510; iPhone 17 floor $899 gap $399).
+112,045,572 saves 12,449,508; iPhone 17 floor $899 gap $399).
 Waitlist stored count is 0 as of Dec 20 morning: do not quote a waitlist number.
 
 ## Posting order, Dec 20, 2026 (all times +05). Parent posts and flips PENDING to POSTED.
@@ -183,14 +183,14 @@ EN: Savdo is ready for demo day. Every card carries a risk check and a "why this
 Bugun demo kuni. Soat 18:00 da Savdo jonli ishlaydi.
 Hakamlar nimani ko'radi:
 1. iPhone 15 Pro Max, byudjet $500: qidiruv, tekshiruv, savdolashish, eng yaxshi karta. Hozirgi jonli holat: 5,670,000 so'm, tejash 630,000, komissiya 63,000. E'lon real, savdolashish simulyatsiya, kartada yozilgan.
-2. Cobalt, byudjet 120 mln: yil, probeg, karobka va kraska tekshiriladi. Hozirgi holat: 112,045,572 so'm, tejash 12,449,510.
+2. Cobalt, byudjet 120 mln: yil, probeg, karobka va kraska tekshiriladi. Hozirgi holat: 112,045,572 so'm, tejash 12,449,508.
 3. iPhone 17 Pro Max, byudjet $500: byudjet yetmasa Savdo yolg'on kelishuv qilmaydi. Bozorning eng past narxi $899, farq $399.
 Kechagi tekshiruv: 100 ta real e'lon, 79 ta simulyatsiya kelishuvi, $41,431 simulyatsiya tejash. Bular simulyatsiya deb belgilangan.
 Real sotuvchilarga yozish 09:00 dan boshlanadi, qoidalar oldingi postda. Jonli natijalar shu kanalga LIVE deb yoziladi.
 Sayt: savdo-ai-production.up.railway.app
 Proof: savdo-ai-production.up.railway.app/proof
 
-EN: Demo day. Savdo runs live at 18:00 today. Judges will see: (1) iPhone 15 Pro Max on a $500 budget, currently 5,670,000 so'm, saves 630,000, fee 63,000; the listing is real, the negotiation is a labeled simulation. (2) Cobalt on 120 mln, currently 112,045,572, saves 12,449,510. (3) iPhone 17 on $500: honest budget gap, floor $899, gap $399. Overnight proof: 100 real listings, 79 simulated deals, $41,431 simulated savings, labeled. Live seller outreach starts at 09:00 under the safety rules in the previous post; live results land here labeled LIVE.
+EN: Demo day. Savdo runs live at 18:00 today. Judges will see: (1) iPhone 15 Pro Max on a $500 budget, currently 5,670,000 so'm, saves 630,000, fee 63,000; the listing is real, the negotiation is a labeled simulation. (2) Cobalt on 120 mln, currently 112,045,572, saves 12,449,508. (3) iPhone 17 on $500: honest budget gap, floor $899, gap $399. Overnight proof: 100 real listings, 79 simulated deals, $41,431 simulated savings, labeled. Live seller outreach starts at 09:00 under the safety rules in the previous post; live results land here labeled LIVE.
 ```
 
 ## (j) Post-demo results template (fill every blank from the channel log before posting)
