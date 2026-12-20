@@ -1101,6 +1101,8 @@ if(agentForm){
       box.innerHTML='<div class="bestcard"><div style="font-weight:800">'+esc(c.title)+'</div>'
         +'<div class="bp">'+esc(c.agreed_price||'')+' <span class="bsave">saves '+esc(c.savings||'')+'</span></div>'
         +'<div style="color:#57544e;font-size:13.5px">Seller asked '+esc(c.seller_price||'')+' · commission '+esc(c.commission||'')+' only on success</div>'
+        +(c.risk?'<div style="color:#57544e;font-size:13.5px">Risk check: '+esc(c.risk.level||'low')+' ('+esc(c.risk.score||0)+'/100)</div>':'')
+        +((c.why_best||[]).length?'<ul style="margin:6px 0 0 16px;color:#57544e;font-size:13.5px">'+c.why_best.map(function(l){return '<li>'+esc(l)+'</li>';}).join('')+'</ul>':'')
         +(c.url?' <a href="'+esc(c.url)+'" target="_blank" rel="noopener">Open the real listing</a>':'')+'</div>';
       setTimeout(function(){ var b=box.querySelector('.bestcard'); if(b) b.classList.add('in'); },60);
     }

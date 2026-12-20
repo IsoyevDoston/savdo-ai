@@ -16,9 +16,19 @@ Tools:
                      not connected through MCP yet.
   listing_condition  extract condition flags (display/camera/case
                      damage, battery %, storage) from listing text
+  price_floor        item query -> credible market floor + gap vs budget
+  risk_check         listing fields -> buyer-trust risk score, reasons,
+                     plain-language explanations and scam warnings
+  commission_quote   listing price + agreed price -> savings + Savdo's
+                     10% fee (demo quote, no payment through MCP)
 
 The engine guardrail holds everywhere: offers never exceed the
 buyer's max price.
+
+Error shape: invalid input returns a tools/call result with
+isError=true, a human-readable text content ("Error: ..."), and
+structuredContent {"error": {"code": "invalid_input", "message": ...}}.
+Unknown tools and methods return JSON-RPC errors (-32602 / -32601).
 """
 
 from __future__ import annotations
@@ -32,7 +42,7 @@ from search import Listing, extract_condition, ranked_to_dicts, search_market
 from search.normalize import uzs_per_usd
 
 SERVER_NAME = "savdo-ai"
-SERVER_VERSION = "0.2.0"
+SERVER_VERSION = "0.3.0"
 PROTOCOL_VERSION = "2024-11-05"
 
 TOOLS = [
@@ -126,6 +136,84 @@ TOOLS = [
                 "text": {"type": "string", "description": "Listing title + description text"},
             },
             "required": ["text"],
+        },
+    },
+    {
+        "name": "price_floor",
+        "description": (
+            "Find the credible market floor for an item: the cheapest "
+            "realistic price across current Uzbekistan marketplace "
+            "listings, ignoring accessories, damaged listings and "
+            "too-cheap bait. With a budget, also returns the gap "
+            "between the budget and the floor, so an assistant can say "
+            "honestly whether the budget can work."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "query": {"type": "string", "description": "Item to price, e.g. 'iPhone 15 Pro Max'"},
+                "budget_usd": {"type": "number", "description": "Buyer budget in USD (optional)"},
+                "budget_uzs": {"type": "number", "description": "Buyer budget in UZS (optional, used when budget_usd is absent)"},
+                "location": {"type": "string", "description": "Buyer city, e.g. 'Tashkent'"},
+            },
+            "required": ["query"],
+        },
+    },
+    {
+        "name": "risk_check",
+        "description": (
+            "Score how risky one marketplace listing looks for a buyer "
+            "(0-100, low/medium/high): price far below the market floor "
+            "or pool median, prepayment language, missing or stock "
+            "photos, vague description, new-seller signals, and "
+            "condition damage flags. Returns reason codes, plain-"
+            "language explanations and scam warnings in uz/ru/en. "
+            "Reasons are only raised from fields actually provided."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "title": {"type": "string", "description": "Listing title"},
+                "description": {"type": "string", "description": "Listing description text"},
+                "price_usd": {"type": "number", "description": "Listing price in USD"},
+                "price_uzs": {"type": "number", "description": "Listing price in UZS (converted when price_usd is absent)"},
+                "source": {"type": "string", "description": "Listing source, e.g. 'olx'"},
+                "location": {"type": "string"},
+                "battery_pct": {"type": "integer"},
+                "storage_gb": {"type": "integer"},
+                "damage_flags": {"type": "array", "items": {"type": "string"}, "description": "Known damage flags; extracted from text when omitted"},
+                "condition_notes": {"type": "array", "items": {"type": "string"}},
+                "photo_count": {"type": "integer", "description": "Number of listing photos, when known"},
+                "seller_age_days": {"type": "number", "description": "Seller account age in days, when known"},
+                "seller_ads_count": {"type": "integer", "description": "Seller's total ads, when known"},
+                "floor_usd": {"type": "number", "description": "Market floor from price_floor, for the too-cheap check"},
+                "median_usd": {"type": "number", "description": "Median price of similar listings"},
+                "pool_size": {"type": "integer", "description": "How many listings the median covers"},
+                "lang": {"type": "string", "enum": ["uz", "ru", "en"], "description": "Explanation language (default uz)", "default": "uz"},
+            },
+            "required": [],
+        },
+    },
+    {
+        "name": "commission_quote",
+        "description": (
+            "Quote Savdo's fee for a deal: savings = listing price "
+            "minus agreed price; commission is 10% of savings, 0 when "
+            "there are no savings, pay only on success. Demo quote "
+            "only: no payment is taken through MCP."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "listing_price": {"type": "number", "description": "Seller's asking price"},
+                "agreed_price": {"type": "number", "description": "Agreed (haggled) price"},
+                "currency": {"type": "string", "enum": ["uzs", "usd"], "description": "Currency of the two prices (default uzs)", "default": "uzs"},
+                "listing_price_uzs": {"type": "number", "description": "Asking price in UZS (alternative to listing_price)"},
+                "agreed_price_uzs": {"type": "number", "description": "Agreed price in UZS (alternative to agreed_price)"},
+                "listing_price_usd": {"type": "number", "description": "Asking price in USD (alternative to listing_price)"},
+                "agreed_price_usd": {"type": "number", "description": "Agreed price in USD (alternative to agreed_price)"},
+            },
+            "required": [],
         },
     },
 ]
@@ -222,11 +310,219 @@ def tool_listing_condition(args: dict) -> dict:
     }
 
 
+def _number(args: dict, name: str) -> float | None:
+    value = args.get(name)
+    if value in (None, ""):
+        return None
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        raise ValueError(f"{name} must be a number")
+
+
+def tool_price_floor(args: dict) -> dict:
+    from search.market_floor import market_floor
+    from search.risk import pool_stats_from_results
+
+    query = str(args.get("query") or "").strip()
+    if not query:
+        raise ValueError("query is required")
+    budget = _number(args, "budget_usd")
+    budget_uzs = _number(args, "budget_uzs")
+    if budget is not None and budget < 0:
+        raise ValueError("budget_usd must not be negative")
+    if budget_uzs is not None and budget_uzs < 0:
+        raise ValueError("budget_uzs must not be negative")
+    rate = uzs_per_usd()
+    if budget is None and budget_uzs:
+        budget = round(budget_uzs / rate, 2)
+    location = str(args.get("location") or "")
+    ranked, counts = search_market(query, budget, buyer_location=location, top_n=10)
+    results = ranked_to_dicts(ranked)
+    floor = market_floor(results)
+    stats = pool_stats_from_results(results)
+    payload = {
+        "query": query,
+        "budget_usd": budget,
+        "budget_uzs": int(round(budget * rate)) if budget else None,
+        "floor_usd": floor,
+        "floor_uzs": int(round(floor * rate)) if floor else None,
+        "median_usd": stats["median_usd"],
+        "pool_size": stats["pool_size"],
+        "sources": counts,
+        "results_checked": len(results),
+    }
+    if floor is None:
+        payload["gap_usd"] = None
+        payload["within_budget"] = None
+        payload["note"] = (
+            "No credible priced listings found, so no market floor can be "
+            "quoted yet. Try a broader query."
+        )
+    elif budget is None:
+        payload["gap_usd"] = None
+        payload["within_budget"] = None
+        payload["note"] = (
+            "Market floor is the cheapest credible listing; accessories, "
+            "damaged listings and too-cheap bait never set it."
+        )
+    else:
+        gap = round(floor - budget, 2)
+        payload["gap_usd"] = gap
+        payload["gap_uzs"] = int(round(gap * rate))
+        payload["within_budget"] = gap <= 0
+        payload["note"] = (
+            "Budget reaches the market floor." if gap <= 0 else
+            "Budget is below the cheapest credible listing by the gap shown; "
+            "haggling may close part of it, but no credible listing sits at "
+            "the budget today."
+        )
+    return payload
+
+
+def tool_risk_check(args: dict) -> dict:
+    from search.risk import explain_risk, risk_score, scam_warnings
+
+    title = str(args.get("title") or "").strip()
+    description = str(args.get("description") or "")
+    if not title and not description.strip():
+        raise ValueError("title or description is required")
+    price_usd = _number(args, "price_usd")
+    price_uzs = _number(args, "price_uzs")
+    if price_usd is not None and price_usd < 0:
+        raise ValueError("price_usd must not be negative")
+    if price_uzs is not None and price_uzs < 0:
+        raise ValueError("price_uzs must not be negative")
+    lang = str(args.get("lang") or "uz")
+    if lang not in ("uz", "ru", "en"):
+        lang = "uz"
+
+    listing = Listing(
+        source=str(args.get("source") or "mcp"),
+        title=title or description.strip()[:120],
+        url=str(args.get("url") or ""),
+        location=str(args.get("location") or ""),
+        description=description,
+    )
+    listing.price_usd = price_usd
+    listing.price_uzs = int(price_uzs) if price_uzs else None
+    listing.fill_prices()
+    extract_condition(listing)
+    # Caller-provided structured fields win over text extraction.
+    if args.get("damage_flags") is not None:
+        listing.damage_flags = {str(f) for f in args["damage_flags"]}
+    if args.get("condition_notes") is not None:
+        listing.condition_notes = [str(n) for n in args["condition_notes"]]
+    if args.get("battery_pct") is not None:
+        listing.battery_pct = int(args["battery_pct"])
+    if args.get("storage_gb") is not None:
+        listing.storage_gb = int(args["storage_gb"])
+
+    # Optional trust fields ride along only when the caller knows them.
+    probe = {
+        "title": listing.title,
+        "description": description,
+        "price_usd": listing.price_usd,
+        "damage_flags": sorted(listing.damage_flags),
+        "condition_notes": listing.condition_notes,
+        "battery_pct": listing.battery_pct,
+        "storage_gb": listing.storage_gb,
+    }
+    for key in ("photo_count", "photos", "images", "seller_age_days",
+                "seller_ads_count", "seller_listings_count"):
+        if args.get(key) is not None:
+            probe[key] = args[key]
+
+    pool = {
+        "floor_usd": _number(args, "floor_usd"),
+        "median_usd": _number(args, "median_usd"),
+        "pool_size": int(args["pool_size"]) if args.get("pool_size") else 0,
+    }
+    risk = risk_score(probe, pool)
+    return {
+        "risk": risk,
+        "score": risk["score"],
+        "level": risk["level"],
+        "reasons": risk["reasons"],
+        "explanations": explain_risk(risk["reasons"], lang),
+        "warnings": scam_warnings(probe, lang, pool),
+        "damage_flags": sorted(listing.damage_flags),
+        "condition_notes": listing.condition_notes,
+        "battery_pct": listing.battery_pct,
+        "storage_gb": listing.storage_gb,
+        "price_usd": listing.price_usd,
+        "lang": lang,
+        "note": (
+            "Risk is a triage signal from the fields provided, not a "
+            "verdict on the seller. Reasons are only raised from fields "
+            "actually present."
+        ),
+    }
+
+
+def tool_commission_quote(args: dict) -> dict:
+    from search.funnel import commission_uzs
+
+    currency = str(args.get("currency") or "uzs").lower()
+    if currency not in ("uzs", "usd"):
+        raise ValueError("currency must be 'uzs' or 'usd'")
+    listing_price = _number(args, "listing_price")
+    agreed_price = _number(args, "agreed_price")
+    if listing_price is None:
+        listing_price = _number(args, "listing_price_uzs")
+        if listing_price is not None:
+            currency = "uzs"
+    if agreed_price is None:
+        agreed_price = _number(args, "agreed_price_uzs")
+        if agreed_price is not None:
+            currency = "uzs"
+    if listing_price is None:
+        listing_price = _number(args, "listing_price_usd")
+        if listing_price is not None:
+            currency = "usd"
+    if agreed_price is None:
+        agreed_price = _number(args, "agreed_price_usd")
+        if agreed_price is not None:
+            currency = "usd"
+    if listing_price is None or agreed_price is None:
+        raise ValueError("listing_price and agreed_price are required")
+    if listing_price <= 0 or agreed_price <= 0:
+        raise ValueError("listing_price and agreed_price must be positive")
+
+    rate = uzs_per_usd()
+    if currency == "usd":
+        listing_uzs = int(round(listing_price * rate))
+        agreed_uzs = int(round(agreed_price * rate))
+    else:
+        listing_uzs = int(round(listing_price))
+        agreed_uzs = int(round(agreed_price))
+    savings, commission = commission_uzs(listing_uzs, agreed_uzs)
+    return {
+        "currency_in": currency,
+        "listing_price_uzs": listing_uzs,
+        "agreed_price_uzs": agreed_uzs,
+        "savings_uzs": savings,
+        "commission_uzs": commission,
+        "savings_usd": round(savings / rate, 2),
+        "commission_usd": round(commission / rate, 2),
+        "commission_rate": 0.10,
+        "buyer_total_uzs": agreed_uzs + commission,
+        "note": (
+            "Demo quote: Savdo's fee is 10% of savings, pay only on "
+            "success; 0 when there are no savings. No payment is taken "
+            "through MCP."
+        ),
+    }
+
+
 _TOOL_FNS = {
     "search_listings": tool_search_listings,
     "haggle_simulate": tool_haggle_simulate,
     "buyer_request_search": tool_buyer_request_search,
     "listing_condition": tool_listing_condition,
+    "price_floor": tool_price_floor,
+    "risk_check": tool_risk_check,
+    "commission_quote": tool_commission_quote,
 }
 
 
@@ -269,13 +565,21 @@ def handle_request(req: dict) -> dict | None:
         try:
             payload = fn(args)
         except ValueError as exc:
+            # Structured error shape (documented in docs/MCP.md):
+            # isError=true, text content, plus structuredContent.error.
             return _result(req_id, {
                 "content": [{"type": "text", "text": f"Error: {exc}"}],
+                "structuredContent": {
+                    "error": {"code": "invalid_input", "message": str(exc), "tool": name},
+                },
                 "isError": True,
             })
         except Exception as exc:  # keep the server alive on tool failures
             return _result(req_id, {
                 "content": [{"type": "text", "text": f"Error: {type(exc).__name__}: {exc}"}],
+                "structuredContent": {
+                    "error": {"code": "tool_error", "message": f"{type(exc).__name__}: {exc}", "tool": name},
+                },
                 "isError": True,
             })
         return _result(req_id, {

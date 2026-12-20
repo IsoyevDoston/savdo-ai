@@ -40,6 +40,7 @@ from search import parse_budget, ranked_to_dicts, search_market
 from search.funnel import demo_pay, get_card, register_cards, run_request_funnel
 from search.market_floor import DAMAGE_NOTES, SERVICE_WORDS, is_credible, market_floor
 from search.normalize import fmt_usd, fmt_uzs, uzs_per_usd
+from engine.money import commission_quote, make_invoice, pay_invoice_demo, refund_policy, savings_proof_card
 from search.requests import BuyerRequest
 
 _CSS = ui.CSS
@@ -90,7 +91,7 @@ _FOOTER = (
     "<div><strong style='color:var(--text)'>Savdo AI</strong> · Tashkent, Uzbekistan</div>"
     "<div class='flinks'><a href='/'>Search</a><a href='/#pricing'>Pricing</a>"
     "<a href='/#trust'>Trust &amp; safety</a><a href='/#faq'>FAQ</a><a href='/demo'>Demo</a>"
-    "<a href='/proof'>Proof</a><a href='/#waitlist'>Early access</a>"
+    "<a href='/proof'>Proof</a><a href='/seller'>For sellers</a><a href='/#waitlist'>Early access</a>"
     "<a href='https://t.me/savdo_ai_test' target='_blank' rel='noopener'>Live channel</a>"
     "<a href='/feedback'>Feedback</a></div></div>"
     "<div class='fsmall'>We find it. We haggle. You save. "
@@ -290,6 +291,24 @@ def render_card_html(card: dict) -> str:
             f"<div class='chatwrap'><div class='chat'>{_transcript_rows(transcript)}</div></div></details>"
         )
     savings = card["savings"] or "0"
+    risk = card.get("risk") or {}
+    risk_html = ""
+    if risk:
+        level = html.escape(str(risk.get("level", "low")))
+        risk_html = (
+            f"<div class='kv'><span>Risk check</span><b>{level} ({int(risk.get('score', 0))}/100)</b></div>"
+        )
+        reasons = risk.get("reasons") or []
+        if reasons:
+            risk_html += (
+                "<p class='line'>Flags: "
+                + html.escape(", ".join(str(r).replace("_", " ") for r in reasons))
+                + ". Savdo checks these before any payment.</p>"
+            )
+    why_html = ""
+    if card.get("why_best"):
+        items = "".join(f"<li>{html.escape(str(line))}</li>" for line in card["why_best"])
+        why_html = f"<p class='line'><strong>Why this is the best option</strong></p><ul class='line'>{items}</ul>"
     return (
         "<article class='card'>"
         f"<p class='status {html.escape(card['status'])}'>{html.escape(_STATUS_LABEL.get(card['status'], card['status']))}</p>"
@@ -302,6 +321,8 @@ def render_card_html(card: dict) -> str:
         "</div>"
         f"<div class='kv'><span>Commission (10%)</span><b>{html.escape(card['commission'] or '0')}</b></div>"
         f"<p class='line'>{html.escape(card['commission_note'])}</p>"
+        + risk_html
+        + why_html
         + contact_html
         + clarify_html
         + chat_html
@@ -1320,6 +1341,44 @@ class Handler(BaseHTTPRequestHandler):
         if parsed.path == "/proof":
             self._send(pages.render_proof(_page, _header, lang), "text/html; charset=utf-8")
             return
+        if parsed.path == "/seller":
+            from seller_content import get_seller_view
+
+            view = get_seller_view(lang)
+            landing = view["landing"]
+            parts = [_header(), f"<h2>{html.escape(landing['title'])}</h2>",
+                     f"<p class='line'>{html.escape(landing['subtitle'])}</p>"]
+            for key in ("what_is_savdo", "why_agent_writes"):
+                items = "".join(f"<li>{html.escape(str(x))}</li>" for x in landing.get(key, []))
+                parts.append(f"<ul class='line'>{items}</ul>")
+            for entry in landing.get("what_you_can_do", []):
+                parts.append(
+                    f"<div class='kv'><span>{html.escape(str(entry.get('action', '')))}</span>"
+                    f"<b>{html.escape(str(entry.get('example', '')))}</b></div>"
+                    f"<p class='line'>{html.escape(str(entry.get('how', '')))}</p>")
+            for key in ("safety", "opt_out"):
+                block = landing.get(key)
+                if isinstance(block, dict):
+                    for value in block.values():
+                        if isinstance(value, str):
+                            parts.append(f"<p class='line'>{html.escape(value)}</p>")
+                        elif isinstance(value, list):
+                            items = "".join(f"<li>{html.escape(str(x))}</li>" for x in value)
+                            parts.append(f"<ul class='line'>{items}</ul>")
+                elif isinstance(block, list):
+                    items = "".join(f"<li>{html.escape(str(x))}</li>" for x in block)
+                    parts.append(f"<ul class='line'>{items}</ul>")
+                elif isinstance(block, str):
+                    parts.append(f"<p class='line'>{html.escape(block)}</p>")
+            parts.append("<h3>FAQ</h3>")
+            for item in view.get("faq", []):
+                q = item.get("q") or item.get("question") or ""
+                a = item.get("a") or item.get("answer") or ""
+                parts.append(f"<p class='line'><strong>{html.escape(str(q))}</strong><br>{html.escape(str(a))}</p>")
+            parts.append("<p><a class='back' href='/'>Savdo AI home</a> · "
+                         "<a class='back' href='https://t.me/savdo_ai_test'>Telegram channel</a></p>")
+            self._send(_page("Savdo AI for sellers", "".join(parts)), "text/html; charset=utf-8")
+            return
         if parsed.path == "/feedback":
             self._send(pages.render_feedback(_page, _header), "text/html; charset=utf-8")
             return
@@ -1424,6 +1483,25 @@ class Handler(BaseHTTPRequestHandler):
             run = agent_run.start_run(body_params)
             self._send_json({"id": run["id"], "status": run["status"]})
             return
+        if parsed.path == "/api/commission-quote":
+            length = int(self.headers.get("Content-Length") or 0)
+            raw = self.rfile.read(length) if length else b""
+            try:
+                body_params = json.loads(raw.decode("utf-8") or "{}")
+            except (ValueError, UnicodeDecodeError):
+                body_params = {}
+            try:
+                listing = int(body_params.get("listing_price_uzs") or body_params.get("listing_price") or 0)
+                agreed = int(body_params.get("agreed_price_uzs") or body_params.get("agreed_price") or 0)
+            except (TypeError, ValueError):
+                listing = agreed = 0
+            if listing <= 0 or agreed <= 0:
+                self._send_json({"error": "listing_price_uzs and agreed_price_uzs must be positive integers"}, 400)
+                return
+            quote = commission_quote(listing, agreed)
+            self._send_json({"ok": True, "demo": True, "quote": quote.to_dict(),
+                             "note": "Demo quote. Fee is 10% of savings, 0 if no savings. No real money moves in demo."})
+            return
         if parsed.path == "/card/pay":
             form = self._read_form()
             card = demo_pay(form.get("card_id", ""))
@@ -1431,15 +1509,32 @@ class Handler(BaseHTTPRequestHandler):
                 self._send_json({"error": "unknown card"}, 404)
                 return
             stats.bump("demo_payments")
+            card_dict = card.to_dict()
+            invoice = make_invoice(card_dict)
+            receipt = pay_invoice_demo(invoice)
+            proof = savings_proof_card(card_dict)
+            policy = refund_policy()
             if (parse_qs(parsed.query).get("format") or [""])[0] == "json":
-                self._send_json({"ok": True, "demo_payment": True, "card": card.to_dict()})
+                self._send_json({"ok": True, "demo_payment": True, "card": card_dict,
+                                 "invoice": receipt["invoice"], "receipt": receipt,
+                                 "proof_card": {"text": proof["text"], "html": proof["html"]}})
                 return
             body = (
                 _header()
                 + "<h2>Demo payment successful</h2>"
                 + "<p class='paid-note'>Click/Payme simulation: no real money moved. "
                   "In the bot this payment happens inside Telegram, and the contact opens right after.</p>"
-                + render_card_html(card.to_dict())
+                + render_card_html(card_dict)
+                + "<h3>Demo invoice</h3>"
+                + f"<div class='kv'><span>Invoice</span><b>{html.escape(receipt['invoice']['id'])}</b></div>"
+                + f"<div class='kv'><span>Receipt</span><b>{html.escape(receipt['id'])}</b></div>"
+                + f"<div class='kv'><span>Fee paid (demo)</span><b>{html.escape(fmt_uzs(receipt['invoice']['total_due_uzs']))}</b></div>"
+                + f"<p class='line'>{html.escape(receipt['note']['en'])}</p>"
+                + "<h3>Your savings proof card</h3>"
+                + proof["html"]
+                + f"<p class='line'>{html.escape(proof['text']['en'])}</p>"
+                + "<h3>Refund policy</h3>"
+                + f"<p class='line'>{html.escape(policy['en'])}</p>"
                 + "<p><a class='back' href='/'>New request</a> · <a class='back' href='/demo'>Guided demo</a></p>"
             )
             self._send(_page("Savdo AI: contact revealed", body), "text/html; charset=utf-8")
@@ -1483,7 +1578,17 @@ class Handler(BaseHTTPRequestHandler):
             if result["added"]:
                 stats.bump("coins_issued", 50)
             if want_json:
-                self._send_json({**result, "waitlist_total": result["stored"]})
+                from engine.referral import make_invite_code
+
+                confirmation = {
+                    "uz": "Ro'yxatdasiz! Savdo ishga tushganda birinchi bo'lib xabar beramiz. Do'stingizni taklif qiling: u birinchi qidiruvni qilsa +50 Savdo Coin olasiz.",
+                    "ru": "Вы в списке! Сообщим первыми при запуске. Пригласите друга: +50 Savdo Coin за его первый поиск.",
+                    "en": "You are on the list! We will message you first at launch. Invite a friend: +50 Savdo Coins when they run their first search.",
+                }
+                self._send_json({**result, "waitlist_total": result["stored"],
+                                 "confirmation": confirmation,
+                                 "invite_code": make_invite_code(form.get("contact", "")) if result["added"] else None,
+                                 "coins_awarded": 50 if result["added"] else 0})
                 return
             self.send_response(303)
             self.send_header("Location", f"/?joined={'1' if result['added'] else '0'}#waitlist")

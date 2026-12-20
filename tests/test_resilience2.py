@@ -1,0 +1,151 @@
+"""Round-2 resilience: Gemini absent, all sources down, concurrency,
+perf budget, page weight. Run directly: python3 tests/test_resilience2.py
+"""
+
+import os
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import agent_run
+from engine.gemini_writer import GeminiWriter
+from search.sources.olx import parse_olx_response
+from tests.test_search import OLX_FIXTURE
+
+
+def _sources(**overrides):
+    sources = {
+        "olx": lambda q: parse_olx_response(OLX_FIXTURE),
+        "birbir": lambda q: [],
+        "telegram": lambda q: [],
+    }
+    sources.update(overrides)
+    return sources
+
+
+def _params():
+    return {"q": "iPhone 15 Pro Max", "budget_usd": "500", "category": "phone"}
+
+
+def test_gemini_absent_falls_back_to_template():
+    writer = GeminiWriter(api_key="")
+    assert writer.enabled is False
+    text, source = writer.write(
+        "offer", item="iPhone 15 Pro Max", offer=5500000,
+        max_price=6400000, lang="uz",
+        template="Assalomu alaykum! iPhone 15 Pro Max uchun 5 500 000 so'm taklif qilaman.",
+    )
+    assert source == "template"
+    assert "5" in text and "500" in text  # price survives humanizing
+
+
+def test_gemini_network_failure_falls_back():
+    def boom(*a, **k):
+        raise OSError("network down")
+
+    writer = GeminiWriter(api_key="test-key", http_post=boom)
+    text, source = writer.write(
+        "offer", item="Cobalt", offer=100000000, max_price=120000000,
+        lang="ru", template="Здравствуйте! Предлагаю 100 000 000 сум за Cobalt.",
+    )
+    assert source == "template"
+    assert "100" in text
+
+
+def test_gemini_overbudget_wording_rejected():
+    def liar(url, payload, headers, timeout):
+        return {"candidates": [{"content": {"parts": [
+            {"text": "Taklif: 9 999 999 so'm beraman!"}]}}]}
+
+    writer = GeminiWriter(api_key="test-key", http_post=liar)
+    text, source = writer.write(
+        "offer", item="iPhone", offer=5500000, max_price=6400000,
+        lang="uz", template="Taklif: 5 500 000 so'm.",
+    )
+    assert source == "template", "over-budget Gemini wording must be rejected"
+    assert "9 999 999" not in text
+
+
+def test_all_sources_down_honest_empty():
+    def down(_q):
+        raise RuntimeError("source down")
+
+    run = agent_run.start_run(
+        _params(), sources=_sources(olx=down, birbir=down, telegram=down),
+        sync=True)
+    assert run["status"] in ("done", "error")
+    result = run.get("result") or {}
+    funnel = result.get("funnel") or {}
+    assert funnel.get("seen", 0) == 0
+    assert not result.get("best"), "no Best card may appear with zero listings"
+
+
+def test_birbir_403_style_empty_degrades_to_olx():
+    run = agent_run.start_run(_params(), sources=_sources(), sync=True)
+    assert run["status"] == "done"
+    assert (run["result"].get("funnel") or {}).get("seen", 0) > 0
+
+
+def test_concurrent_runs_isolated():
+    import threading
+
+    results = {}
+
+    def worker(name, q):
+        run = agent_run.start_run(
+            {"q": q, "budget_usd": "500", "category": "phone"},
+            sources=_sources(), sync=True)
+        results[name] = run
+
+    threads = [threading.Thread(target=worker, args=(f"r{i}", "iPhone 15 Pro Max"))
+               for i in range(4)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join(timeout=30)
+    assert len(results) == 4
+    ids = {r["id"] for r in results.values()}
+    assert len(ids) == 4, "run ids must be unique under concurrency"
+    assert all(r["status"] == "done" for r in results.values())
+
+
+def test_fixture_run_within_perf_budget():
+    started = time.time()
+    run = agent_run.start_run(_params(), sources=_sources(), sync=True)
+    elapsed = time.time() - started
+    assert run["status"] == "done"
+    assert elapsed < 10.0, f"fixture run too slow: {elapsed:.1f}s"
+
+
+def test_homepage_weight_and_no_blocking_external():
+    import web
+
+    html = web.render_home() if hasattr(web, "render_home") else None
+    if html is None:
+        # fall back: build via the page function the handler uses
+        html = web._page("t", web._header())
+    size = len(html.encode("utf-8"))
+    assert size < 400_000, f"homepage shell too heavy: {size} bytes"
+    assert "http://cdn" not in html and "https://cdn" not in html
+
+
+def test_run_store_bounded():
+    for _ in range(agent_run._MAX_RUNS + 5):
+        agent_run.start_run(_params(), sources=_sources(), sync=True)
+    assert len(agent_run._RUNS) <= agent_run._MAX_RUNS
+
+
+if __name__ == "__main__":
+    tests = [(n, f) for n, f in sorted(globals().items())
+             if n.startswith("test_") and callable(f)]
+    failed = 0
+    for name, fn in tests:
+        try:
+            fn()
+            print(f"PASS {name}")
+        except Exception as exc:  # noqa: BLE001
+            failed += 1
+            print(f"FAIL {name}: {exc!r}")
+    print(f"{len(tests) - failed}/{len(tests)} passed")
+    sys.exit(1 if failed else 0)

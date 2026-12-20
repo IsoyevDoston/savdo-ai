@@ -505,6 +505,27 @@ def _execute(run: dict, sources=None, seller_factory=None):
                 break
             status = "no_deal" if flow.outcome in ("walked_away", "handoff") else "unconfirmed"
             cards.append(make_card(request, flow, status=status))
+        # Buyer-trust enrichment (round 2): pool-aware risk on every
+        # card, high-risk never Best, "why this is best" explanation.
+        from search.funnel import _card_id
+        from search.risk import pool_stats_from_listings, risk_score, why_best
+
+        pool = pool_stats_from_listings(listings)
+        for card in cards:
+            flow = next((f for f in flows if _card_id(request, f.listing) == card.id), None)
+            if flow is not None:
+                card.risk = risk_score(flow.listing, pool)
+        agreed_cards = [c for c in cards if c.outcome == "agreed" and c.status in ("best", "backup")]
+        if agreed_cards:
+            safe = [c for c in agreed_cards if (c.risk or {}).get("level") != "high"]
+            chosen = (safe or agreed_cards)[0]
+            for c in agreed_cards:
+                c.status = "best" if c is chosen else "backup"
+            chosen.why_best_lines = why_best(
+                chosen.to_dict(),
+                [c.to_dict() for c in agreed_cards if c is not chosen],
+                lang=request.lang or "uz",
+            )
         register_cards(cards)
         card_dicts = [c.to_dict() for c in cards]
         # Search results for the marketplace grid + budget-gap check:

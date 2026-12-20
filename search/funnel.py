@@ -62,6 +62,8 @@ class ResultCard:
     simulated_haggle: bool = True
     transcript: list = field(default_factory=list)
     missing_fields: list = field(default_factory=list)
+    risk: dict = field(default_factory=dict)
+    why_best_lines: list = field(default_factory=list)
 
     @property
     def visible_contact(self) -> str:
@@ -102,6 +104,8 @@ class ResultCard:
                 if self.simulated_haggle else "Live seller haggle"),
             "missing_fields": self.missing_fields,
             "transcript": self.transcript,
+            "risk": self.risk,
+            "why_best": self.why_best_lines,
         }
 
 
@@ -111,6 +115,8 @@ def _card_id(request: BuyerRequest, listing: Listing) -> str:
 
 
 def make_card(request: BuyerRequest, flow: "FlowResult", status: str = "backup") -> ResultCard:
+    from search.risk import risk_score
+
     listing = flow.listing
     chars = flow.chars or characteristics_of(listing)
     savings, commission = commission_uzs(flow.seller_price_uzs, flow.agreed_price_uzs)
@@ -132,6 +138,7 @@ def make_card(request: BuyerRequest, flow: "FlowResult", status: str = "backup")
         location=listing.location,
         transcript=flow.transcript,
         missing_fields=list(flow.missing_fields),
+        risk=risk_score(listing),
     )
 
 
@@ -346,6 +353,29 @@ def run_request_funnel(request: BuyerRequest, sources: dict | None = None,
             break
         status = "no_deal" if flow.outcome in ("walked_away", "handoff") else "unconfirmed"
         cards.append(make_card(request, flow, status=status))
+
+    # Buyer-trust enrichment: pool-aware risk, high-risk never Best,
+    # plain-language "why this is best" on the Best card.
+    from search.risk import pool_stats_from_listings, risk_score, why_best
+
+    pool = pool_stats_from_listings([f.listing for f in flows])
+    flow_by_card = {}
+    for card in cards:
+        flow = next((f for f in flows if _card_id(request, f.listing) == card.id), None)
+        if flow is not None:
+            flow_by_card[card.id] = flow
+            card.risk = risk_score(flow.listing, pool)
+    agreed_cards = [c for c in cards if c.outcome == "agreed" and c.status in ("best", "backup")]
+    if agreed_cards:
+        safe = [c for c in agreed_cards if (c.risk or {}).get("level") != "high"]
+        chosen = (safe or agreed_cards)[0]
+        for c in agreed_cards:
+            c.status = "best" if c is chosen else "backup"
+        chosen.why_best_lines = why_best(
+            chosen.to_dict(),
+            [c.to_dict() for c in agreed_cards if c is not chosen],
+            lang=request.lang or "uz",
+        )
 
     return FunnelResult(
         request=request,

@@ -137,6 +137,27 @@ class SellerConversation:
             self.engine.lang = detect_lang(text, default=self.engine.lang)
             self._lang_locked = True
 
+        # Opt-out guard (round 2 seller FSM): a stop word in any language
+        # closes the conversation at once with one polite line.
+        from engine.seller_fsm import ReplyKind, classify_seller_reply
+
+        classification = classify_seller_reply(
+            text, current_offer=self.engine.my_offer or None)
+        if classification.kind is ReplyKind.OPT_OUT:
+            self.task.transcript.append(("seller", text))
+            closing = humanize_message(
+                "Tushunarli, rahmat! Bezovta qilmaymiz. Yaxshi kun tilaymiz."
+                if self.engine.lang == "uz" else
+                "Понял, спасибо! Больше не беспокоим. Хорошего дня!"
+                if self.engine.lang == "ru" else
+                "Understood, thank you! We will not message again. Have a good day!",
+                language=self.engine.lang)
+            self.task.transcript.append(("bot", closing))
+            self.task.status = TaskStatus.WALKED_AWAY
+            ping = f"{self.task.item}: seller opted out. Conversation closed, no further messages."
+            self.task.transcript.append(("ping", ping))
+            return SellerAction(reply_to_seller=closing, ping_buyer=ping, state=State.WALK_AWAY)
+
         if self._filter_failed:
             return SellerAction(reply_to_seller=None, ping_buyer=None, state=State.WALK_AWAY)
 
