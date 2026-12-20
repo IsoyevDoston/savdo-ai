@@ -268,3 +268,26 @@ if __name__ == "__main__":
             print(f"FAIL {name}: {type(exc).__name__}: {exc}")
     print(f"\n{len(fns) - failed}/{len(fns)} passed")
     sys.exit(1 if failed else 0)
+
+
+def test_http11_no_truncation_under_hammer():
+    """Regression (Dec 20): HTTP/1.0 close raced the edge proxy and
+    truncated MCP bodies. Handler must be HTTP/1.1, unbuffered, flush."""
+    assert web.Handler.protocol_version == "HTTP/1.1"
+    assert web.Handler.wbufsize == 0
+    import threading, urllib.request
+    srv = web.make_server(0)
+    port = srv.server_address[1]
+    t = threading.Thread(target=srv.serve_forever, daemon=True); t.start()
+    try:
+        for i in range(30):
+            req = urllib.request.Request(
+                f"http://127.0.0.1:{port}/mcp",
+                data=json.dumps({"jsonrpc": "2.0", "id": i, "method": "tools/list"}).encode(),
+                headers={"Content-Type": "application/json"}, method="POST")
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                raw = resp.read()
+                assert int(resp.headers["Content-Length"]) == len(raw)
+                assert json.loads(raw)["result"]["tools"]
+    finally:
+        srv.shutdown(); srv.server_close()

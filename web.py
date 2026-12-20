@@ -1399,6 +1399,11 @@ def render_haggle_html(payload: dict) -> str:
 
 class Handler(BaseHTTPRequestHandler):
     search_fn = None  # injectable for tests
+    # HTTP/1.1 + unbuffered writes: the default HTTP/1.0 close raced the
+    # Railway edge proxy and truncated bodies intermittently (live MCP
+    # IncompleteRead, Dec 20). Explicit length + flush + graceful close.
+    protocol_version = "HTTP/1.1"
+    wbufsize = 0
 
     def log_message(self, fmt, *args):  # keep logs quiet
         pass
@@ -1415,8 +1420,11 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_header("Cache-Control", "no-cache")
             else:
                 self.send_header("Cache-Control", "no-store")
+            self.send_header("Connection", "close")
             self.end_headers()
             self.wfile.write(data)
+            self.wfile.flush()
+            self.close_connection = True
         except (BrokenPipeError, ConnectionResetError):
             pass  # client went away; never let it kill the handler thread
 
@@ -1479,8 +1487,11 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
             self.send_header("Content-Length", str(len(data)))
             self.send_header("Cache-Control", "public, max-age=3600")
+            self.send_header("Connection", "close")
             self.end_headers()
             self.wfile.write(data)
+            self.wfile.flush()
+            self.close_connection = True
             return
         if parsed.path == "/health":
             self._send_json({"ok": True, "service": "savdo-ai", "mcp": "/mcp"})
