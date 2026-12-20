@@ -40,7 +40,7 @@ Never say:
 - [ ] Fallback ready: /demo-video.mp4 direct link and the local file static/demo-video.mp4 openable offline
 - [ ] Phone charged, notifications off, water nearby
 
-Verified at 05:36 +05 today: static/demo-video.mp4 is 66.0 seconds, 1280x720, h264 + aac, 8,833,919 bytes. Live /demo returned 200, /demo-video.mp4 returned 200 with the same byte size, /proof returned 200 with the 100 / 79 / $41,431 simulated band.
+Verified at 05:36 +05 today (v2), superseded by v3: static/demo-video.mp4 is now 72 seconds, 1280x720, h264 + aac, 7,261,962 bytes (ffprobe, round 5). Live /demo returned 200, /demo-video.mp4 returned 200 with the same byte size, /proof returned 200 with the 100 / 79 / $41,431 simulated band.
 
 ## The 2-minute flow
 
@@ -132,4 +132,4 @@ If a run fails mid-demo, exact lines + verified numbers: docs/BACKUP-NUMBERS-CAR
 - **Market price band**: credible pool floor/median/top with the buyer's budget line; bait prices excluded.
 - **Money flow**: after demo payment the buyer gets a demo invoice (SAV- id), receipt, shareable savings proof card, and the refund policy (no savings = no fee; seller no-show = fee refunded). Demo-labeled, no real money.
 - **MCP now 7 tools**: search_listings, haggle_simulate, buyer_request_search, listing_condition, price_floor, risk_check, commission_quote. Live-tested against production.
-- **Numbers**: 463 tests green. Agent end-to-end p50 about 4s live. Mentor Q&A sheet: docs/MENTOR-QA-DEC20.md.
+- **Numbers**: 499 tests green (463 at video recording; suite grew Dec 20). Agent end-to-end p50 about 4s live. Mentor Q&A sheet: docs/MENTOR-QA-DEC20.md.

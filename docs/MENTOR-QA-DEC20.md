@@ -241,12 +241,12 @@ channel posts them labeled LIVE, separate from simulations.
 queue_ready 30. The simulation's seller floor sits at 90% of
 asking price on every deal, so simulated savings are exactly 10%
 of asking: an assumption, stated here so nobody mistakes it for
-measured seller behavior. proof.json records 265 tests, counted as
-`^def test_` lines per file by scripts/gen_proof.py; parallel
-workstreams added test files after that count, so rerun
-scripts/gen_proof.py and quote the fresh total at the demo
-(scripts/verify_numbers.py recomputes the live count and flags the
-staleness). Live numbers
+measured seller behavior. proof.json records 499 tests, counted as
+`^def test_` lines per file by scripts/gen_proof.py and recomputed
+by scripts/verify_numbers.py (round 5 numbers lock, Dec 20). The
+demo video was recorded at 463 tests; the suite grew the same day,
+so quote 499 for the suite and 463 only as the video's recording
+fact. Live numbers
 (contacted, replies, deals) come from the channel log at the 16:30
 check in docs/DEMO-SCRIPT-DEC20.md.
 
@@ -259,18 +259,20 @@ recomputable with one script.
 ## Pitch claim audit Dec 20
 
 Full audit: docs/PITCH-CLAIM-AUDIT-DEC20.md. 22 claims checked against
-the live product and repo on Dec 20, 2026: 12 BACKED, 8 PARTIAL,
-2 NOT BACKED TODAY. The deck file was not edited. Flags and the exact
+the live product and repo on Dec 20, 2026; after the round 4
+repairs the summary is 12 BACKED, 9 PARTIAL, 1 CORRECTED. The deck file was not edited. Flags and the exact
 presenter lines:
 
 - **Monitoring, "sees a post in seconds, writes first" (slides 2, 3, 13),
-  PARTIAL.** The watcher polls channel previews every 30s and /watch
-  shows it, but no production daemon runs it today and the automated
-  seller session is still being set up. Say: "The watcher code polls
-  Telegram channel previews every 30 seconds and you can see it on the
-  /watch page. In production today, first contact runs supervised from
-  Telegram Web while we finish the automated session setup. The engine
-  that checks and haggles is the same either way."
+  PARTIAL.** A read-only watcher daemon runs in production, polling
+  public channel previews every 60s (status on /watch and
+  /api/watcher/status); it never messages sellers, and automated
+  first contact still waits on the Telethon session. Say: "The
+  watcher polls Telegram channel previews every minute in production
+  and you can see its live status on the /watch page. First contact
+  today runs supervised from Telegram Web while we finish the
+  automated session setup. The engine that checks and haggles is the
+  same either way."
 - **Live demo writes to the seller in seconds (slide 7), PARTIAL.** The
   demo seller is staged; the haggle logic is production code. Say:
   "This seller is staged so the demo cannot stall. The haggle logic,
@@ -300,7 +302,7 @@ presenter lines:
   "100 real listings analyzed, 79 simulated deals, $41,431 of simulated
   savings. Simulated means a scripted seller with a floor at 90% of
   asking, so savings land at exactly 10%: an assumption we state, not
-  measured seller behavior. 463 automated tests pass; one script
+  measured seller behavior. 499 automated tests pass; one script
   recomputes every number."
 - **Real-estate purchase (slide 11), IN BUILD WITH WAITLIST (round 4).**
   The structured apartment-purchase request is live at /realestate and

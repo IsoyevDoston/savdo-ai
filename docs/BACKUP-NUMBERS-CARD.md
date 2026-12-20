@@ -49,8 +49,9 @@ Show: this card. 100 real OLX listings analyzed (89 matches, 11 missing data, 0 
 ## Failure 7: video will not play
 
 Say: "The video is a backup, not the demo. The live console above is the product."
-Show: skip /demo, go straight to /proof and the channel. Video facts if asked: 66 seconds,
-1280x720, at /demo.
+Show: skip /demo, go straight to /proof and the channel. Video facts if asked: 72 seconds (v3),
+1280x720, at /demo. The video was recorded at 463 tests; the suite
+is 485 now, quote 485 for the suite.
 
 ## Failure 8: channel shows no live replies yet
 

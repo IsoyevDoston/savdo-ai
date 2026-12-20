@@ -1,9 +1,10 @@
 {
- "tests_total": 463,
+ "tests_total": 499,
  "tests_per_file": {
   "test_adversarial.py": 23,
   "test_agent_run.py": 5,
   "test_agentic_e2e.py": 12,
+  "test_backup_restore.py": 8,
   "test_bot_logic.py": 7,
   "test_buyer_bot_i18n.py": 20,
   "test_deck_alignment.py": 28,
@@ -20,15 +21,18 @@
   "test_outreach_readiness.py": 13,
   "test_pipeline100.py": 15,
   "test_rehearsal09.py": 18,
+  "test_rehearsal_r5.py": 5,
   "test_reliability.py": 12,
   "test_resilience2.py": 16,
   "test_round4.py": 9,
+  "test_round5.py": 14,
   "test_search.py": 21,
   "test_sellable.py": 9,
   "test_seller_fsm.py": 32,
   "test_telegram_golive.py": 17,
   "test_trust_mcp.py": 20,
   "test_ui.py": 14,
+  "test_watcher_r5.py": 9,
   "test_winpush.py": 12
  },
  "generated": "2026-12-20"

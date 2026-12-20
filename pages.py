@@ -81,7 +81,7 @@ def render_mentors(page, header, counters: dict, sources: dict) -> str:
         for name, count in sources.items()
     ) or "source check unavailable"
     body = (
-        header()
+        _header_for(header, "en")
         + "<h2>Test Savdo in 2 minutes</h2>"
         + "<div class='card'><h3>Step 1 · Search (30 seconds)</h3>"
           "<p class='line'>Open the <a href='/search?q=iPhone+15+Pro+Max&budget=500'>iPhone 15 Pro Max, $500 search</a>. "
@@ -148,7 +148,7 @@ def render_mentors(page, header, counters: dict, sources: dict) -> str:
         + "<p><a class='back' href='/demo'>Run the guided demo →</a> · <a class='back' href='/pitch'>Pitch &amp; judge Q&amp;A</a> · "
           "<a class='back' href='/feedback'>Leave feedback</a></p>"
     )
-    return page("Savdo AI for mentors", body)
+    return _page_for(page, "Savdo AI for mentors", body, "en")
 
 
 def load_proof_listings() -> dict:
@@ -296,7 +296,7 @@ def _pipeline_card(it: dict, pool: dict | None = None, lang: str = "en") -> str:
     rank = it.get("priority_rank")
     rank_html = f"<span class='proof-kind'>#{e(str(rank))} {e(s.get('proof_priority', 'outreach priority'))}</span> " if rank else ""
     return (
-        "<article class='proof-card'>"
+        f"<article class='proof-card' aria-label='{e(str(it.get('title') or 'Proof case'), quote=True)}'>"
         + rank_html
         + f"<span class='proof-kind'>{e(str(kind))}</span>"
         + f"<p class='demo-note' style='margin:10px 0'>{e(s.get('proof_sim_label', _SIM_LABEL))}</p>"
@@ -338,8 +338,13 @@ def _pipeline_band(pipe: dict, lang: str = "en") -> str:
     )
 
 
-def _page_for(page, title: str, body: str, lang: str) -> str:
-    """Call page(title, body, lang); tolerate legacy two-arg page callables."""
+def _page_for(page, title: str, body: str, lang: str,
+              description: str | None = None, path: str = "/") -> str:
+    """Call page(title, body, lang, ...); tolerate legacy page callables."""
+    try:
+        return page(title, body, lang, description=description, path=path)
+    except TypeError:
+        pass
     try:
         return page(title, body, lang)
     except TypeError:
@@ -382,7 +387,7 @@ def _live_transcripts_section(s: dict) -> str:
         records = []
     head = f"<h3>{e(s.get('proof_live_title', 'Live negotiation transcripts'))}</h3>"
     if not records:
-        return (head + "<div class='empty'><p>"
+        return (head + "<div class='empty' role='status'><p>"
                 + e(s.get("proof_live_wait",
                           "Live transcripts appear here as outreach runs."))
                 + "</p></div>")
@@ -442,11 +447,12 @@ def render_proof_pipeline(page, header, pipe: dict, lang: str = "en") -> str:
         + f"<p class='sec-sub'>{e(s.get('proof_pipe_sub', 'Savdo analyzed real marketplace listings, simulated the haggle on each one, and ranked the outreach queue by priority.'))}</p>"
         + _pipeline_band(pipe, lang)
         + _live_transcripts_section(s)
-        + "<div class='proof-grid'>" + cards + "</div>"
+        + f"<div class='proof-grid' role='region' aria-label='{e(s.get('a11y_proof', 'Proof cases'), quote=True)}'>" + cards + "</div>"
         + _market_stats_section(s)
         + f"<p><a class='back' href='/'>{e(s.get('proof_try_search', 'Try your own search'))}</a> · <a class='back' href='/demo'>{e(s.get('proof_watch_demo', 'Watch the demo'))}</a></p>"
     )
-    return _page_for(page, "Savdo AI proof", body, lang)
+    return _page_for(page, "Savdo AI proof", body, lang,
+                     description=s.get("meta_desc_proof"), path="/proof")
 
 
 def render_proof(page, header, lang: str = "en") -> str:
@@ -521,10 +527,11 @@ def render_proof(page, header, lang: str = "en") -> str:
         + f"<p class='sec-sub'>{html.escape(s.get('proof_sub', ''))}</p>"
         + f"<p class='meta'>{html.escape(s.get('proof_generated', 'Generated from live listings on'))} "
           f"{html.escape(str(data.get('generated') or 'n/a'))} · {len(items)} {html.escape(s.get('proof_listings_word', 'listings'))}</p>"
-        + "<div class='proof-grid'>" + "".join(cards) + "</div>"
+        + f"<div class='proof-grid' role='region' aria-label='{html.escape(s.get('a11y_proof', 'Proof cases'), quote=True)}'>" + "".join(cards) + "</div>"
         + f"<p><a class='back' href='/'>{html.escape(s.get('proof_try_search', 'Try your own search'))}</a> · <a class='back' href='/demo'>{html.escape(s.get('proof_watch_demo', 'Watch the demo'))}</a></p>"
     )
-    return _page_for(page, "Savdo AI proof", body, lang)
+    return _page_for(page, "Savdo AI proof", body, lang,
+                     description=s.get("meta_desc_proof"), path="/proof")
 
 
 def _clean(text: str) -> str:
@@ -573,7 +580,7 @@ def render_demo(page, header, search_payload: dict, haggle_payload: dict, replay
         outcome_line = f"Haggle outcome: {outcome}."
     mode = "Replay mode: live sources returned nothing, so this run uses a recorded fixture, labeled honestly." if replay else "Live mode: results below come from the marketplaces right now."
     body = (
-        header()
+        _header_for(header, "en")
         + "<h2>Guided demo: iPhone 15 Pro Max, budget $500</h2>"
         + f"<p class='demo-note'>{html.escape(mode)}</p>"
         + "<div class='progress'><i id='demo-progress'></i></div>"
@@ -599,7 +606,7 @@ def render_demo(page, header, search_payload: dict, haggle_payload: dict, replay
           "<button type='button' class='ghostbtn' id='demo-all'>Show all</button></p>"
         + "<p><a class='back' href='/proof'>See real proof</a> · <a class='back' href='/'>Try your own search</a></p>"
     )
-    return page("Savdo AI guided demo", body)
+    return _page_for(page, "Savdo AI guided demo", body, "en", path="/demo")
 
 
 def _funnel_html(funnel: dict) -> str:
@@ -630,7 +637,8 @@ def _transcript_bubbles(transcript: list, lang: str = "en") -> str:
     return "<div class='chatwrap'><div class='chat'>" + "".join(rows) + "</div></div>"
 
 
-def render_demo_deck(page, header, render_card, live_payload: dict) -> str:
+def render_demo_deck(page, header, render_card, live_payload: dict,
+                     lang: str = "en") -> str:
     """Deck slide 7 live demo: request -> new post -> card.
 
     Cobalt and iPhone 13 runs are labeled simulations through the
@@ -664,22 +672,27 @@ def render_demo_deck(page, header, render_card, live_payload: dict) -> str:
         "<a href='/search?q=iPhone+15+Pro+Max&budget=500'>Try the live search</a>."
     )
 
+    from i18n import get_strings as _gs
+
+    _s = _gs(lang)
     video_slot = (
         "<div class='video-slot'>"
-        "<video id='demo-video' controls preload='metadata' playsinline src='/demo-video.mp4' style='display:none'></video>"
+        f"<video id='demo-video' controls preload='metadata' playsinline src='/demo-video.mp4' style='display:none' aria-label='{html.escape(_s.get('video_label', 'Savdo AI demo video, 72 seconds'), quote=True)}'></video>"
         "<div class='video-fallback' id='video-fallback'>"
         "<div class='play'><svg width='30' height='30' viewBox='0 0 24 24' aria-hidden='true'>"
         "<path d='M8 5v14l11-7z' fill='#fff'/></svg></div>"
         "<div><strong style='font-size:20px'>Watch Savdo work, live</strong>"
-        "<p style='margin:6px 0 0;color:#d8d1c2'>The demo video lands here. Until then, run the real agent:</p></div>"
+        "<p style='margin:6px 0 0;color:#d8d1c2'>The video is loading. You can also run the real agent:</p></div>"
         "<a class='agent-go' style='text-decoration:none;padding:14px 26px;border-radius:14px' href='/#start'>Run it live</a>"
         "</div></div>"
+        f"<p class='meta'>{html.escape(_s.get('video_caption', ''))} "
+        "<a href='/demo/transcript.txt' download>Download a replay transcript</a></p>"
         "<script>(function(){var v=document.getElementById('demo-video');"
         "v.addEventListener('canplay',function(){v.style.display='block';"
         "document.getElementById('video-fallback').style.display='none';});})();</script>"
     )
     body = (
-        header()
+        _header_for(header, lang)
         + video_slot
         + "<h2>Live demo: a listing appears, Savdo writes first</h2>"
         + "<p class='demo-note'>The flow in 3 steps. Cobalt and iPhone 13 below are labeled "
@@ -699,9 +712,9 @@ def render_demo_deck(page, header, render_card, live_payload: dict) -> str:
         + "<div class='card dstep'><h3><span class='dnum'>3</span>Step 3 · The buyer gets cards, not chats</h3>"
           + _funnel_html(cobalt["funnel"])
           + f"<p class='meta'>{html.escape(cobalt['funnel']['note'])}</p></div>"
-        + "".join(render_card(c) for c in cobalt["cards"])
+        + "".join(render_card(c, lang) for c in cobalt["cards"])
         + "<h2>Same agent, phones: iPhone 13</h2>"
-        + "".join(render_card(c) for c in iphone["cards"])
+        + "".join(render_card(c, lang) for c in iphone["cards"])
         + "<div class='card'><h3>Live search mode</h3>"
           f"<p class='line'>{live_line}</p>"
           "<p class='line'><a href='/watch'>Watch a new post arrive</a> · "
@@ -711,27 +724,103 @@ def render_demo_deck(page, header, render_card, live_payload: dict) -> str:
           "<button type='button' class='ghostbtn' id='demo-all'>Show all</button></p>"
         + "<p><a class='back' href='/proof'>See real proof</a> · <a class='back' href='/'>Try your own search</a></p>"
     )
-    return page("Savdo AI live demo", body)
+    return _page_for(page, "Savdo AI live demo", body, lang,
+                     description=_s.get("meta_desc_demo"), path="/demo")
 
 
-def render_watch(page, header) -> str:
+_WATCH_REQUEST_NAMES = {
+    "iphone15": "iPhone 15 Pro Max · $500",
+    "cobalt": "Cobalt · 120 mln",
+    "iphone17": "iPhone 17 Pro Max · $500",
+    "rent": "2-room rent, Tashkent · $400/mo",
+}
+
+
+def _watch_alerts_html(st: dict) -> str:
+    e = html.escape
+    alerts = list(reversed(st.get("alerts") or []))[:10]
+    head = (
+        "<div class='card'><h3>New matching posts</h3>"
+        "<p class='line'>When a new post in a watched channel matches a "
+        "demo request, it appears here once. The watcher only watches: "
+        "it never writes to the seller.</p>"
+    )
+    if not alerts:
+        return (
+            head
+            + "<p class='line'>No new matching posts yet this session. "
+              "The watcher keeps polling every "
+              f"{st.get('interval_s', 60)} seconds.</p></div>"
+        )
+    cards = []
+    for alert in alerts:
+        price_bits = []
+        if alert.get("price_uzs"):
+            price_bits.append(f"{int(alert['price_uzs']):,} so'm")
+        if alert.get("price_usd"):
+            price_bits.append(f"${float(alert['price_usd']):,.0f}")
+        price = " · ".join(price_bits) or "price not stated in the post"
+        request_name = _WATCH_REQUEST_NAMES.get(
+            alert.get("request_label"), alert.get("request_label") or "request")
+        posted = alert.get("posted_at") or "time not stated"
+        cards.append(
+            "<div class='card'>"
+            f"<p class='line'><strong>{e(str(alert.get('title') or 'New post'))}</strong></p>"
+            f"<p class='line'>{e(price)} · @{e(str(alert.get('channel') or ''))} · "
+            f"matches: {e(str(request_name))} · check: {e(str(alert.get('verdict') or ''))}</p>"
+            f"<p class='line'>Posted: {e(str(posted))} · detected: "
+            f"{e(str(alert.get('detected_at') or ''))} "
+            f"({alert.get('detected_in_s', 0)}s into the poll)</p>"
+            f"<p class='line'><a href='{e(str(alert.get('post_url') or ''))}'>Open the post</a></p>"
+            "</div>"
+        )
+    return head + "</div>" + "".join(cards)
+
+
+def render_watch(page, header, lang: str = "en") -> str:
     from search.watcher import watcher_status
 
     st = watcher_status()
     e = html.escape
+    from i18n import get_strings as _gs
+
+    _s = _gs(lang)
+    health_bits = []
+    for channel, health in (st.get("channel_health") or {}).items():
+        if health.get("last_error"):
+            health_bits.append(f"@{channel}: last fetch failed")
+        elif health.get("last_ok_at"):
+            health_bits.append(f"@{channel}: ok {health['last_ok_at']}")
+        else:
+            health_bits.append(f"@{channel}: waiting for first poll")
+    requests_line = ", ".join(
+        _WATCH_REQUEST_NAMES.get(r, r) for r in st.get("requests") or [])
+    stale_html = (
+        "<p class='line'><strong>Watcher status is stale:</strong> no poll "
+        "cycle has completed recently. Treat the counts below as old "
+        "until the next poll lands.</p>"
+        if st.get("stale") else ""
+    )
     status_html = (
         "<div class='card'><h3>Monitoring status</h3>"
         "<p class='line'>Watcher polls public Telegram channel previews read-only. "
         "It never messages sellers; first contact is supervised.</p>"
-        f"<p class='line'>Running: {'yes' if st.get('running') else 'starting'} · "
+        + stale_html
+        + f"<p class='line'>Running: {'yes' if st.get('running') else 'starting'} · "
+        f"poll interval: {st.get('interval_s', 60)}s · "
         f"channels: {e(', '.join('@' + c for c in st.get('channels') or []))} · "
         f"polls: {st.get('polls', 0)} · new posts seen: {st.get('new_posts_seen', 0)} · "
-        f"last poll: {e(str(st.get('last_poll_at') or 'not yet'))}</p></div>"
+        f"alerts: {st.get('alert_count', 0)} · "
+        f"last poll: {e(str(st.get('last_poll_at') or 'not yet'))}</p>"
+        + (f"<p class='line'>Watching: {e(requests_line)}</p>" if requests_line else "")
+        + (f"<p class='line'>Channels: {e(' · '.join(health_bits))}</p>" if health_bits else "")
+        + "</div>"
     )
     body = (
-        header()
+        _header_for(header, lang)
         + "<h2>Watch a new post arrive</h2>"
         + status_html
+        + _watch_alerts_html(st)
         + "<p class='demo-note'>Monitoring demo. The watcher polls Telegram channel previews "
           "read-only. Here a fixture post plays the teammate's listing in a test channel, "
           "labeled honestly: no real channel is written to.</p>"
@@ -745,7 +834,8 @@ def render_watch(page, header) -> str:
           "<button type='submit' class='paybtn'>Post the listing now</button></form></div>"
         + "<p><a class='back' href='/demo'>Guided demo</a> · <a class='back' href='/'>Home</a></p>"
     )
-    return page("Savdo AI watcher", body)
+    return _page_for(page, "Savdo AI watcher", body, lang,
+                     description=_s.get("meta_desc_watch"), path="/watch")
 
 
 def run_watch_simulation() -> dict:
@@ -793,14 +883,20 @@ def run_watch_simulation() -> dict:
     }
 
 
-def render_watch_result(page, header, render_card, result: dict) -> str:
+def render_watch_result(page, header, render_card, result: dict,
+                        lang: str = "en") -> str:
     data = result["json"]
     if not data.get("ok"):
-        body = header() + "<div class='error-box'><h2>Watcher missed the post</h2><p>Please retry.</p></div>"
-        return page("Savdo AI watcher", body)
+        body = (_header_for(header, lang)
+                + "<div class='error-box' role='alert'><h2>Watcher missed the post</h2>"
+                  "<p>The fixture post was not detected this time. No seller was "
+                  "contacted. Please retry.</p>"
+                  "<p><a class='back' href='/watch'>Back to the watcher</a> · "
+                  "<a class='back' href='/demo'>Guided demo</a></p></div>")
+        return _page_for(page, "Savdo AI watcher", body, lang, path="/watch")
     flow = result["flow"]
     body = (
-        header()
+        _header_for(header, lang)
         + "<h2>New post detected. Savdo wrote first.</h2>"
         + f"<p class='demo-note'>Fixture post in a test channel (no real channel written). "
           f"Watcher detected it in {data['detected_in_s']}s. Verdict before clarification: "
@@ -808,10 +904,10 @@ def render_watch_result(page, header, render_card, result: dict) -> str:
         + "<div class='card'><h3>Clarification, then haggle</h3>"
         + _transcript_bubbles(flow.transcript)
         + "</div>"
-        + render_card(data["card"])
+        + render_card(data["card"], lang)
         + "<p><a class='back' href='/watch'>Run it again</a> · <a class='back' href='/demo'>Guided demo</a></p>"
     )
-    return page("Savdo AI watcher result", body)
+    return _page_for(page, "Savdo AI watcher result", body, lang, path="/watch")
 
 
 def demo_transcript(haggle_payload: dict) -> str:
@@ -867,7 +963,7 @@ def render_pitch(page, header) -> str:
         for q, a in QA
     )
     body = (
-        header()
+        _header_for(header, "en")
         + "<h2>3-minute pitch</h2>"
         + sections
         + "<h2>Judge Q&amp;A</h2>"
@@ -883,26 +979,27 @@ def render_pitch(page, header) -> str:
           "<p class='line'><strong>Shohjahon Zikirov</strong> · bot logic, language prompts: negotiation states, Uzbek/Russian/English prompts, analysis of live seller replies.</p>"
           "<p class='line'>Print this page for the stage: it is the whole script.</p></div>"
     )
-    return page("Savdo AI pitch", body)
+    return _page_for(page, "Savdo AI pitch", body, "en")
 
 
-def render_feedback(page, header, done: bool = False) -> str:
+def render_feedback(page, header, done: bool = False, lang: str = "en") -> str:
     if done:
         inner = ("<div class='card' data-award-coins='20' data-award-why='feedback' data-award-key='feedback'><h3>Thank you</h3>"
                  "<p class='line'>Your feedback is saved. +20 Savdo Coins added.</p></div>")
     else:
         inner = (
             "<form class='search' action='/feedback' method='post' style='flex-direction:column;align-items:stretch'><style>form.search label{flex:none}</style>"
+            f"<input type='hidden' name='lang' value='{html.escape(lang, quote=True)}'>"
             "<label>How was it? (1 to 5)<input name='rating' type='number' min='1' max='5' value='5' required></label>"
             "<label>What worked?<input name='worked' placeholder='The damage flags saved me from a bad phone'></label>"
             "<label>What confused you?<input name='confused' placeholder='I did not know where to tap next'></label>"
             "<button type='submit'>Send feedback</button></form>"
         )
     body = (
-        header()
+        _header_for(header, lang)
         + "<h2>Feedback</h2>"
         + "<p class='meta'>Two minutes of your honesty beats an hour of our guessing. "
           "Tell us what worked and what confused you. Feedback earns +20 Savdo Coins.</p>"
         + inner
     )
-    return page("Savdo AI feedback", body)
+    return _page_for(page, "Savdo AI feedback", body, lang, path="/feedback")

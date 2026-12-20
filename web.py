@@ -46,6 +46,20 @@ from search.requests import BuyerRequest
 _CSS = ui.CSS
 _JS = ui.JS
 
+_BASE_URL = "https://savdo-ai-production.up.railway.app"
+_OG_LOCALES = {"en": "en_US", "uz": "uz_UZ", "ru": "ru_RU"}
+
+_FAVICON_SVG = (
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'>"
+    "<rect width='40' height='40' rx='10' fill='#e03124'/>"
+    "<path d='M12 26c2 2.4 4.6 3.4 7.6 3.4 4.4 0 7.4-2.2 7.4-5.6 0-3-2-4.4-6.2-5.4-2.9-.7-4-1.4-4-2.9 0-1.5 1.4-2.5 3.5-2.5 2 0 3.9.8 5.6 2.3l2.2-2.8C25.8 10.4 23 9.2 20.2 9.2c-4.3 0-7.2 2.2-7.2 5.6 0 3 1.9 4.5 6 5.5 3 .7 4.1 1.5 4.1 3 0 1.6-1.5 2.7-3.8 2.7-2.2 0-4.2-1-6-2.9z' fill='#fff'/></svg>"
+)
+
+_KNOWN_PATHS = {
+    "/", "/proof", "/demo", "/seller", "/realestate", "/watch",
+    "/feedback", "/search", "/request", "/haggle", "/offline",
+}
+
 _DAMAGE_NOTES = DAMAGE_NOTES
 _WARN_NOTES = {"Case scratches/damage"}
 _GOOD_NOTES = {"Like new / ideal condition", "Warranty", "Box and documents", "Battery replaced"}
@@ -75,9 +89,9 @@ def _nav(lang: str = "en", active: str = "") -> str:
         f"<a class='logo' href='/'>{ui.logo_svg()}<span>Savdo <span class='ai'>AI</span></span></a>"
         f"<div class='nav-links'>{links_html}</div>"
         "<div class='nav-right'>"
-        "<div class='cur-toggle' role='group' aria-label='Currency'>"
-        "<button type='button' data-cur-btn='usd' class='on'>USD</button>"
-        "<button type='button' data-cur-btn='uzs'>UZS</button></div>"
+        f"<div class='cur-toggle' role='group' aria-label='{html.escape(s.get('a11y_currency', 'Currency'), quote=True)}'>"
+        "<button type='button' data-cur-btn='usd' class='on' aria-pressed='true'>USD</button>"
+        "<button type='button' data-cur-btn='uzs' aria-pressed='false'>UZS</button></div>"
         f"<div class='langs'>{langs}</div>"
         f"<a class='cta' href='/#start'>{html.escape(s.get('start_free', 'Start free'))}</a>"
         "</div></div></nav>"
@@ -187,26 +201,76 @@ def _risk_level(level: str, s: dict) -> str:
     return s.get("risk_" + str(level or "low"), str(level or "low"))
 
 
-def _page(title: str, body: str, lang: str = "en", active: str = "") -> str:
+def _page(title: str, body: str, lang: str = "en", active: str = "",
+          description: str | None = None, path: str = "/",
+          noindex: bool = False) -> str:
     s = get_strings(lang)
+    e = html.escape
+    desc = description or s.get(
+        "meta_desc",
+        "Savdo AI: an agent that buys for you. It finds cars and phones, "
+        "checks characteristics, haggles in Uzbek and Russian, and brings "
+        "the best option. You pay 10% of savings, only on success.")
+    url = _BASE_URL + path
+    og_image = _BASE_URL + "/og.png"
+    robots = "<meta name='robots' content='noindex'>" if noindex else ""
     return (
         "<!doctype html><html lang='" + lang + "'><head><meta charset='utf-8'>"
         "<meta name='viewport' content='width=device-width, initial-scale=1'>"
         "<meta name='theme-color' content='#ffffff'>"
-        "<meta name='description' content='Savdo AI: an agent that buys for you. It finds cars and phones first, checks characteristics, haggles in Uzbek and Russian, and brings the best option.'>"
-        f"<title>{html.escape(title)}</title><style>{_CSS}</style></head>"
+        + robots
+        + f"<meta name='description' content='{e(desc, quote=True)}'>"
+        + f"<link rel='canonical' href='{e(url, quote=True)}'>"
+        + "<link rel='icon' type='image/svg+xml' href='/favicon.svg'>"
+        + "<link rel='apple-touch-icon' href='/icon-180.png'>"
+        + "<meta property='og:type' content='website'>"
+        + "<meta property='og:site_name' content='Savdo AI'>"
+        + f"<meta property='og:title' content='{e(title, quote=True)}'>"
+        + f"<meta property='og:description' content='{e(desc, quote=True)}'>"
+        + f"<meta property='og:url' content='{e(url, quote=True)}'>"
+        + f"<meta property='og:image' content='{og_image}'>"
+        + "<meta property='og:image:width' content='1200'>"
+        + "<meta property='og:image:height' content='630'>"
+        + "<meta property='og:image:alt' content='Savdo AI: tell Savdo what to buy. It finds, checks, and haggles.'>"
+        + f"<meta property='og:locale' content='{_OG_LOCALES.get(lang, 'en_US')}'>"
+        + "<meta name='twitter:card' content='summary_large_image'>"
+        + f"<meta name='twitter:title' content='{e(title, quote=True)}'>"
+        + f"<meta name='twitter:description' content='{e(desc, quote=True)}'>"
+        + f"<meta name='twitter:image' content='{og_image}'>"
+        + f"<title>{e(title)}</title><style>{_CSS}</style></head>"
         "<body>"
+        + f"<a class='skip-link' href='#main'>{e(s.get('a11y_skip', 'Skip to content'))}</a>"
         + _nav(lang, active)
-        + f"<main class='wrap'>{body}{_footer(lang)}</main>"
-        + ("<nav class='bottombar' aria-label='Quick actions'>"
-           f"<a href='/demo'>{html.escape(s.get('nav_demo', 'Demo'))}</a>"
-           f"<a class='primary' href='/#start'>{html.escape(s.get('nav_search', 'Search'))}</a>"
-           f"<a href='/#waitlist'>{html.escape(s.get('nav_waitlist', 'Waitlist'))}</a></nav>")
+        + f"<main class='wrap' id='main' tabindex='-1'>{body}{_footer(lang)}</main>"
+        + (f"<nav class='bottombar' aria-label='{e(s.get('a11y_quick_actions', 'Quick actions'), quote=True)}'>"
+           f"<a href='/demo'>{e(s.get('nav_demo', 'Demo'))}</a>"
+           f"<a class='primary' href='/#start'>{e(s.get('nav_search', 'Search'))}</a>"
+           f"<a href='/#waitlist'>{e(s.get('nav_waitlist', 'Waitlist'))}</a></nav>")
         + "<div class='toasts' id='toasts' aria-live='polite'></div>"
         + _js_strings(lang)
         + _JS
         + "</body></html>"
     )
+
+
+def render_not_found(lang: str = "en") -> str:
+    """Branded 404: honest dead end with the three live doors."""
+    s = get_strings(lang)
+    e = html.escape
+    body = (
+        "<div class='notfound'>"
+        "<div class='code' aria-hidden='true'>404</div>"
+        f"<h1>{e(s.get('notfound_title', 'Page not found'))}</h1>"
+        f"<p>{e(s.get('notfound_text', 'This page does not exist.'))}</p>"
+        "<div class='nf-links'>"
+        f"<a class='nf-home' href='/'>{e(s.get('nav_search', 'Search'))}</a>"
+        f"<a class='nf-alt' href='/proof'>{e(s.get('nav_proof', 'Proof'))}</a>"
+        f"<a class='nf-alt' href='/demo'>{e(s.get('nav_demo', 'Demo'))}</a>"
+        "</div></div>"
+        + _search_form(lang=lang, compact=True)
+    )
+    return _page("Savdo AI: page not found", body, lang=lang,
+                 path="/404", noindex=True)
 
 
 def _header(lang: str = "en") -> str:
@@ -223,7 +287,7 @@ def _header(lang: str = "en") -> str:
 def _search_form(query: str = "iPhone 15 Pro Max", budget: str = "500", location: str = "", lang: str = "en", compact: bool = False) -> str:
     s = get_strings(lang)
     chips = (
-        f"<div class='chips'><span class='lbl'>{html.escape(s['try'])}</span>"
+        f"<div class='chips' role='group' aria-label='{html.escape(s['try'], quote=True)}'><span class='lbl' aria-hidden='true'>{html.escape(s['try'])}</span>"
         "<button type='button' class='chip' data-q='iPhone 15 Pro Max' data-budget='500'>iPhone 15 Pro Max · $500</button>"
         "<button type='button' class='chip' data-q='iPhone 17 Pro Max' data-budget='500'>iPhone 17 Pro Max · $500</button>"
         "<button type='button' class='chip' data-q='Cobalt' data-budget='8000'>Cobalt · $8,000</button>"
@@ -277,12 +341,12 @@ def _request_form(lang: str = "en") -> str:
     )
     return (
         "<form id='request-form' action='/request' method='get'>"
-        "<div class='tabs' role='tablist'>"
-        f"<button type='button' class='tab on' data-cat='car'>{e(s.get('wl_cat_car', 'Cars'))}</button>"
-        f"<button type='button' class='tab' data-cat='phone'>{e(s.get('wl_cat_phone', 'Phones'))}</button>"
-        f"<button type='button' class='tab' data-cat='rent'>{e(s.get('wl_cat_rent', 'Rent'))}</button></div>"
+        f"<div class='tabs' role='tablist' aria-label='{e(s.get('wl_cat', 'Category'), quote=True)}'>"
+        f"<button type='button' class='tab on' role='tab' aria-selected='true' data-cat='car'>{e(s.get('wl_cat_car', 'Cars'))}</button>"
+        f"<button type='button' class='tab' role='tab' aria-selected='false' data-cat='phone'>{e(s.get('wl_cat_phone', 'Phones'))}</button>"
+        f"<button type='button' class='tab' role='tab' aria-selected='false' data-cat='rent'>{e(s.get('wl_cat_rent', 'Rent'))}</button></div>"
         "<input type='hidden' id='f-category' name='category' value='car'>"
-        f"<button type='button' class='filters-toggle' id='filters-toggle' aria-expanded='false'>{e(s.get('form_filters', 'Filters'))} <span class='fbadge' id='filters-badge' hidden>0</span></button>"
+        f"<button type='button' class='filters-toggle' id='filters-toggle' aria-expanded='false' aria-controls='fields-car fields-phone fields-rent'>{e(s.get('form_filters', 'Filters'))} <span class='fbadge' id='filters-badge' hidden>0</span></button>"
         + car_fields + phone_fields + rent_fields
         + "<div class='fgrid' style='margin-top:12px'>"
           f"<label>{e(s.get('form_city', 'City'))}<input name='city' value='Tashkent'></label>"
@@ -461,7 +525,8 @@ def render_request_html(payload: dict, lang: str = "en") -> str:
         + f"<p><a class='back' href='/'>{e(s.get('req_new', 'New request'))}</a> · <a class='back' href='/demo'>{e(s.get('req_guided', 'Guided demo'))}</a> · "
           f"<a class='back' href='/watch'>{e(s.get('req_watch', 'Watch a new post arrive'))}</a></p>"
     )
-    return _page("Savdo AI: your request", body, lang=lang, active="search")
+    return _page("Savdo AI: your request", body, lang=lang, active="search",
+                 path="/request")
 
 
 _CACHE: dict = {}
@@ -657,14 +722,14 @@ def _result_cards_html(payload: dict, lang: str = "en") -> str:
         under = ""
         if budget and r["price_usd"] is not None:
             if r["within_budget"] and not clean:
-                under = f"<p class='line reason' style='color:#9a6700'>{e(s.get('res_under_flagged', 'Under budget by {x}, but condition is flagged below').format(x=fmt_usd(budget - r['price_usd'])))}</p>"
+                under = f"<p class='line reason' style='color:#7c5200'>{e(s.get('res_under_flagged', 'Under budget by {x}, but condition is flagged below').format(x=fmt_usd(budget - r['price_usd'])))}</p>"
             elif r["within_budget"]:
                 under = f"<p class='line reason' style='color:#0a5c3b'>{e(s.get('res_under', 'Under your budget by {x}').format(x=fmt_usd(budget - r['price_usd'])))}</p>"
             else:
-                under = f"<p class='line reason' style='color:#9a6700'>{e(s.get('res_haggle_toward', 'Savdo will haggle toward {x}').format(x=fmt_usd(budget)))}</p>"
+                under = f"<p class='line reason' style='color:#7c5200'>{e(s.get('res_haggle_toward', 'Savdo will haggle toward {x}').format(x=fmt_usd(budget)))}</p>"
         reason_txt = _t_reason(r["reason"], s)
         cards.append(
-            f"<article class='rcard' data-price-usd='{r['price_usd'] or ''}' data-score='{r.get('score') or 0}' "
+            f"<article class='rcard' aria-label='{e(f'{i}. {r['title']}, {price_usd}', quote=True)}' data-price-usd='{r['price_usd'] or ''}' data-score='{r.get('score') or 0}' "
             f"data-mileage='{_mileage_of(r)}' data-clean='{clean}' data-inbudget='{1 if r['within_budget'] else 0}' "
             f"data-url='{e(r['url'], quote=True)}' data-title='{e(r['title'], quote=True)}' "
             f"data-notes='{e(notes_plain, quote=True)}' data-location='{e(r['location'] or '', quote=True)}' "
@@ -672,7 +737,7 @@ def _result_cards_html(payload: dict, lang: str = "en") -> str:
             f"data-price-label='{e(price_usd, quote=True)}'>"
             + ui.card_art("", r["title"])
             + f"<span class='rank'>#{i} · {e(r['source'])}</span>"
-            + f"<button type='button' class='fav' data-url='{e(r['url'], quote=True)}' aria-label='{e(s.get('res_fav', 'Save to favorites'), quote=True)}'>"
+            + f"<button type='button' class='fav' aria-pressed='false' data-url='{e(r['url'], quote=True)}' aria-label='{e(s.get('res_fav', 'Save to favorites'), quote=True)}'>"
               "<svg width='19' height='19' viewBox='0 0 24 24'><path d='M12 20.5C7 16.5 3.5 13.3 3.5 9.6 3.5 7 5.5 5 8 5c1.6 0 3.1.8 4 2.1C12.9 5.8 14.4 5 16 5c2.5 0 4.5 2 4.5 4.6 0 3.7-3.5 6.9-8.5 10.9z'/></svg></button>"
             + "<div class='body'>"
             + f"<h3>{i}. {e(r['title'])}{storage}</h3>"
@@ -705,26 +770,26 @@ def _results_grid_html(payload: dict, lang: str = "en") -> str:
     s = get_strings(lang)
     e = html.escape
     toolbar = (
-        "<div class='toolbar'><div class='fchips' role='group' aria-label='Filter results'>"
-        f"<button type='button' class='fchip on' data-filter='all'>{e(s.get('tb_all', 'All'))}</button>"
-        f"<button type='button' class='fchip' data-filter='inbudget'>{e(s.get('res_in_budget', 'In budget'))}</button>"
-        f"<button type='button' class='fchip' data-filter='clean'>{e(s.get('tb_clean', 'Clean only'))}</button>"
-        f"<button type='button' class='fchip' data-filter='fav'>{e(s.get('tb_fav', 'Favorites'))}</button></div>"
+        f"<div class='toolbar'><div class='fchips' role='group' aria-label='{e(s.get('a11y_filter_results', 'Filter results'), quote=True)}'>"
+        f"<button type='button' class='fchip on' aria-pressed='true' data-filter='all'>{e(s.get('tb_all', 'All'))}</button>"
+        f"<button type='button' class='fchip' aria-pressed='false' data-filter='inbudget'>{e(s.get('res_in_budget', 'In budget'))}</button>"
+        f"<button type='button' class='fchip' aria-pressed='false' data-filter='clean'>{e(s.get('tb_clean', 'Clean only'))}</button>"
+        f"<button type='button' class='fchip' aria-pressed='false' data-filter='fav'>{e(s.get('tb_fav', 'Favorites'))}</button></div>"
         "<span class='spacer'></span>"
-        "<div class='cur-toggle' role='group' aria-label='Currency'>"
-        "<button type='button' data-cur-btn='usd' class='on'>USD</button>"
-        "<button type='button' data-cur-btn='uzs'>UZS</button></div>"
+        f"<div class='cur-toggle' role='group' aria-label='{e(s.get('a11y_currency', 'Currency'), quote=True)}'>"
+        "<button type='button' data-cur-btn='usd' class='on' aria-pressed='true'>USD</button>"
+        "<button type='button' data-cur-btn='uzs' aria-pressed='false'>UZS</button></div>"
         f"<label style='font-size:13px;color:var(--muted);font-weight:650'>{e(s.get('tb_sort', 'Sort'))} "
-        "<select class='sortsel' id='sort-sel' aria-label='Sort results'>"
+        f"<select class='sortsel' id='sort-sel' aria-label='{e(s.get('tb_sort', 'Sort'), quote=True)}'>"
         f"<option value='value'>{e(s.get('tb_value', 'Best value'))}</option><option value='cheap'>{e(s.get('tb_cheap', 'Cheapest first'))}</option>"
         f"<option value='mileage'>{e(s.get('tb_mileage', 'Lowest mileage'))}</option></select></label></div>"
     )
     return (
         toolbar
-        + "<div class='results' id='results-grid'>" + _result_cards_html(payload, lang) + "</div>"
+        + f"<div class='results' id='results-grid' role='region' aria-label='{e(s.get('a11y_results', 'Search results'), quote=True)}'>" + _result_cards_html(payload, lang) + "</div>"
         + f"<div class='comparebar' id='comparebar'><span id='compare-count'>0 {e(s.get('cmp_selected', 'selected'))}</span>"
           f"<button type='button' id='compare-open'>{e(s.get('res_compare', 'Compare'))}</button></div>"
-        + "<div class='modal' id='compare-modal' role='dialog' aria-label='Compare listings'><div class='sheet'>"
+        + f"<div class='modal' id='compare-modal' role='dialog' aria-modal='true' aria-label='{e(s.get('res_compare', 'Compare'), quote=True)}'><div class='sheet'>"
           f"<div style='display:flex;justify-content:space-between;align-items:center'><h2 style='margin:0'>{e(s.get('res_compare', 'Compare'))}</h2>"
           f"<button type='button' class='ghostbtn' id='compare-close'>{e(s.get('cmp_close', 'Close'))}</button></div>"
           "<div id='compare-body' style='margin-top:14px'></div></div></div>"
@@ -748,7 +813,8 @@ def render_results_html(payload: dict, lang: str = "en") -> str:
         + "<div class='skel' id='skeleton' aria-hidden='true'><div class='s'></div><div class='s'></div></div>"
         + _results_grid_html(payload, lang)
     )
-    return _page(f"Savdo AI: {payload['query']}", body, lang=lang, active="search")
+    return _page(f"Savdo AI: {payload['query']}", body, lang=lang, active="search",
+                 path="/search")
 
 
 def _agent_results_fragment(run: dict, lang: str = "en") -> str:
@@ -781,7 +847,7 @@ def _agent_results_fragment(run: dict, lang: str = "en") -> str:
         band_html = (
             f"<h3>{e(s.get('band_title', 'Market price band (this run)'))}</h3>"
             "<svg viewBox='0 0 100 24' width='100%' height='36' role='img' "
-            "aria-label='Market price band'>"
+            f"aria-label='{e(s.get('band_title', 'Market price band'), quote=True)}'>"
             f"<rect x='{_x(band['p25_usd'])}' y='8' width='{max(2.0, _x(band['p75_usd']) - _x(band['p25_usd']))}' height='8' fill='#f3c1a8' rx='2'/>"
             f"<line x1='{_x(band['median_usd'])}' y1='5' x2='{_x(band['median_usd'])}' y2='19' stroke='#7c2d12' stroke-width='2'/>"
             f"<line x1='{_x(lo)}' y1='12' x2='{_x(hi)}' y2='12' stroke='#a8a29e' stroke-width='1'/>"
@@ -1098,7 +1164,8 @@ def render_realestate_html(lang: str = "en", joined=None) -> str:
         + "</form></div>"
         + f"<p><a class='back' href='/'>{e(s.get('proof_try_search', 'Try your own search'))}</a> · <a class='back' href='/proof'>{e(s.get('nav_proof', 'Proof'))}</a></p>"
     )
-    return _page("Savdo AI: real estate purchase (soon)", body, lang=lang, active="search")
+    return _page("Savdo AI: real estate purchase (soon)", body, lang=lang, active="search",
+                 description=s.get("meta_desc_realestate"), path="/realestate")
 
 
 def _sources_section(s: dict) -> str:
@@ -1165,13 +1232,13 @@ def render_home_html(lang: str = "en", joined: bool | None = None,
         f"<span class='c-sub'>{html.escape(s.get('offline_sub', 'cached demo data') if offline_demo else s.get('agent_live', 'live agent'))}</span></div>"
         + onboard
         + "<form class='agent-form' id='agent-form'>"
-        f"<input id='agent-q' name='q' value='iPhone 15 Pro Max' placeholder='{html.escape(s.get('agent_q', 'What should Savdo buy?'), quote=True)}' autocomplete='off' aria-label='What to buy'>"
-        f"<input id='agent-budget' name='budget' value='500' inputmode='numeric' placeholder='{html.escape(s.get('agent_budget', 'Budget $'), quote=True)}' aria-label='Budget in USD'>"
-        f"<input class='agent-must' id='agent-must' name='must_haves' placeholder='{html.escape(s.get('must_haves_ph', 'Must-haves: 256GB, battery 85%+, never opened'), quote=True)}' autocomplete='off' aria-label='Must-haves'>"
+        f"<input id='agent-q' name='q' value='iPhone 15 Pro Max' placeholder='{html.escape(s.get('agent_q', 'What should Savdo buy?'), quote=True)}' autocomplete='off' aria-label='{html.escape(s.get('agent_q', 'What should Savdo buy?'), quote=True)}'>"
+        f"<input id='agent-budget' name='budget' value='500' inputmode='numeric' placeholder='{html.escape(s.get('agent_budget', 'Budget $'), quote=True)}' aria-label='{html.escape(s.get('budget', 'Budget (USD)'), quote=True)}'>"
+        f"<input class='agent-must' id='agent-must' name='must_haves' placeholder='{html.escape(s.get('must_haves_ph', 'Must-haves: 256GB, battery 85%+, never opened'), quote=True)}' autocomplete='off' aria-label='{html.escape(s.get('start3_t', 'Must-haves (optional)'), quote=True)}'>"
         f"<div class='agent-cats' role='group' aria-label='{html.escape(s.get('wl_cat', 'Category'), quote=True)}'>"
-        f"<button type='button' data-agent-cat='phone' class='on'>{html.escape(s.get('wl_cat_phone', 'Phones'))}</button>"
-        f"<button type='button' data-agent-cat='car'>{html.escape(s.get('wl_cat_car', 'Cars'))}</button>"
-        f"<button type='button' data-agent-cat='rent'>{html.escape(s.get('wl_cat_rent', 'Rent'))}</button></div>"
+        f"<button type='button' data-agent-cat='phone' class='on' aria-pressed='true'>{html.escape(s.get('wl_cat_phone', 'Phones'))}</button>"
+        f"<button type='button' data-agent-cat='car' aria-pressed='false'>{html.escape(s.get('wl_cat_car', 'Cars'))}</button>"
+        f"<button type='button' data-agent-cat='rent' aria-pressed='false'>{html.escape(s.get('wl_cat_rent', 'Rent'))}</button></div>"
         f"<button type='submit' class='agent-go' id='agent-go'>{html.escape(s.get('agent_go', 'Start the agent'))}</button>"
         "</form>"
         f"<div class='agent-examples'><span style='font-size:12.5px;color:#9d968a'>{html.escape(s.get('agent_try', 'Try a real case:'))}</span>"
@@ -1179,7 +1246,7 @@ def render_home_html(lang: str = "en", joined: bool | None = None,
         "<button type='button' data-agent-example data-q='Cobalt' data-budget='9400' data-agent-cat='car' data-must='automatic, under 80 ming km, no paint'>Cobalt · 120 mln</button>"
         "<button type='button' data-agent-example data-q='2-room flat rent Tashkent' data-budget='400' data-agent-cat='rent' data-must='2 rooms'>Rent · 2 rooms · $400/mo</button>"
         "<button type='button' data-agent-example data-q='iPhone 17 Pro Max' data-budget='500' data-agent-cat='phone'>iPhone 17 Pro Max · $500</button></div>"
-        "<div class='timeline' id='agent-timeline' aria-live='polite'></div>"
+        f"<div class='timeline' id='agent-timeline' role='log' aria-live='polite' aria-label='{html.escape(s.get('a11y_agent_progress', 'Agent progress'), quote=True)}'></div>"
         "</div>"
     )
     hero = (
@@ -1198,7 +1265,7 @@ def render_home_html(lang: str = "en", joined: bool | None = None,
         "</div></div>"
         + console
         + "</header>"
-        + "<div class='agent-results' id='agent-results'></div>"
+        + "<div class='agent-results' id='agent-results' aria-live='polite'></div>"
     )
 
     try:
@@ -1327,7 +1394,8 @@ def render_home_html(lang: str = "en", joined: bool | None = None,
     )
 
     qr = pages.qr_svg(pages.bot_url())
-    qr_html = f"<div class='qr'>{qr}</div>" if qr else ""
+    qr_html = (f"<div class='qr' role='img' aria-label='{html.escape(s['tg_btn'] + ': @' + pages.bot_username(), quote=True)}'>{qr}</div>"
+               if qr else "")
     tg_html = (
         f"<div class='card' style='margin:0'><h2>{html.escape(s['tg_title'])}</h2><div class='tg'>{qr_html}"
         f"<div><p class='line'>{html.escape(s['tg_text'])}</p>"
@@ -1350,10 +1418,10 @@ def render_home_html(lang: str = "en", joined: bool | None = None,
         f"<p class='meta'>{html.escape(s['join_text'])} "
         f"<strong id='waitlist-count'>{wl_status['stored']}</strong> {html.escape(s.get('wl_stored', s['waitlist_count']))}.</p>{joined_html}"
         "<form class='wl-form' id='waitlist-form' action='/waitlist' method='post'>"
-        f"<label>{html.escape(s['contact'])}<input name='contact' required autocomplete='off' placeholder='{html.escape(s.get('wl_contact_ph', '@username, email, or +998…'), quote=True)}'></label>"
-        f"<label>{html.escape(s['name_opt'])}<input name='name' autocomplete='name'></label>"
-        f"<label>{html.escape(s.get('wl_want', 'What do you want to buy? (optional)'))}<input name='want' placeholder='{html.escape(s.get('wl_want_ph', ''), quote=True)}'></label>"
-        f"<label>{html.escape(s.get('wl_cat', 'Category'))}<select name='category'>"
+        f"<label>{html.escape(s['contact'])}<input name='contact' required autocomplete='off' aria-describedby='waitlist-msg' placeholder='{html.escape(s.get('wl_contact_ph', '@username, email, or +998…'), quote=True)}'></label>"
+        f"<label>{html.escape(s['name_opt'])}<input name='name' autocomplete='name' aria-describedby='waitlist-msg'></label>"
+        f"<label>{html.escape(s.get('wl_want', 'What do you want to buy? (optional)'))}<input name='want' aria-describedby='waitlist-msg' placeholder='{html.escape(s.get('wl_want_ph', ''), quote=True)}'></label>"
+        f"<label>{html.escape(s.get('wl_cat', 'Category'))}<select name='category' aria-describedby='waitlist-msg'>"
         f"<option value='phone'>{html.escape(s.get('wl_cat_phone', 'Phones'))}</option>"
         f"<option value='car'>{html.escape(s.get('wl_cat_car', 'Cars'))}</option>"
         f"<option value='rent'>{html.escape(s.get('wl_cat_rent', 'Rent'))}</option>"
@@ -1382,7 +1450,8 @@ def render_home_html(lang: str = "en", joined: bool | None = None,
         + "<section class='block' id='recent-box'></section>"
         + f"<section class='block reveal'><div class='split'>{tg_html}{waitlist_html}</div></section>"
     )
-    return _page("Savdo AI: tell Savdo what to buy", body, lang=lang, active="search")
+    return _page("Savdo AI: tell Savdo what to buy", body, lang=lang, active="search",
+                 path="/")
 
 
 def haggle_demo_payload(title: str, price_raw: str, budget_raw: str, lang: str = "uz") -> dict:
@@ -1486,7 +1555,8 @@ def render_haggle_html(payload: dict) -> str:
         + f"<p><a class='back' href='{e(back_url, quote=True)}'>&larr; {e(s.get('hag_back', 'Back to results'))}</a> · "
           f"<a class='back' href='/'>{e(s.get('hag_new_search', 'New search'))}</a></p>"
     )
-    return _page(f"Savdo AI haggle: {payload['title']}", body, lang=lang)
+    return _page(f"Savdo AI haggle: {payload['title']}", body, lang=lang,
+                 path="/haggle")
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -1522,15 +1592,30 @@ class Handler(BaseHTTPRequestHandler):
         except OSError:
             pass
 
-    def _send(self, body: str, content_type: str, status: int = 200):
+    def _send(self, body: str, content_type: str, status: int = 200,
+              cache_control: str | None = None):
         data = body.encode("utf-8")
+        gzipped = False
+        if (len(data) > 1024
+                and "gzip" in (self.headers.get("Accept-Encoding") or "")
+                and content_type.startswith(("text/html", "text/plain",
+                                             "application/json"))):
+            import gzip as _gzip
+
+            data = _gzip.compress(data, 6)
+            gzipped = True
         try:
             self.send_response(status)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(data)))
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Referrer-Policy", "same-origin")
-            if content_type.startswith("text/html"):
+            if gzipped:
+                self.send_header("Content-Encoding", "gzip")
+                self.send_header("Vary", "Accept-Encoding")
+            if cache_control:
+                self.send_header("Cache-Control", cache_control)
+            elif content_type.startswith("text/html"):
                 self.send_header("Cache-Control", "no-cache")
             else:
                 self.send_header("Cache-Control", "no-store")
@@ -1540,16 +1625,48 @@ class Handler(BaseHTTPRequestHandler):
         except (BrokenPipeError, ConnectionResetError):
             pass  # client went away; never let it kill the handler thread
 
-    def _send_error(self, status: int, message: str, as_json: bool):
+    def _send_static_png(self, filename: str):
+        import os as _os
+
+        path = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)),
+                             "static", filename)
+        if not _os.path.exists(path):
+            self._send_json({"error": "not found"}, 404)
+            return
+        with open(path, "rb") as fh:
+            data = fh.read()
+        try:
+            self.send_response(200)
+            self.send_header("Content-Type", "image/png")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Cache-Control", "public, max-age=86400")
+            self.end_headers()
+            self.wfile.write(data)
+            self.wfile.flush()
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+
+    def _send_error(self, status: int, message: str, as_json: bool,
+                    lang: str = "en"):
         if as_json:
             self._send_json({"error": message}, status)
         else:
+            s = get_strings(lang)
+            e = html.escape
             body = (
-                _header()
-                + f"<div class='error-box'><h2>Something went wrong</h2><p>{html.escape(message)}</p>"
-                  "<p><a class='back' href='/'>&larr; Back to search</a></p></div>"
+                _header(lang)
+                + "<div class='error-box' role='alert'>"
+                + f"<h2>{e(s.get('error_title', 'Something went wrong'))}</h2>"
+                + f"<p>{e(message)}</p>"
+                + f"<p>{e(s.get('error_retry', 'Please retry in a moment.'))}</p>"
+                + f"<p><a class='back' href='/'>&larr; {e(s.get('error_back', 'Back to search'))}</a>"
+                + f" · <a class='back' href='/proof'>{e(s.get('nav_proof', 'Proof'))}</a>"
+                + f" · <a class='back' href='/demo'>{e(s.get('nav_demo', 'Demo'))}</a></p></div>"
             )
-            self._send(_page("Savdo AI error", body), "text/html; charset=utf-8", status)
+            self._send(_page("Savdo AI error", body, lang=lang, path="/error",
+                             noindex=True),
+                       "text/html; charset=utf-8", status)
 
     def _send_json(self, payload: dict, status: int = 200):
         self._send(json.dumps(payload, ensure_ascii=False), "application/json", status)
@@ -1558,18 +1675,55 @@ class Handler(BaseHTTPRequestHandler):
         parsed = urlparse(self.path)
         params = parse_qs(parsed.query)
         as_json = parsed.path.startswith("/api/") or (params.get("format") or [""])[0] == "json"
+        lang = (params.get("lang") or ["en"])[0]
+        if lang not in ("en", "uz", "ru"):
+            lang = "en"
         try:
             self._do_GET(parsed, params)
         except ValueError as exc:
-            self._send_error(400, str(exc), as_json)
+            self._send_error(400, str(exc), as_json, lang)
         except Exception as exc:  # never drop the connection (Railway 502)
             print(f"[web] GET {parsed.path} failed: {type(exc).__name__}: {exc}")
-            self._send_error(500, "internal error, please retry", as_json)
+            self._send_error(500, "internal error, please retry", as_json, lang)
 
     def _do_GET(self, parsed, params):
         lang = (params.get("lang") or ["en"])[0]
         if lang not in ("en", "uz", "ru"):
             lang = "en"
+        if parsed.path in ("/favicon.svg", "/favicon.ico"):
+            self._send(_FAVICON_SVG, "image/svg+xml",
+                       cache_control="public, max-age=86400")
+            return
+        if parsed.path == "/og.png":
+            self._send_static_png("og.png")
+            return
+        if parsed.path == "/icon-180.png":
+            self._send_static_png("icon-180.png")
+            return
+        if parsed.path == "/robots.txt":
+            self._send("User-agent: *\nAllow: /\n"
+                       f"Sitemap: {_BASE_URL}/sitemap.xml\n",
+                       "text/plain; charset=utf-8",
+                       cache_control="public, max-age=86400")
+            return
+        if parsed.path == "/sitemap.xml":
+            urls = "".join(
+                f"<url><loc>{_BASE_URL}{p}</loc></url>"
+                for p in ("/", "/proof", "/demo", "/seller", "/realestate",
+                          "/watch", "/feedback"))
+            self._send("<?xml version='1.0' encoding='UTF-8'?>"
+                       "<urlset xmlns='http://www.sitemaps.org/schemas/sitemap/0.9'>"
+                       + urls + "</urlset>",
+                       "application/xml; charset=utf-8",
+                       cache_control="public, max-age=86400")
+            return
+        if (parsed.path != "/" and parsed.path.endswith("/")
+                and parsed.path.rstrip("/") in _KNOWN_PATHS):
+            self.send_response(302)
+            self.send_header("Location", parsed.path.rstrip("/"))
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
         if parsed.path == "/demo-video.mp4":
             import os as _os
             vpath = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "static", "demo-video.mp4")
@@ -1646,7 +1800,8 @@ class Handler(BaseHTTPRequestHandler):
         if parsed.path == "/agent/results":
             run = agent_run.get_run((params.get("run") or [""])[0])
             if run is None or run.get("status") != "done":
-                self._send("<p class='meta'>Agent run not ready yet.</p>", "text/html; charset=utf-8")
+                self._send("<p class='meta' role='status'>Agent run not ready yet.</p>",
+                           "text/html; charset=utf-8")
                 return
             self._send(_agent_results_fragment(run, lang), "text/html; charset=utf-8")
             return
@@ -1688,7 +1843,7 @@ class Handler(BaseHTTPRequestHandler):
 
             view = get_seller_view(lang)
             landing = view["landing"]
-            parts = [_header(), f"<h2>{html.escape(landing['title'])}</h2>",
+            parts = [_header(lang), f"<h2>{html.escape(landing['title'])}</h2>",
                      f"<p class='line'>{html.escape(landing['subtitle'])}</p>"]
             for key in ("what_is_savdo", "why_agent_writes"):
                 items = "".join(f"<li>{html.escape(str(x))}</li>" for x in landing.get(key, []))
@@ -1719,15 +1874,21 @@ class Handler(BaseHTTPRequestHandler):
                 parts.append(f"<p class='line'><strong>{html.escape(str(q))}</strong><br>{html.escape(str(a))}</p>")
             parts.append("<p><a class='back' href='/'>Savdo AI home</a> · "
                          "<a class='back' href='https://t.me/savdo_ai_test'>Telegram channel</a></p>")
-            self._send(_page("Savdo AI for sellers", "".join(parts)), "text/html; charset=utf-8")
+            self._send(_page("Savdo AI for sellers", "".join(parts), lang=lang,
+                             description=get_strings(lang).get("meta_desc_seller"),
+                             path="/seller"),
+                       "text/html; charset=utf-8")
             return
         if parsed.path == "/feedback":
-            self._send(pages.render_feedback(_page, _header), "text/html; charset=utf-8")
+            self._send(pages.render_feedback(_page, _header, lang=lang),
+                       "text/html; charset=utf-8")
             return
         if parsed.path in ("/request", "/api/request"):
             flat = {k: v[0] for k, v in params.items()}
             if not (flat.get("model") or flat.get("q") or flat.get("category")):
-                self._send_json({"error": "missing request fields"}, 400)
+                want_json = (parsed.path == "/api/request"
+                             or (params.get("format") or [""])[0] == "json")
+                self._send_error(400, "missing request fields", want_json, lang)
                 return
             stats.bump("searches")
             payload = request_payload(flat)
@@ -1737,7 +1898,8 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(render_request_html(payload, lang), "text/html; charset=utf-8")
             return
         if parsed.path == "/watch":
-            self._send(pages.render_watch(_page, _header), "text/html; charset=utf-8")
+            self._send(pages.render_watch(_page, _header, lang=lang),
+                       "text/html; charset=utf-8")
             return
         if parsed.path in ("/demo", "/demo/transcript.txt"):
             stats.bump("demo_runs")
@@ -1748,7 +1910,8 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(pages.demo_transcript(haggle), "text/plain; charset=utf-8")
             else:
                 self._send(
-                    pages.render_demo_deck(_page, _header, render_card_html, payload),
+                    pages.render_demo_deck(_page, _header, render_card_html,
+                                           payload, lang=lang),
                     "text/html; charset=utf-8",
                 )
             return
@@ -1757,7 +1920,9 @@ class Handler(BaseHTTPRequestHandler):
             budget_raw = (params.get("budget") or [""])[0].strip()
             location = (params.get("location") or [""])[0].strip()
             if not query:
-                self._send_json({"error": "missing q"}, 400)
+                want_json = (parsed.path == "/api/search"
+                             or (params.get("format") or [""])[0] == "json")
+                self._send_error(400, "missing q", want_json, lang)
                 return
             stats.bump("searches")
             payload = search_payload(query, budget_raw, location, search_fn=self.search_fn)
@@ -1782,13 +1947,20 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 self._send(render_haggle_html(payload), "text/html; charset=utf-8")
             return
-        joined_param = (params.get("joined") or [""])[0]
-        joined = True if joined_param == "1" else (
-            False if joined_param == "0" else ("invalid" if joined_param == "invalid" else None))
-        offline_demo = agent_run.offline_enabled(
-            {"demo": (params.get("demo") or [""])[0]})
-        self._send(render_home_html(lang, joined, offline_demo=offline_demo),
-                   "text/html; charset=utf-8")
+        if parsed.path == "/":
+            joined_param = (params.get("joined") or [""])[0]
+            joined = True if joined_param == "1" else (
+                False if joined_param == "0" else ("invalid" if joined_param == "invalid" else None))
+            offline_demo = agent_run.offline_enabled(
+                {"demo": (params.get("demo") or [""])[0]})
+            self._send(render_home_html(lang, joined, offline_demo=offline_demo),
+                       "text/html; charset=utf-8")
+            return
+        if (parsed.path.startswith("/api/")
+                or (params.get("format") or [""])[0] == "json"):
+            self._send_json({"error": "not found"}, 404)
+            return
+        self._send(render_not_found(lang), "text/html; charset=utf-8", 404)
 
     def do_POST(self):
         try:
@@ -1896,7 +2068,9 @@ class Handler(BaseHTTPRequestHandler):
                 + f"<p class='line'>{e(policy.get(pay_lang) or policy['en'])}</p>"
                 + f"<p><a class='back' href='/'>{e(s.get('req_new', 'New request'))}</a> · <a class='back' href='/demo'>{e(s.get('req_guided', 'Guided demo'))}</a></p>"
             )
-            self._send(_page("Savdo AI: contact revealed", body, lang=pay_lang), "text/html; charset=utf-8")
+            self._send(_page("Savdo AI: contact revealed", body, lang=pay_lang,
+                             path="/card/pay", noindex=True),
+                       "text/html; charset=utf-8")
             return
         if parsed.path == "/watch/simulate":
             result = pages.run_watch_simulation()
@@ -1993,7 +2167,12 @@ class Handler(BaseHTTPRequestHandler):
             if (parse_qs(parsed.query).get("format") or [""])[0] == "json":
                 self._send_json({"ok": True, "feedback_total": total})
                 return
-            self._send(pages.render_feedback(_page, _header, done=True), "text/html; charset=utf-8")
+            fb_lang = form.get("lang", "en")
+            if fb_lang not in ("en", "uz", "ru"):
+                fb_lang = "en"
+            self._send(pages.render_feedback(_page, _header, done=True,
+                                             lang=fb_lang),
+                       "text/html; charset=utf-8")
             return
         if parsed.path == "/mcp":
             from mcp_server import handle_request
