@@ -1,0 +1,2679 @@
+{
+ "generated_at": "2026-12-20T05:23:42.984930+05:00",
+ "rules": {
+  "approval": "Nothing sends before David approves each row; the first 3 are re-approved (earlier approval sheet rows).",
+  "spacing": "One first message every 10 minutes, never two sellers at once.",
+  "daily_cap": "Maximum 30 first messages today, then stop and review replies.",
+  "quiet_hours": "No messages 23:00-08:00 +05.",
+  "one_per_seller": "One conversation per seller; never message the same seller twice about the same listing.",
+  "stop_on_limit": "Stop the whole run immediately on any Telegram flood or limit warning.",
+  "opt_out": "Stop at once if a seller says no, stop, or asks not to be contacted.",
+  "honesty": "Haggle results in this pipeline are simulations. No seller has been contacted yet."
+ },
+ "cap_today": 30,
+ "spacing_minutes": 10,
+ "quiet_hours": "23:00-08:00 +05",
+ "starts": "2026-12-20 09:00 +05 via Telegram Web, approval-gated; first 3 re-approved",
+ "first3_note": "first 3 = earlier approval sheet rows, re-approve",
+ "eligible_total": 90,
+ "items": [
+  {
+   "rank": 1,
+   "listing_id": "67190875",
+   "request_label": "iPhone 15 Pro Max ($500)",
+   "title": "Iphone 15 pro max",
+   "url": "https://www.olx.uz/d/obyavlenie/iphone-15-pro-max-ID4xWpN.html",
+   "phone_masked": "+998 ** *** ** 00",
+   "first_message_uz": "Assalomu alaykum! «Iphone 15 pro max» e'loningizni ko'rdim (Ташкент, Чиланзарский район). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_ru": "Здравствуйте! Видел ваше объявление «Iphone 15 pro max» (Ташкент, Чиланзарский район). Ещё продаётся? Можно обсудить цену?",
+   "opening_offer_uzs": 6100000,
+   "max_offer_uzs": 6400000,
+   "status": "queued_pending_approval",
+   "request_id": "iphone-15-pro-max",
+   "price_uzs": 6944873,
+   "price_usd": 569.0,
+   "location": "Ташкент, Чиланзарский район",
+   "verdict": "matches",
+   "characteristics": {
+    "year": null,
+    "mileage_km": null,
+    "transmission": "",
+    "fuel": "",
+    "paint_parts": null,
+    "documents": null,
+    "storage_gb": null,
+    "battery_pct": null,
+    "opened": null,
+    "rooms": null,
+    "model_suffix": "pro max",
+    "model_seen": true
+   },
+   "hard_max_uzs": 6400000,
+   "language": "uz",
+   "language_note": "Heuristic from the listing title; mirror the seller's reply language.",
+   "missing_characteristics": [
+    "storage_gb",
+    "battery_pct",
+    "opened"
+   ],
+   "clarification_questions": [
+    "Xotirasi qancha (GB)?",
+    "Batareyasi necha foiz?",
+    "Telefon ochilganmi, remont bo'lganmi?"
+   ],
+   "clarification_questions_by_lang": {
+    "uz": [
+     "Xotirasi qancha (GB)?",
+     "Batareyasi necha foiz?",
+     "Telefon ochilganmi, remont bo'lganmi?"
+    ],
+    "ru": [
+     "Сколько памяти (GB)?",
+     "Какой процент батареи?",
+     "Телефон вскрывался, ремонт был?"
+    ],
+    "en": [
+     "How much storage (GB)?",
+     "What is the battery percentage?",
+     "Has the phone been opened or repaired?"
+    ]
+   },
+   "clarification_message": "Assalomu alaykum! E'loningizni ko'rdim. Xotirasi qancha (GB)? Batareyasi necha foiz? Telefon ochilganmi, remont bo'lganmi?",
+   "safety": {
+    "spacing_seconds": 600,
+    "spacing_minutes": 10,
+    "cap_today": 30,
+    "max_new_conversations_per_run": 3,
+    "quiet_hours": "23:00-08:00 +05",
+    "quiet_hours_start": "23:00",
+    "quiet_hours_end": "08:00",
+    "timezone": "Asia/Tashkent",
+    "one_conversation_per_seller": true,
+    "stop_on_telegram_limit_warning": true,
+    "honor_opt_out": true,
+    "never_offer_above_hard_max": true,
+    "approval_required": true
+   },
+   "first_message_original_uz": "Assalomu alaykum! «Iphone 15 pro max» e'loningizni ko'rdim (Ташкент, Чиланзарский район). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_humanized_uz": "Salom! «Iphone 15 pro max» elonizni kordim (Toshkent, Chilonzor tumani). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "first_message_original_ru": "Здравствуйте! Видел ваше объявление «Iphone 15 pro max» (Ташкент, Чиланзарский район). Ещё продаётся? Можно обсудить цену?",
+   "first_message_humanized_ru": "Здравствуйте! Видел объявление «Iphone 15 pro max» (Ташкент, Чиланзарский район). Ещё продаётся? По цене договоримся?",
+   "first_message_humanized": "Salom! «Iphone 15 pro max» elonizni kordim (Toshkent, Chilonzor tumani). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "language_detected": "uz",
+   "humanizer_version": "1.0.1",
+   "freshness": {
+    "checked_at": "2026-12-20T09:42:05.568572+05:00",
+    "live_status": "active",
+    "price_changed": false,
+    "title_changed": false,
+    "action": "kept_unchanged"
+   }
+  },
+  {
+   "rank": 2,
+   "listing_id": "66819440",
+   "request_label": "iPhone 15 Pro Max ($500)",
+   "title": "Iphone 15pro max 256",
+   "url": "https://www.olx.uz/d/obyavlenie/iphone-15pro-max-256-ID4vmMU.html",
+   "phone_masked": "+998 ** *** ** 33",
+   "first_message_uz": "Assalomu alaykum! «Iphone 15pro max 256» e'loningizni ko'rdim (256 GB · Yakkasaroy). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_ru": "Здравствуйте! Видел ваше объявление «Iphone 15pro max 256» (256 GB · Yakkasaroy). Ещё продаётся? Можно обсудить цену?",
+   "opening_offer_uzs": 5600000,
+   "max_offer_uzs": 6400000,
+   "status": "queued_pending_approval",
+   "first_message_original_uz": "Assalomu alaykum! «Iphone 15pro max 256» e'loningizni ko'rdim (256 GB · Yakkasaroy). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_humanized_uz": "Salom! «Iphone 15pro max 256» elonizni kordim (256 GB · Yakkasaroy). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "first_message_original_ru": "Здравствуйте! Видел ваше объявление «Iphone 15pro max 256» (256 GB · Yakkasaroy). Ещё продаётся? Можно обсудить цену?",
+   "first_message_humanized_ru": "Здравствуйте! Видел объявление «Iphone 15pro max 256» (256 GB · Yakkasaroy). Ещё продаётся? По цене договоримся?",
+   "first_message_humanized": "Salom! «Iphone 15pro max 256» elonizni kordim (256 GB · Yakkasaroy). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "language_detected": "uz",
+   "humanizer_version": "1.0.1",
+   "freshness": {
+    "checked_at": "2026-12-20T09:42:05.568572+05:00",
+    "live_status": "active",
+    "price_changed": false,
+    "title_changed": false,
+    "action": "kept_regenerated"
+   },
+   "request_id": "iphone-15-pro-max",
+   "price_uzs": 6468862,
+   "price_usd": 530.0,
+   "location": "Ташкент, Яккасарайский район",
+   "verdict": "matches",
+   "characteristics": {
+    "year": null,
+    "mileage_km": null,
+    "transmission": "",
+    "fuel": "",
+    "paint_parts": null,
+    "documents": null,
+    "storage_gb": 256,
+    "battery_pct": null,
+    "opened": null,
+    "rooms": null,
+    "model_suffix": "pro max",
+    "model_seen": true
+   },
+   "hard_max_uzs": 6400000,
+   "language": "uz",
+   "language_note": "Heuristic from the listing title; mirror the seller's reply language.",
+   "missing_characteristics": [
+    "battery_pct",
+    "opened"
+   ],
+   "clarification_questions": [
+    "Batareyasi necha foiz?",
+    "Telefon ochilganmi, remont bo'lganmi?"
+   ],
+   "clarification_questions_by_lang": {
+    "uz": [
+     "Batareyasi necha foiz?",
+     "Telefon ochilganmi, remont bo'lganmi?"
+    ],
+    "ru": [
+     "Какой процент батареи?",
+     "Телефон вскрывался, ремонт был?"
+    ],
+    "en": [
+     "What is the battery percentage?",
+     "Has the phone been opened or repaired?"
+    ]
+   },
+   "clarification_message": "Assalomu alaykum! E'loningizni ko'rdim. Batareyasi necha foiz? Telefon ochilganmi, remont bo'lganmi?",
+   "safety": {
+    "spacing_seconds": 600,
+    "spacing_minutes": 10,
+    "cap_today": 30,
+    "max_new_conversations_per_run": 3,
+    "quiet_hours": "23:00-08:00 +05",
+    "quiet_hours_start": "23:00",
+    "quiet_hours_end": "08:00",
+    "timezone": "Asia/Tashkent",
+    "one_conversation_per_seller": true,
+    "stop_on_telegram_limit_warning": true,
+    "honor_opt_out": true,
+    "never_offer_above_hard_max": true,
+    "approval_required": true
+   }
+  },
+  {
+   "rank": 3,
+   "listing_id": "66939631",
+   "request_label": "Chevrolet Nexia 2016-2022 (supplementary)",
+   "title": "Nexia 3 Avtomat 2019",
+   "url": "https://www.olx.uz/d/obyavlenie/nexia-3-avtomat-2019-ID4vS3t.html",
+   "phone_masked": "+998 ** *** ** 97",
+   "first_message_uz": "Assalomu alaykum! «Nexia 3 Avtomat 2019» e'loningizni ko'rdim (avtomat · 109 ming km · benzin). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_ru": "Здравствуйте! Видел ваше объявление «Nexia 3 Avtomat 2019» (автомат · 109 тыс. км · бензин). Ещё продаётся? Можно обсудить цену?",
+   "opening_offer_uzs": 79400000,
+   "max_offer_uzs": 90000000,
+   "status": "queued_pending_approval",
+   "request_id": "supp-nexia",
+   "price_uzs": 90319960,
+   "price_usd": 7400.0,
+   "location": "Ташкент, Сергелийский район",
+   "verdict": "matches",
+   "characteristics": {
+    "year": 2019,
+    "mileage_km": 109000,
+    "transmission": "automatic",
+    "fuel": "petrol",
+    "paint_parts": null,
+    "documents": null,
+    "storage_gb": null,
+    "battery_pct": null,
+    "opened": null,
+    "rooms": null,
+    "model_suffix": "",
+    "model_seen": false
+   },
+   "hard_max_uzs": 90000000,
+   "language": "uz",
+   "language_note": "Heuristic from the listing title; mirror the seller's reply language.",
+   "missing_characteristics": [
+    "paint",
+    "documents"
+   ],
+   "clarification_questions": [
+    "Kraska bormi?",
+    "Hujjatlari tayyormi?"
+   ],
+   "clarification_questions_by_lang": {
+    "uz": [
+     "Kraska bormi?",
+     "Hujjatlari tayyormi?"
+    ],
+    "ru": [
+     "Краска есть?",
+     "Документы готовы?"
+    ],
+    "en": [
+     "Any paint work?",
+     "Are the documents ready?"
+    ]
+   },
+   "clarification_message": "Assalomu alaykum! E'loningizni ko'rdim. Kraska bormi? Hujjatlari tayyormi?",
+   "safety": {
+    "spacing_seconds": 600,
+    "spacing_minutes": 10,
+    "cap_today": 30,
+    "max_new_conversations_per_run": 3,
+    "quiet_hours": "23:00-08:00 +05",
+    "quiet_hours_start": "23:00",
+    "quiet_hours_end": "08:00",
+    "timezone": "Asia/Tashkent",
+    "one_conversation_per_seller": true,
+    "stop_on_telegram_limit_warning": true,
+    "honor_opt_out": true,
+    "never_offer_above_hard_max": true,
+    "approval_required": true
+   },
+   "first_message_original_uz": "Assalomu alaykum! «Nexia 3 Avtomat 2019» e'loningizni ko'rdim (avtomat · 109 ming km · benzin). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_humanized_uz": "Salom! «Nexia 3 Avtomat 2019» elonizni kordim (avtomat · 109 ming km · benzin). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "first_message_original_ru": "Здравствуйте! Видел ваше объявление «Nexia 3 Avtomat 2019» (автомат · 109 тыс. км · бензин). Ещё продаётся? Можно обсудить цену?",
+   "first_message_humanized_ru": "Здравствуйте! Видел объявление «Nexia 3 Avtomat 2019» (автомат · 109 тыс. км · бензин). Ещё продаётся? По цене договоримся?",
+   "first_message_humanized": "Salom! «Nexia 3 Avtomat 2019» elonizni kordim (avtomat · 109 ming km · benzin). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "language_detected": "uz",
+   "humanizer_version": "1.0.1",
+   "freshness": {
+    "checked_at": "2026-12-20T09:42:05.568572+05:00",
+    "live_status": "active",
+    "price_changed": false,
+    "title_changed": false,
+    "action": "kept_unchanged"
+   }
+  },
+  {
+   "rank": 4,
+   "listing_id": "66992445",
+   "request_label": "iPhone 15 Pro Max ($500)",
+   "title": "Iphone 15 pro max",
+   "url": "https://www.olx.uz/d/obyavlenie/iphone-15-pro-max-ID4x5Nj.html",
+   "phone_masked": "+998 ** *** ** 56",
+   "first_message_uz": "Assalomu alaykum! «Iphone 15 pro max» e'loningizni ko'rdim (256 GB · ochilmagan). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_ru": "Здравствуйте! Видел ваше объявление «Iphone 15 pro max» (256 GB · не вскрывался). Ещё продаётся? Можно обсудить цену?",
+   "opening_offer_uzs": 5500000,
+   "max_offer_uzs": 6400000,
+   "status": "queued_pending_approval",
+   "request_id": "iphone-15-pro-max",
+   "price_uzs": 6300000,
+   "price_usd": 492.19,
+   "location": "Учкудук",
+   "verdict": "matches",
+   "characteristics": {
+    "year": null,
+    "mileage_km": null,
+    "transmission": "",
+    "fuel": "",
+    "paint_parts": null,
+    "documents": null,
+    "storage_gb": 256,
+    "battery_pct": null,
+    "opened": false,
+    "rooms": null,
+    "model_suffix": "pro max",
+    "model_seen": true
+   },
+   "hard_max_uzs": 6400000,
+   "language": "uz",
+   "language_note": "Heuristic from the listing title; mirror the seller's reply language.",
+   "missing_characteristics": [
+    "battery_pct"
+   ],
+   "clarification_questions": [
+    "Batareyasi necha foiz?"
+   ],
+   "clarification_questions_by_lang": {
+    "uz": [
+     "Batareyasi necha foiz?"
+    ],
+    "ru": [
+     "Какой процент батареи?"
+    ],
+    "en": [
+     "What is the battery percentage?"
+    ]
+   },
+   "clarification_message": "Assalomu alaykum! E'loningizni ko'rdim. Batareyasi necha foiz?",
+   "safety": {
+    "spacing_seconds": 600,
+    "spacing_minutes": 10,
+    "cap_today": 30,
+    "max_new_conversations_per_run": 3,
+    "quiet_hours": "23:00-08:00 +05",
+    "quiet_hours_start": "23:00",
+    "quiet_hours_end": "08:00",
+    "timezone": "Asia/Tashkent",
+    "one_conversation_per_seller": true,
+    "stop_on_telegram_limit_warning": true,
+    "honor_opt_out": true,
+    "never_offer_above_hard_max": true,
+    "approval_required": true
+   },
+   "first_message_original_uz": "Assalomu alaykum! «Iphone 15 pro max» e'loningizni ko'rdim (256 GB · ochilmagan). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_humanized_uz": "Salom! «Iphone 15 pro max» elonizni kordim (256 GB · ocilmagan). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "first_message_original_ru": "Здравствуйте! Видел ваше объявление «Iphone 15 pro max» (256 GB · не вскрывался). Ещё продаётся? Можно обсудить цену?",
+   "first_message_humanized_ru": "Здравствуйте! Видел объявление «Iphone 15 pro max» (256 GB · не вскрывался). Ещё продаётся? По цене договоримся?",
+   "first_message_humanized": "Salom! «Iphone 15 pro max» elonizni kordim (256 GB · ocilmagan). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "language_detected": "uz",
+   "humanizer_version": "1.0.1",
+   "freshness": {
+    "checked_at": "2026-12-20T09:42:05.568572+05:00",
+    "live_status": "active",
+    "price_changed": false,
+    "title_changed": false,
+    "action": "kept_unchanged"
+   }
+  },
+  {
+   "rank": 5,
+   "listing_id": "67191625",
+   "request_label": "Chevrolet Lacetti 2010-2018 (supplementary)",
+   "title": "Chevrolet Lacceti 1.6",
+   "url": "https://www.olx.uz/d/obyavlenie/chevrolet-lacceti-1-6-ID4xWBT.html",
+   "phone_masked": "+998 ** *** ** 50",
+   "first_message_uz": "Assalomu alaykum! «Chevrolet Lacceti 1.6» e'loningizni ko'rdim (avtomat · 165 ming km · benzin). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_ru": "Здравствуйте! Видел ваше объявление «Chevrolet Lacceti 1.6» (автомат · 165 тыс. км · бензин). Ещё продаётся? Можно обсудить цену?",
+   "opening_offer_uzs": 77300000,
+   "max_offer_uzs": 90000000,
+   "status": "queued_pending_approval",
+   "request_id": "supp-lacetti",
+   "price_uzs": 87878880,
+   "price_usd": 7200.0,
+   "location": "Ташкент, Яшнабадский район",
+   "verdict": "matches",
+   "characteristics": {
+    "year": 2013,
+    "mileage_km": 165000,
+    "transmission": "automatic",
+    "fuel": "petrol",
+    "paint_parts": null,
+    "documents": null,
+    "storage_gb": null,
+    "battery_pct": null,
+    "opened": null,
+    "rooms": null,
+    "model_suffix": "",
+    "model_seen": false
+   },
+   "hard_max_uzs": 90000000,
+   "language": "uz",
+   "language_note": "Heuristic from the listing title; mirror the seller's reply language.",
+   "missing_characteristics": [
+    "paint",
+    "documents"
+   ],
+   "clarification_questions": [
+    "Kraska bormi?",
+    "Hujjatlari tayyormi?"
+   ],
+   "clarification_questions_by_lang": {
+    "uz": [
+     "Kraska bormi?",
+     "Hujjatlari tayyormi?"
+    ],
+    "ru": [
+     "Краска есть?",
+     "Документы готовы?"
+    ],
+    "en": [
+     "Any paint work?",
+     "Are the documents ready?"
+    ]
+   },
+   "clarification_message": "Assalomu alaykum! E'loningizni ko'rdim. Kraska bormi? Hujjatlari tayyormi?",
+   "safety": {
+    "spacing_seconds": 600,
+    "spacing_minutes": 10,
+    "cap_today": 30,
+    "max_new_conversations_per_run": 3,
+    "quiet_hours": "23:00-08:00 +05",
+    "quiet_hours_start": "23:00",
+    "quiet_hours_end": "08:00",
+    "timezone": "Asia/Tashkent",
+    "one_conversation_per_seller": true,
+    "stop_on_telegram_limit_warning": true,
+    "honor_opt_out": true,
+    "never_offer_above_hard_max": true,
+    "approval_required": true
+   },
+   "first_message_original_uz": "Assalomu alaykum! «Chevrolet Lacceti 1.6» e'loningizni ko'rdim (avtomat · 165 ming km · benzin). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_humanized_uz": "Salom! «Chevrolet Lacceti 1.6» elonizni kordim (avtomat · 165 ming km · benzin). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "first_message_original_ru": "Здравствуйте! Видел ваше объявление «Chevrolet Lacceti 1.6» (автомат · 165 тыс. км · бензин). Ещё продаётся? Можно обсудить цену?",
+   "first_message_humanized_ru": "Здравствуйте! Видел объявление «Chevrolet Lacceti 1.6» (автомат · 165 тыс. км · бензин). Ещё продаётся? По цене договоримся?",
+   "first_message_humanized": "Salom! «Chevrolet Lacceti 1.6» elonizni kordim (avtomat · 165 ming km · benzin). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "language_detected": "uz",
+   "humanizer_version": "1.0.1",
+   "freshness": {
+    "checked_at": "2026-12-20T09:42:05.568572+05:00",
+    "live_status": "active",
+    "price_changed": false,
+    "title_changed": false,
+    "action": "kept_unchanged"
+   }
+  },
+  {
+   "rank": 6,
+   "listing_id": "67105792",
+   "request_label": "Chevrolet Lacetti 2010-2018 (supplementary)",
+   "title": "Jentra avtomat evro 2016",
+   "url": "https://www.olx.uz/d/obyavlenie/jentra-avtomat-evro-2016-ID4xzhu.html",
+   "phone_masked": "+998 ** *** ** 10",
+   "first_message_uz": "Assalomu alaykum! «Jentra avtomat evro 2016» e'loningizni ko'rdim (avtomat · 179 ming km · benzin). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_ru": "Здравствуйте! Видел ваше объявление «Jentra avtomat evro 2016» (автомат · 179 тыс. км · бензин). Ещё продаётся? Можно обсудить цену?",
+   "opening_offer_uzs": 77300000,
+   "max_offer_uzs": 90000000,
+   "status": "queued_pending_approval",
+   "request_id": "supp-lacetti",
+   "price_uzs": 87878880,
+   "price_usd": 7200.0,
+   "location": "Ташкент, Юнусабадский район",
+   "verdict": "matches",
+   "characteristics": {
+    "year": 2016,
+    "mileage_km": 179000,
+    "transmission": "automatic",
+    "fuel": "petrol",
+    "paint_parts": null,
+    "documents": null,
+    "storage_gb": null,
+    "battery_pct": null,
+    "opened": null,
+    "rooms": null,
+    "model_suffix": "",
+    "model_seen": false
+   },
+   "hard_max_uzs": 90000000,
+   "language": "uz",
+   "language_note": "Heuristic from the listing title; mirror the seller's reply language.",
+   "missing_characteristics": [
+    "paint",
+    "documents"
+   ],
+   "clarification_questions": [
+    "Kraska bormi?",
+    "Hujjatlari tayyormi?"
+   ],
+   "clarification_questions_by_lang": {
+    "uz": [
+     "Kraska bormi?",
+     "Hujjatlari tayyormi?"
+    ],
+    "ru": [
+     "Краска есть?",
+     "Документы готовы?"
+    ],
+    "en": [
+     "Any paint work?",
+     "Are the documents ready?"
+    ]
+   },
+   "clarification_message": "Assalomu alaykum! E'loningizni ko'rdim. Kraska bormi? Hujjatlari tayyormi?",
+   "safety": {
+    "spacing_seconds": 600,
+    "spacing_minutes": 10,
+    "cap_today": 30,
+    "max_new_conversations_per_run": 3,
+    "quiet_hours": "23:00-08:00 +05",
+    "quiet_hours_start": "23:00",
+    "quiet_hours_end": "08:00",
+    "timezone": "Asia/Tashkent",
+    "one_conversation_per_seller": true,
+    "stop_on_telegram_limit_warning": true,
+    "honor_opt_out": true,
+    "never_offer_above_hard_max": true,
+    "approval_required": true
+   },
+   "first_message_original_uz": "Assalomu alaykum! «Jentra avtomat evro 2016» e'loningizni ko'rdim (avtomat · 179 ming km · benzin). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_humanized_uz": "Salom! «Jentra avtomat evro 2016» elonizni kordim (avtomat · 179 ming km · benzin). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "first_message_original_ru": "Здравствуйте! Видел ваше объявление «Jentra avtomat evro 2016» (автомат · 179 тыс. км · бензин). Ещё продаётся? Можно обсудить цену?",
+   "first_message_humanized_ru": "Здравствуйте! Видел объявление «Jentra avtomat evro 2016» (автомат · 179 тыс. км · бензин). Ещё продаётся? По цене договоримся?",
+   "first_message_humanized": "Salom! «Jentra avtomat evro 2016» elonizni kordim (avtomat · 179 ming km · benzin). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "language_detected": "uz",
+   "humanizer_version": "1.0.1",
+   "freshness": {
+    "checked_at": "2026-12-20T09:42:05.568572+05:00",
+    "live_status": "active",
+    "price_changed": false,
+    "title_changed": false,
+    "action": "kept_unchanged"
+   }
+  },
+  {
+   "rank": 7,
+   "listing_id": "67193815",
+   "request_label": "Chevrolet Nexia 2016-2022 (supplementary)",
+   "title": "NEXIA 3 нексия выкуп",
+   "url": "https://www.olx.uz/d/obyavlenie/nexia-3-neksiya-vykup-ID4xVbd.html",
+   "phone_masked": "+998 ** *** ** 04",
+   "first_message_uz": "Assalomu alaykum! «NEXIA 3 нексия выкуп» e'loningizni ko'rdim (avtomat · 73 ming km · benzin). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_ru": "Здравствуйте! Видел ваше объявление «NEXIA 3 нексия выкуп» (автомат · 73 тыс. км · бензин). Ещё продаётся? Можно обсудить цену?",
+   "opening_offer_uzs": 77300000,
+   "max_offer_uzs": 90000000,
+   "status": "queued_pending_approval",
+   "request_id": "supp-nexia",
+   "price_uzs": 87878880,
+   "price_usd": 7200.0,
+   "location": "Ташкент, Алмазарский район",
+   "verdict": "matches",
+   "characteristics": {
+    "year": 2020,
+    "mileage_km": 73000,
+    "transmission": "automatic",
+    "fuel": "petrol",
+    "paint_parts": null,
+    "documents": null,
+    "storage_gb": null,
+    "battery_pct": null,
+    "opened": null,
+    "rooms": null,
+    "model_suffix": "",
+    "model_seen": false
+   },
+   "hard_max_uzs": 90000000,
+   "language": "ru",
+   "language_note": "Heuristic from the listing title; mirror the seller's reply language.",
+   "missing_characteristics": [
+    "paint",
+    "documents"
+   ],
+   "clarification_questions": [
+    "Краска есть?",
+    "Документы готовы?"
+   ],
+   "clarification_questions_by_lang": {
+    "uz": [
+     "Kraska bormi?",
+     "Hujjatlari tayyormi?"
+    ],
+    "ru": [
+     "Краска есть?",
+     "Документы готовы?"
+    ],
+    "en": [
+     "Any paint work?",
+     "Are the documents ready?"
+    ]
+   },
+   "clarification_message": "Здравствуйте! Видел ваше объявление. Краска есть? Документы готовы?",
+   "safety": {
+    "spacing_seconds": 600,
+    "spacing_minutes": 10,
+    "cap_today": 30,
+    "max_new_conversations_per_run": 3,
+    "quiet_hours": "23:00-08:00 +05",
+    "quiet_hours_start": "23:00",
+    "quiet_hours_end": "08:00",
+    "timezone": "Asia/Tashkent",
+    "one_conversation_per_seller": true,
+    "stop_on_telegram_limit_warning": true,
+    "honor_opt_out": true,
+    "never_offer_above_hard_max": true,
+    "approval_required": true
+   },
+   "first_message_original_uz": "Assalomu alaykum! «NEXIA 3 нексия выкуп» e'loningizni ko'rdim (avtomat · 73 ming km · benzin). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_humanized_uz": "Salom! «NEXIA 3 нексия выкуп» elonizni kordim (avtomat · 73 ming km · benzin). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "first_message_original_ru": "Здравствуйте! Видел ваше объявление «NEXIA 3 нексия выкуп» (автомат · 73 тыс. км · бензин). Ещё продаётся? Можно обсудить цену?",
+   "first_message_humanized_ru": "Здравствуйте! Видел объявление «NEXIA 3 нексия выкуп» (автомат · 73 тыс. км · бензин). Ещё продаётся? По цене договоримся?",
+   "first_message_humanized": "Здравствуйте! Видел объявление «NEXIA 3 нексия выкуп» (автомат · 73 тыс. км · бензин). Ещё продаётся? По цене договоримся?",
+   "language_detected": "ru",
+   "humanizer_version": "1.0.1",
+   "freshness": {
+    "checked_at": "2026-12-20T09:42:05.568572+05:00",
+    "live_status": "active",
+    "price_changed": false,
+    "title_changed": false,
+    "action": "kept_unchanged"
+   }
+  },
+  {
+   "rank": 8,
+   "listing_id": "67192488",
+   "request_label": "Chevrolet Nexia 2016-2022 (supplementary)",
+   "title": "Nexia 3  Chevrolet",
+   "url": "https://www.olx.uz/d/obyavlenie/nexia-3-chevrolet-ID4xWPO.html",
+   "phone_masked": "+998 ** *** ** 17",
+   "first_message_uz": "Assalomu alaykum! «Nexia 3  Chevrolet» e'loningizni ko'rdim (avtomat · 95 ming km · benzin). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_ru": "Здравствуйте! Видел ваше объявление «Nexia 3  Chevrolet» (автомат · 95 тыс. км · бензин). Ещё продаётся? Можно обсудить цену?",
+   "opening_offer_uzs": 77300000,
+   "max_offer_uzs": 90000000,
+   "status": "queued_pending_approval",
+   "request_id": "supp-nexia",
+   "price_uzs": 87878880,
+   "price_usd": 7200.0,
+   "location": "Ташкент, Чиланзарский район",
+   "verdict": "matches",
+   "characteristics": {
+    "year": 2020,
+    "mileage_km": 95000,
+    "transmission": "automatic",
+    "fuel": "petrol",
+    "paint_parts": null,
+    "documents": null,
+    "storage_gb": null,
+    "battery_pct": null,
+    "opened": null,
+    "rooms": null,
+    "model_suffix": "",
+    "model_seen": false
+   },
+   "hard_max_uzs": 90000000,
+   "language": "uz",
+   "language_note": "Heuristic from the listing title; mirror the seller's reply language.",
+   "missing_characteristics": [
+    "paint",
+    "documents"
+   ],
+   "clarification_questions": [
+    "Kraska bormi?",
+    "Hujjatlari tayyormi?"
+   ],
+   "clarification_questions_by_lang": {
+    "uz": [
+     "Kraska bormi?",
+     "Hujjatlari tayyormi?"
+    ],
+    "ru": [
+     "Краска есть?",
+     "Документы готовы?"
+    ],
+    "en": [
+     "Any paint work?",
+     "Are the documents ready?"
+    ]
+   },
+   "clarification_message": "Assalomu alaykum! E'loningizni ko'rdim. Kraska bormi? Hujjatlari tayyormi?",
+   "safety": {
+    "spacing_seconds": 600,
+    "spacing_minutes": 10,
+    "cap_today": 30,
+    "max_new_conversations_per_run": 3,
+    "quiet_hours": "23:00-08:00 +05",
+    "quiet_hours_start": "23:00",
+    "quiet_hours_end": "08:00",
+    "timezone": "Asia/Tashkent",
+    "one_conversation_per_seller": true,
+    "stop_on_telegram_limit_warning": true,
+    "honor_opt_out": true,
+    "never_offer_above_hard_max": true,
+    "approval_required": true
+   },
+   "first_message_original_uz": "Assalomu alaykum! «Nexia 3  Chevrolet» e'loningizni ko'rdim (avtomat · 95 ming km · benzin). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_humanized_uz": "Salom! «Nexia 3  Chevrolet» elonizni kordim (avtomat · 95 ming km · benzin). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "first_message_original_ru": "Здравствуйте! Видел ваше объявление «Nexia 3  Chevrolet» (автомат · 95 тыс. км · бензин). Ещё продаётся? Можно обсудить цену?",
+   "first_message_humanized_ru": "Здравствуйте! Видел объявление «Nexia 3  Chevrolet» (автомат · 95 тыс. км · бензин). Ещё продаётся? По цене договоримся?",
+   "first_message_humanized": "Salom! «Nexia 3  Chevrolet» elonizni kordim (avtomat · 95 ming km · benzin). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "language_detected": "uz",
+   "humanizer_version": "1.0.1",
+   "freshness": {
+    "checked_at": "2026-12-20T09:42:05.568572+05:00",
+    "live_status": "active",
+    "price_changed": false,
+    "title_changed": false,
+    "action": "kept_unchanged"
+   }
+  },
+  {
+   "rank": 9,
+   "listing_id": "67181736",
+   "request_label": "Chevrolet Nexia 2016-2022 (supplementary)",
+   "title": "Nexia 3 mexanika 2018 | 60 000 km | Kraska toza, urilmagan",
+   "url": "https://www.olx.uz/d/obyavlenie/nexia-3-mexanika-2018-60-000-km-kraska-toza-urilmagan-ID4xT2o.html",
+   "phone_masked": "+998 ** *** ** 62",
+   "first_message_uz": "Assalomu alaykum! «Nexia 3 mexanika 2018 | 60 000 km | Kraska toza, urilmagan» e'loningizni ko'rdim (mexanika · 60 ming km · benzin). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_ru": "Здравствуйте! Видел ваше объявление «Nexia 3 mexanika 2018 | 60 000 km | Kraska toza, urilmagan» (механика · 60 тыс. км · бензин). Ещё продаётся? Можно обсудить цену?",
+   "opening_offer_uzs": 77300000,
+   "max_offer_uzs": 90000000,
+   "status": "queued_pending_approval",
+   "request_id": "supp-nexia",
+   "price_uzs": 87878880,
+   "price_usd": 7200.0,
+   "location": "Ташкент, Юнусабадский район",
+   "verdict": "matches",
+   "characteristics": {
+    "year": 2018,
+    "mileage_km": 60000,
+    "transmission": "manual",
+    "fuel": "petrol",
+    "paint_parts": null,
+    "documents": true,
+    "storage_gb": null,
+    "battery_pct": null,
+    "opened": null,
+    "rooms": null,
+    "model_suffix": "",
+    "model_seen": false
+   },
+   "hard_max_uzs": 90000000,
+   "language": "uz",
+   "language_note": "Heuristic from the listing title; mirror the seller's reply language.",
+   "missing_characteristics": [
+    "paint"
+   ],
+   "clarification_questions": [
+    "Kraska bormi?"
+   ],
+   "clarification_questions_by_lang": {
+    "uz": [
+     "Kraska bormi?"
+    ],
+    "ru": [
+     "Краска есть?"
+    ],
+    "en": [
+     "Any paint work?"
+    ]
+   },
+   "clarification_message": "Assalomu alaykum! E'loningizni ko'rdim. Kraska bormi?",
+   "safety": {
+    "spacing_seconds": 600,
+    "spacing_minutes": 10,
+    "cap_today": 30,
+    "max_new_conversations_per_run": 3,
+    "quiet_hours": "23:00-08:00 +05",
+    "quiet_hours_start": "23:00",
+    "quiet_hours_end": "08:00",
+    "timezone": "Asia/Tashkent",
+    "one_conversation_per_seller": true,
+    "stop_on_telegram_limit_warning": true,
+    "honor_opt_out": true,
+    "never_offer_above_hard_max": true,
+    "approval_required": true
+   },
+   "first_message_original_uz": "Assalomu alaykum! «Nexia 3 mexanika 2018 | 60 000 km | Kraska toza, urilmagan» e'loningizni ko'rdim (mexanika · 60 ming km · benzin). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_humanized_uz": "Salom! «Nexia 3 mexanika 2018 | 60 000 km | Kraska toza, urilmagan» elonizni kordim (mexanika · 60 ming km · benzin). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "first_message_original_ru": "Здравствуйте! Видел ваше объявление «Nexia 3 mexanika 2018 | 60 000 km | Kraska toza, urilmagan» (механика · 60 тыс. км · бензин). Ещё продаётся? Можно обсудить цену?",
+   "first_message_humanized_ru": "Здравствуйте! Видел объявление «Nexia 3 mexanika 2018 | 60 000 km | Kraska toza, urilmagan» (механика · 60 тыс. км · бензин). Ещё продаётся? По цене договоримся?",
+   "first_message_humanized": "Salom! «Nexia 3 mexanika 2018 | 60 000 km | Kraska toza, urilmagan» elonizni kordim (mexanika · 60 ming km · benzin). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "language_detected": "uz",
+   "humanizer_version": "1.0.1",
+   "freshness": {
+    "checked_at": "2026-12-20T09:42:05.568572+05:00",
+    "live_status": "active",
+    "price_changed": false,
+    "title_changed": false,
+    "action": "kept_unchanged"
+   }
+  },
+  {
+   "rank": 10,
+   "listing_id": "67193266",
+   "request_label": "Chevrolet Nexia 2016-2022 (supplementary)",
+   "title": "Neksa 3 avtamat +gaz + shumka",
+   "url": "https://www.olx.uz/d/obyavlenie/neksa-3-avtamat-gaz-shumka-ID4xV2m.html",
+   "phone_masked": "+998 ** *** ** 02",
+   "first_message_uz": "Assalomu alaykum! «Neksa 3 avtamat +gaz + shumka» e'loningizni ko'rdim (avtomat · 75 ming km · benzin). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_ru": "Здравствуйте! Видел ваше объявление «Neksa 3 avtamat +gaz + shumka» (автомат · 75 тыс. км · бензин). Ещё продаётся? Можно обсудить цену?",
+   "opening_offer_uzs": 76200000,
+   "max_offer_uzs": 90000000,
+   "status": "queued_pending_approval",
+   "request_id": "supp-nexia",
+   "price_uzs": 86658340,
+   "price_usd": 7100.0,
+   "location": "Ташкент, Учтепинский район",
+   "verdict": "matches",
+   "characteristics": {
+    "year": 2018,
+    "mileage_km": 75000,
+    "transmission": "automatic",
+    "fuel": "petrol",
+    "paint_parts": null,
+    "documents": null,
+    "storage_gb": null,
+    "battery_pct": null,
+    "opened": null,
+    "rooms": null,
+    "model_suffix": "",
+    "model_seen": false
+   },
+   "hard_max_uzs": 90000000,
+   "language": "uz",
+   "language_note": "Heuristic from the listing title; mirror the seller's reply language.",
+   "missing_characteristics": [
+    "paint",
+    "documents"
+   ],
+   "clarification_questions": [
+    "Kraska bormi?",
+    "Hujjatlari tayyormi?"
+   ],
+   "clarification_questions_by_lang": {
+    "uz": [
+     "Kraska bormi?",
+     "Hujjatlari tayyormi?"
+    ],
+    "ru": [
+     "Краска есть?",
+     "Документы готовы?"
+    ],
+    "en": [
+     "Any paint work?",
+     "Are the documents ready?"
+    ]
+   },
+   "clarification_message": "Assalomu alaykum! E'loningizni ko'rdim. Kraska bormi? Hujjatlari tayyormi?",
+   "safety": {
+    "spacing_seconds": 600,
+    "spacing_minutes": 10,
+    "cap_today": 30,
+    "max_new_conversations_per_run": 3,
+    "quiet_hours": "23:00-08:00 +05",
+    "quiet_hours_start": "23:00",
+    "quiet_hours_end": "08:00",
+    "timezone": "Asia/Tashkent",
+    "one_conversation_per_seller": true,
+    "stop_on_telegram_limit_warning": true,
+    "honor_opt_out": true,
+    "never_offer_above_hard_max": true,
+    "approval_required": true
+   },
+   "first_message_original_uz": "Assalomu alaykum! «Neksa 3 avtamat +gaz + shumka» e'loningizni ko'rdim (avtomat · 75 ming km · benzin). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_humanized_uz": "Salom! «Neksa 3 avtamat +gaz + shumka» elonizni kordim (avtomat · 75 ming km · benzin). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "first_message_original_ru": "Здравствуйте! Видел ваше объявление «Neksa 3 avtamat +gaz + shumka» (автомат · 75 тыс. км · бензин). Ещё продаётся? Можно обсудить цену?",
+   "first_message_humanized_ru": "Здравствуйте! Видел объявление «Neksa 3 avtamat +gaz + shumka» (автомат · 75 тыс. км · бензин). Ещё продаётся? По цене договоримся?",
+   "first_message_humanized": "Salom! «Neksa 3 avtamat +gaz + shumka» elonizni kordim (avtomat · 75 ming km · benzin). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "language_detected": "uz",
+   "humanizer_version": "1.0.1",
+   "freshness": {
+    "checked_at": "2026-12-20T09:42:05.568572+05:00",
+    "live_status": "active",
+    "price_changed": false,
+    "title_changed": false,
+    "action": "kept_unchanged"
+   }
+  },
+  {
+   "rank": 11,
+   "listing_id": "67193179",
+   "request_label": "Chevrolet Spark 2016-2022",
+   "title": "СРОЧНО Спарк мокрый 2016",
+   "url": "https://www.olx.uz/d/obyavlenie/srochno-spark-mokryy-2016-ID4xV0X.html",
+   "phone_masked": "+998 ** *** ** 66",
+   "first_message_uz": "Assalomu alaykum! «СРОЧНО Спарк мокрый 2016» e'loningizni ko'rdim (132 ming km · benzin). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_ru": "Здравствуйте! Видел ваше объявление «СРОЧНО Спарк мокрый 2016» (132 тыс. км · бензин). Ещё продаётся? Можно обсудить цену?",
+   "opening_offer_uzs": 50400000,
+   "max_offer_uzs": 60000000,
+   "status": "queued_pending_approval",
+   "request_id": "spark",
+   "price_uzs": 57365380,
+   "price_usd": 4700.0,
+   "location": "Ташкент, Юнусабадский район",
+   "verdict": "matches",
+   "characteristics": {
+    "year": 2016,
+    "mileage_km": 132000,
+    "transmission": "",
+    "fuel": "petrol",
+    "paint_parts": null,
+    "documents": null,
+    "storage_gb": null,
+    "battery_pct": null,
+    "opened": null,
+    "rooms": null,
+    "model_suffix": "",
+    "model_seen": false
+   },
+   "hard_max_uzs": 60000000,
+   "language": "ru",
+   "language_note": "Heuristic from the listing title; mirror the seller's reply language.",
+   "missing_characteristics": [
+    "transmission",
+    "paint",
+    "documents"
+   ],
+   "clarification_questions": [
+    "Коробка автомат или механика?",
+    "Краска есть?",
+    "Документы готовы?"
+   ],
+   "clarification_questions_by_lang": {
+    "uz": [
+     "Karobkasi avtomatmi yoki mexanikami?",
+     "Kraska bormi?",
+     "Hujjatlari tayyormi?"
+    ],
+    "ru": [
+     "Коробка автомат или механика?",
+     "Краска есть?",
+     "Документы готовы?"
+    ],
+    "en": [
+     "Automatic or manual gearbox?",
+     "Any paint work?",
+     "Are the documents ready?"
+    ]
+   },
+   "clarification_message": "Здравствуйте! Видел ваше объявление. Коробка автомат или механика? Краска есть? Документы готовы?",
+   "safety": {
+    "spacing_seconds": 600,
+    "spacing_minutes": 10,
+    "cap_today": 30,
+    "max_new_conversations_per_run": 3,
+    "quiet_hours": "23:00-08:00 +05",
+    "quiet_hours_start": "23:00",
+    "quiet_hours_end": "08:00",
+    "timezone": "Asia/Tashkent",
+    "one_conversation_per_seller": true,
+    "stop_on_telegram_limit_warning": true,
+    "honor_opt_out": true,
+    "never_offer_above_hard_max": true,
+    "approval_required": true
+   },
+   "first_message_original_uz": "Assalomu alaykum! «СРОЧНО Спарк мокрый 2016» e'loningizni ko'rdim (132 ming km · benzin). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_humanized_uz": "Salom! «СРОЧНО Спарк мокрый 2016» elonizni kordim (132 ming km · benzin). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "first_message_original_ru": "Здравствуйте! Видел ваше объявление «СРОЧНО Спарк мокрый 2016» (132 тыс. км · бензин). Ещё продаётся? Можно обсудить цену?",
+   "first_message_humanized_ru": "Здравствуйте! Видел объявление «СРОЧНО Спарк мокрый 2016» (132 тыс. км · бензин). Ещё продаётся? По цене договоримся?",
+   "first_message_humanized": "Здравствуйте! Видел объявление «СРОЧНО Спарк мокрый 2016» (132 тыс. км · бензин). Ещё продаётся? По цене договоримся?",
+   "language_detected": "ru",
+   "humanizer_version": "1.0.1",
+   "freshness": {
+    "checked_at": "2026-12-20T09:42:05.568572+05:00",
+    "live_status": "active",
+    "price_changed": false,
+    "title_changed": false,
+    "action": "kept_unchanged"
+   }
+  },
+  {
+   "rank": 12,
+   "listing_id": "64292688",
+   "request_label": "Chevrolet Lacetti 2010-2018 (supplementary)",
+   "title": "Gentra 2016. Qora yaxwi holatda. GEN BOR",
+   "url": "https://www.olx.uz/d/obyavlenie/gentra-2016-qora-yaxwi-holatda-gen-bor-ID4lLsQ.html",
+   "phone_masked": "+998 ** *** ** 99",
+   "first_message_uz": "Assalomu alaykum! «Gentra 2016. Qora yaxwi holatda. GEN BOR» e'loningizni ko'rdim (avtomat · 188 ming km · benzin). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_ru": "Здравствуйте! Видел ваше объявление «Gentra 2016. Qora yaxwi holatda. GEN BOR» (автомат · 188 тыс. км · бензин). Ещё продаётся? Можно обсудить цену?",
+   "opening_offer_uzs": 75100000,
+   "max_offer_uzs": 90000000,
+   "status": "queued_pending_approval",
+   "request_id": "supp-lacetti",
+   "price_uzs": 85437800,
+   "price_usd": 7000.0,
+   "location": "Джизак",
+   "verdict": "matches",
+   "characteristics": {
+    "year": 2016,
+    "mileage_km": 188000,
+    "transmission": "automatic",
+    "fuel": "petrol",
+    "paint_parts": null,
+    "documents": null,
+    "storage_gb": null,
+    "battery_pct": null,
+    "opened": null,
+    "rooms": null,
+    "model_suffix": "",
+    "model_seen": false
+   },
+   "hard_max_uzs": 90000000,
+   "language": "uz",
+   "language_note": "Heuristic from the listing title; mirror the seller's reply language.",
+   "missing_characteristics": [
+    "paint",
+    "documents"
+   ],
+   "clarification_questions": [
+    "Kraska bormi?",
+    "Hujjatlari tayyormi?"
+   ],
+   "clarification_questions_by_lang": {
+    "uz": [
+     "Kraska bormi?",
+     "Hujjatlari tayyormi?"
+    ],
+    "ru": [
+     "Краска есть?",
+     "Документы готовы?"
+    ],
+    "en": [
+     "Any paint work?",
+     "Are the documents ready?"
+    ]
+   },
+   "clarification_message": "Assalomu alaykum! E'loningizni ko'rdim. Kraska bormi? Hujjatlari tayyormi?",
+   "safety": {
+    "spacing_seconds": 600,
+    "spacing_minutes": 10,
+    "cap_today": 30,
+    "max_new_conversations_per_run": 3,
+    "quiet_hours": "23:00-08:00 +05",
+    "quiet_hours_start": "23:00",
+    "quiet_hours_end": "08:00",
+    "timezone": "Asia/Tashkent",
+    "one_conversation_per_seller": true,
+    "stop_on_telegram_limit_warning": true,
+    "honor_opt_out": true,
+    "never_offer_above_hard_max": true,
+    "approval_required": true
+   },
+   "first_message_original_uz": "Assalomu alaykum! «Gentra 2016. Qora yaxwi holatda. GEN BOR» e'loningizni ko'rdim (avtomat · 188 ming km · benzin). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_humanized_uz": "Salom! «Gentra 2016. Qora yaxwi holatda. GEN BOR» elonizni kordim (avtomat · 188 ming km · benzin). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "first_message_original_ru": "Здравствуйте! Видел ваше объявление «Gentra 2016. Qora yaxwi holatda. GEN BOR» (автомат · 188 тыс. км · бензин). Ещё продаётся? Можно обсудить цену?",
+   "first_message_humanized_ru": "Здравствуйте! Видел объявление «Gentra 2016. Qora yaxwi holatda. GEN BOR» (автомат · 188 тыс. км · бензин). Ещё продаётся? По цене договоримся?",
+   "first_message_humanized": "Salom! «Gentra 2016. Qora yaxwi holatda. GEN BOR» elonizni kordim (avtomat · 188 ming km · benzin). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "language_detected": "uz",
+   "humanizer_version": "1.0.1",
+   "freshness": {
+    "checked_at": "2026-12-20T09:42:05.568572+05:00",
+    "live_status": "active",
+    "price_changed": false,
+    "title_changed": false,
+    "action": "kept_unchanged"
+   }
+  },
+  {
+   "rank": 13,
+   "listing_id": "67106322",
+   "request_label": "Chevrolet Nexia 2016-2022 (supplementary)",
+   "title": "Nexia 3 2019 mexanika Некия 3 2019 механика",
+   "url": "https://www.olx.uz/d/obyavlenie/nexia-3-2019-mexanika-nekiya-3-2019-mehanika-ID4xzq2.html",
+   "phone_masked": "+998 ** *** ** 77",
+   "first_message_uz": "Assalomu alaykum! «Nexia 3 2019 mexanika Некия 3 2019 механика» e'loningizni ko'rdim (mexanika · 40 ming km · kraska yo'q · benzin). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_ru": "Здравствуйте! Видел ваше объявление «Nexia 3 2019 mexanika Некия 3 2019 механика» (механика · 40 тыс. км · без краски · бензин). Ещё продаётся? Можно обсудить цену?",
+   "opening_offer_uzs": 75100000,
+   "max_offer_uzs": 90000000,
+   "status": "queued_pending_approval",
+   "request_id": "supp-nexia",
+   "price_uzs": 85437800,
+   "price_usd": 7000.0,
+   "location": "Ташкент, Алмазарский район",
+   "verdict": "matches",
+   "characteristics": {
+    "year": 2019,
+    "mileage_km": 40000,
+    "transmission": "manual",
+    "fuel": "petrol",
+    "paint_parts": 0,
+    "documents": null,
+    "storage_gb": null,
+    "battery_pct": null,
+    "opened": null,
+    "rooms": null,
+    "model_suffix": "",
+    "model_seen": false
+   },
+   "hard_max_uzs": 90000000,
+   "language": "ru",
+   "language_note": "Heuristic from the listing title; mirror the seller's reply language.",
+   "missing_characteristics": [
+    "documents"
+   ],
+   "clarification_questions": [
+    "Документы готовы?"
+   ],
+   "clarification_questions_by_lang": {
+    "uz": [
+     "Hujjatlari tayyormi?"
+    ],
+    "ru": [
+     "Документы готовы?"
+    ],
+    "en": [
+     "Are the documents ready?"
+    ]
+   },
+   "clarification_message": "Здравствуйте! Видел ваше объявление. Документы готовы?",
+   "safety": {
+    "spacing_seconds": 600,
+    "spacing_minutes": 10,
+    "cap_today": 30,
+    "max_new_conversations_per_run": 3,
+    "quiet_hours": "23:00-08:00 +05",
+    "quiet_hours_start": "23:00",
+    "quiet_hours_end": "08:00",
+    "timezone": "Asia/Tashkent",
+    "one_conversation_per_seller": true,
+    "stop_on_telegram_limit_warning": true,
+    "honor_opt_out": true,
+    "never_offer_above_hard_max": true,
+    "approval_required": true
+   },
+   "first_message_original_uz": "Assalomu alaykum! «Nexia 3 2019 mexanika Некия 3 2019 механика» e'loningizni ko'rdim (mexanika · 40 ming km · kraska yo'q · benzin). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_humanized_uz": "Salom! «Nexia 3 2019 mexanika Некия 3 2019 механика» elonizni kordim (mexanika · 40 ming km · kraska yoq · benzin). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "first_message_original_ru": "Здравствуйте! Видел ваше объявление «Nexia 3 2019 mexanika Некия 3 2019 механика» (механика · 40 тыс. км · без краски · бензин). Ещё продаётся? Можно обсудить цену?",
+   "first_message_humanized_ru": "Здравствуйте! Видел объявление «Nexia 3 2019 mexanika Некия 3 2019 механика» (механика · 40 тыс. км · без краски · бензин). Ещё продаётся? По цене договоримся?",
+   "first_message_humanized": "Здравствуйте! Видел объявление «Nexia 3 2019 mexanika Некия 3 2019 механика» (механика · 40 тыс. км · без краски · бензин). Ещё продаётся? По цене договоримся?",
+   "language_detected": "ru",
+   "humanizer_version": "1.0.1",
+   "freshness": {
+    "checked_at": "2026-12-20T09:42:05.568572+05:00",
+    "live_status": "active",
+    "price_changed": false,
+    "title_changed": false,
+    "action": "kept_unchanged"
+   }
+  },
+  {
+   "rank": 14,
+   "listing_id": "66430067",
+   "request_label": "Chevrolet Cobalt 2019-2022 automatic",
+   "title": "Cobalt 2022 Ltz 76000 yurgan",
+   "url": "https://www.olx.uz/d/obyavlenie/cobalt-2022-ltz-76000-yurgan-ID4uJuH.html",
+   "phone_masked": "+998 ** *** ** 90",
+   "first_message_uz": "Assalomu alaykum! «Cobalt 2022 Ltz 76000 yurgan» e'loningizni ko'rdim (avtomat · 76 ming km · benzin). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_ru": "Здравствуйте! Видел ваше объявление «Cobalt 2022 Ltz 76000 yurgan» (автомат · 76 тыс. км · бензин). Ещё продаётся? Можно обсудить цену?",
+   "opening_offer_uzs": 99400000,
+   "max_offer_uzs": 120000000,
+   "status": "queued_pending_approval",
+   "request_id": "cobalt",
+   "price_uzs": 113000000,
+   "price_usd": 8828.12,
+   "location": "Ташкент, Чиланзарский район",
+   "verdict": "matches",
+   "characteristics": {
+    "year": 2022,
+    "mileage_km": 76000,
+    "transmission": "automatic",
+    "fuel": "petrol",
+    "paint_parts": null,
+    "documents": null,
+    "storage_gb": null,
+    "battery_pct": null,
+    "opened": null,
+    "rooms": null,
+    "model_suffix": "",
+    "model_seen": false
+   },
+   "hard_max_uzs": 120000000,
+   "language": "uz",
+   "language_note": "Heuristic from the listing title; mirror the seller's reply language.",
+   "missing_characteristics": [
+    "paint",
+    "documents"
+   ],
+   "clarification_questions": [
+    "Kraska bormi?",
+    "Hujjatlari tayyormi?"
+   ],
+   "clarification_questions_by_lang": {
+    "uz": [
+     "Kraska bormi?",
+     "Hujjatlari tayyormi?"
+    ],
+    "ru": [
+     "Краска есть?",
+     "Документы готовы?"
+    ],
+    "en": [
+     "Any paint work?",
+     "Are the documents ready?"
+    ]
+   },
+   "clarification_message": "Assalomu alaykum! E'loningizni ko'rdim. Kraska bormi? Hujjatlari tayyormi?",
+   "safety": {
+    "spacing_seconds": 600,
+    "spacing_minutes": 10,
+    "cap_today": 30,
+    "max_new_conversations_per_run": 3,
+    "quiet_hours": "23:00-08:00 +05",
+    "quiet_hours_start": "23:00",
+    "quiet_hours_end": "08:00",
+    "timezone": "Asia/Tashkent",
+    "one_conversation_per_seller": true,
+    "stop_on_telegram_limit_warning": true,
+    "honor_opt_out": true,
+    "never_offer_above_hard_max": true,
+    "approval_required": true
+   },
+   "first_message_original_uz": "Assalomu alaykum! «Cobalt 2022 Ltz 76000 yurgan» e'loningizni ko'rdim (avtomat · 76 ming km · benzin). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_humanized_uz": "Salom! «Cobalt 2022 Ltz 76000 yurgan» elonizni kordim (avtomat · 76 ming km · benzin). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "first_message_original_ru": "Здравствуйте! Видел ваше объявление «Cobalt 2022 Ltz 76000 yurgan» (автомат · 76 тыс. км · бензин). Ещё продаётся? Можно обсудить цену?",
+   "first_message_humanized_ru": "Здравствуйте! Видел объявление «Cobalt 2022 Ltz 76000 yurgan» (автомат · 76 тыс. км · бензин). Ещё продаётся? По цене договоримся?",
+   "first_message_humanized": "Salom! «Cobalt 2022 Ltz 76000 yurgan» elonizni kordim (avtomat · 76 ming km · benzin). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "language_detected": "uz",
+   "humanizer_version": "1.0.1",
+   "freshness": {
+    "checked_at": "2026-12-20T09:42:05.568572+05:00",
+    "live_status": "active",
+    "price_changed": false,
+    "title_changed": false,
+    "action": "kept_unchanged"
+   }
+  },
+  {
+   "rank": 15,
+   "listing_id": "67012576",
+   "request_label": "iPhone 15 Pro Max ($500)",
+   "title": "Iphone 15 pro max",
+   "url": "https://www.olx.uz/d/obyavlenie/iphone-15-pro-max-ID4xb20.html",
+   "phone_masked": "+998 ** *** ** 12",
+   "first_message_uz": "Assalomu alaykum! «Iphone 15 pro max» e'loningizni ko'rdim (256 GB). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_ru": "Здравствуйте! Видел ваше объявление «Iphone 15 pro max» (256 GB). Ещё продаётся? Можно обсудить цену?",
+   "opening_offer_uzs": 5200000,
+   "max_offer_uzs": 6400000,
+   "status": "queued_pending_approval",
+   "request_id": "iphone-15-pro-max",
+   "price_uzs": 6000000,
+   "price_usd": 468.75,
+   "location": "Ташкент, Чиланзарский район",
+   "verdict": "matches",
+   "characteristics": {
+    "year": null,
+    "mileage_km": null,
+    "transmission": "",
+    "fuel": "",
+    "paint_parts": null,
+    "documents": null,
+    "storage_gb": 256,
+    "battery_pct": null,
+    "opened": null,
+    "rooms": null,
+    "model_suffix": "pro max",
+    "model_seen": true
+   },
+   "hard_max_uzs": 6400000,
+   "language": "uz",
+   "language_note": "Heuristic from the listing title; mirror the seller's reply language.",
+   "missing_characteristics": [
+    "battery_pct",
+    "opened"
+   ],
+   "clarification_questions": [
+    "Batareyasi necha foiz?",
+    "Telefon ochilganmi, remont bo'lganmi?"
+   ],
+   "clarification_questions_by_lang": {
+    "uz": [
+     "Batareyasi necha foiz?",
+     "Telefon ochilganmi, remont bo'lganmi?"
+    ],
+    "ru": [
+     "Какой процент батареи?",
+     "Телефон вскрывался, ремонт был?"
+    ],
+    "en": [
+     "What is the battery percentage?",
+     "Has the phone been opened or repaired?"
+    ]
+   },
+   "clarification_message": "Assalomu alaykum! E'loningizni ko'rdim. Batareyasi necha foiz? Telefon ochilganmi, remont bo'lganmi?",
+   "safety": {
+    "spacing_seconds": 600,
+    "spacing_minutes": 10,
+    "cap_today": 30,
+    "max_new_conversations_per_run": 3,
+    "quiet_hours": "23:00-08:00 +05",
+    "quiet_hours_start": "23:00",
+    "quiet_hours_end": "08:00",
+    "timezone": "Asia/Tashkent",
+    "one_conversation_per_seller": true,
+    "stop_on_telegram_limit_warning": true,
+    "honor_opt_out": true,
+    "never_offer_above_hard_max": true,
+    "approval_required": true
+   },
+   "first_message_original_uz": "Assalomu alaykum! «Iphone 15 pro max» e'loningizni ko'rdim (256 GB). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_humanized_uz": "Salom! «Iphone 15 pro max» elonizni kordim (256 GB). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "first_message_original_ru": "Здравствуйте! Видел ваше объявление «Iphone 15 pro max» (256 GB). Ещё продаётся? Можно обсудить цену?",
+   "first_message_humanized_ru": "Здравствуйте! Видел объявление «Iphone 15 pro max» (256 GB). Ещё продаётся? По цене договоримся?",
+   "first_message_humanized": "Salom! «Iphone 15 pro max» elonizni kordim (256 GB). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "language_detected": "uz",
+   "humanizer_version": "1.0.1",
+   "freshness": {
+    "checked_at": "2026-12-20T09:42:05.568572+05:00",
+    "live_status": "active",
+    "price_changed": false,
+    "title_changed": false,
+    "action": "kept_unchanged"
+   }
+  },
+  {
+   "rank": 16,
+   "listing_id": "66641766",
+   "request_label": "Chevrolet Lacetti 2010-2018 (supplementary)",
+   "title": "Gentra 2018 mexanika",
+   "url": "https://www.olx.uz/d/obyavlenie/gentra-2018-mexanika-ID4wCzc.html",
+   "phone_masked": "+998 ** *** ** 06",
+   "first_message_uz": "Assalomu alaykum! «Gentra 2018 mexanika» e'loningizni ko'rdim (mexanika · 159 ming km · benzin). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_ru": "Здравствуйте! Видел ваше объявление «Gentra 2018 mexanika» (механика · 159 тыс. км · бензин). Ещё продаётся? Можно обсудить цену?",
+   "opening_offer_uzs": 74100000,
+   "max_offer_uzs": 90000000,
+   "status": "queued_pending_approval",
+   "request_id": "supp-lacetti",
+   "price_uzs": 84217260,
+   "price_usd": 6900.0,
+   "location": "Ташкент, Сергелийский район",
+   "verdict": "matches",
+   "characteristics": {
+    "year": 2018,
+    "mileage_km": 159000,
+    "transmission": "manual",
+    "fuel": "petrol",
+    "paint_parts": null,
+    "documents": null,
+    "storage_gb": null,
+    "battery_pct": null,
+    "opened": null,
+    "rooms": null,
+    "model_suffix": "",
+    "model_seen": false
+   },
+   "hard_max_uzs": 90000000,
+   "language": "uz",
+   "language_note": "Heuristic from the listing title; mirror the seller's reply language.",
+   "missing_characteristics": [
+    "paint",
+    "documents"
+   ],
+   "clarification_questions": [
+    "Kraska bormi?",
+    "Hujjatlari tayyormi?"
+   ],
+   "clarification_questions_by_lang": {
+    "uz": [
+     "Kraska bormi?",
+     "Hujjatlari tayyormi?"
+    ],
+    "ru": [
+     "Краска есть?",
+     "Документы готовы?"
+    ],
+    "en": [
+     "Any paint work?",
+     "Are the documents ready?"
+    ]
+   },
+   "clarification_message": "Assalomu alaykum! E'loningizni ko'rdim. Kraska bormi? Hujjatlari tayyormi?",
+   "safety": {
+    "spacing_seconds": 600,
+    "spacing_minutes": 10,
+    "cap_today": 30,
+    "max_new_conversations_per_run": 3,
+    "quiet_hours": "23:00-08:00 +05",
+    "quiet_hours_start": "23:00",
+    "quiet_hours_end": "08:00",
+    "timezone": "Asia/Tashkent",
+    "one_conversation_per_seller": true,
+    "stop_on_telegram_limit_warning": true,
+    "honor_opt_out": true,
+    "never_offer_above_hard_max": true,
+    "approval_required": true
+   },
+   "first_message_original_uz": "Assalomu alaykum! «Gentra 2018 mexanika» e'loningizni ko'rdim (mexanika · 159 ming km · benzin). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_humanized_uz": "Salom! «Gentra 2018 mexanika» elonizni kordim (mexanika · 159 ming km · benzin). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "first_message_original_ru": "Здравствуйте! Видел ваше объявление «Gentra 2018 mexanika» (механика · 159 тыс. км · бензин). Ещё продаётся? Можно обсудить цену?",
+   "first_message_humanized_ru": "Здравствуйте! Видел объявление «Gentra 2018 mexanika» (механика · 159 тыс. км · бензин). Ещё продаётся? По цене договоримся?",
+   "first_message_humanized": "Salom! «Gentra 2018 mexanika» elonizni kordim (mexanika · 159 ming km · benzin). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "language_detected": "uz",
+   "humanizer_version": "1.0.1",
+   "freshness": {
+    "checked_at": "2026-12-20T09:42:05.568572+05:00",
+    "live_status": "active",
+    "price_changed": false,
+    "title_changed": false,
+    "action": "kept_unchanged"
+   }
+  },
+  {
+   "rank": 17,
+   "listing_id": "66833601",
+   "request_label": "Chevrolet Lacetti 2010-2018 (supplementary)",
+   "title": "Jentra ideal holatda",
+   "url": "https://www.olx.uz/d/obyavlenie/jentra-ideal-holatda-ID4vqtj.html",
+   "phone_masked": "+998 ** *** ** 17",
+   "first_message_uz": "Assalomu alaykum! «Jentra ideal holatda» e'loningizni ko'rdim (195 ming km · benzin). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_ru": "Здравствуйте! Видел ваше объявление «Jentra ideal holatda» (195 тыс. км · бензин). Ещё продаётся? Можно обсудить цену?",
+   "opening_offer_uzs": 73000000,
+   "max_offer_uzs": 90000000,
+   "status": "queued_pending_approval",
+   "request_id": "supp-lacetti",
+   "price_uzs": 82996720,
+   "price_usd": 6800.0,
+   "location": "Бухара",
+   "verdict": "matches",
+   "characteristics": {
+    "year": 2016,
+    "mileage_km": 195000,
+    "transmission": "",
+    "fuel": "petrol",
+    "paint_parts": null,
+    "documents": null,
+    "storage_gb": null,
+    "battery_pct": null,
+    "opened": null,
+    "rooms": null,
+    "model_suffix": "",
+    "model_seen": false
+   },
+   "hard_max_uzs": 90000000,
+   "language": "uz",
+   "language_note": "Heuristic from the listing title; mirror the seller's reply language.",
+   "missing_characteristics": [
+    "transmission",
+    "paint",
+    "documents"
+   ],
+   "clarification_questions": [
+    "Karobkasi avtomatmi yoki mexanikami?",
+    "Kraska bormi?",
+    "Hujjatlari tayyormi?"
+   ],
+   "clarification_questions_by_lang": {
+    "uz": [
+     "Karobkasi avtomatmi yoki mexanikami?",
+     "Kraska bormi?",
+     "Hujjatlari tayyormi?"
+    ],
+    "ru": [
+     "Коробка автомат или механика?",
+     "Краска есть?",
+     "Документы готовы?"
+    ],
+    "en": [
+     "Automatic or manual gearbox?",
+     "Any paint work?",
+     "Are the documents ready?"
+    ]
+   },
+   "clarification_message": "Assalomu alaykum! E'loningizni ko'rdim. Karobkasi avtomatmi yoki mexanikami? Kraska bormi? Hujjatlari tayyormi?",
+   "safety": {
+    "spacing_seconds": 600,
+    "spacing_minutes": 10,
+    "cap_today": 30,
+    "max_new_conversations_per_run": 3,
+    "quiet_hours": "23:00-08:00 +05",
+    "quiet_hours_start": "23:00",
+    "quiet_hours_end": "08:00",
+    "timezone": "Asia/Tashkent",
+    "one_conversation_per_seller": true,
+    "stop_on_telegram_limit_warning": true,
+    "honor_opt_out": true,
+    "never_offer_above_hard_max": true,
+    "approval_required": true
+   },
+   "first_message_original_uz": "Assalomu alaykum! «Jentra ideal holatda» e'loningizni ko'rdim (195 ming km · benzin). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_humanized_uz": "Salom! «Jentra ideal holatda» elonizni kordim (195 ming km · benzin). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "first_message_original_ru": "Здравствуйте! Видел ваше объявление «Jentra ideal holatda» (195 тыс. км · бензин). Ещё продаётся? Можно обсудить цену?",
+   "first_message_humanized_ru": "Здравствуйте! Видел объявление «Jentra ideal holatda» (195 тыс. км · бензин). Ещё продаётся? По цене договоримся?",
+   "first_message_humanized": "Salom! «Jentra ideal holatda» elonizni kordim (195 ming km · benzin). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "language_detected": "uz",
+   "humanizer_version": "1.0.1",
+   "freshness": {
+    "checked_at": "2026-12-20T09:42:05.568572+05:00",
+    "live_status": "active",
+    "price_changed": false,
+    "title_changed": false,
+    "action": "kept_unchanged"
+   }
+  },
+  {
+   "rank": 18,
+   "listing_id": "67154930",
+   "request_label": "Chevrolet Nexia 2016-2022 (supplementary)",
+   "title": "Nexia 3 Автомат",
+   "url": "https://www.olx.uz/d/obyavlenie/nexia-3-avtomat-ID4xM42.html",
+   "phone_masked": "+998 ** *** ** 16",
+   "first_message_uz": "Assalomu alaykum! «Nexia 3 Автомат» e'loningizni ko'rdim (avtomat · 125 ming km · benzin). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_ru": "Здравствуйте! Видел ваше объявление «Nexia 3 Автомат» (автомат · 125 тыс. км · бензин). Ещё продаётся? Можно обсудить цену?",
+   "opening_offer_uzs": 73000000,
+   "max_offer_uzs": 90000000,
+   "status": "queued_pending_approval",
+   "request_id": "supp-nexia",
+   "price_uzs": 82996720,
+   "price_usd": 6800.0,
+   "location": "Ташкент, Мирзо-Улугбекский район",
+   "verdict": "matches",
+   "characteristics": {
+    "year": 2017,
+    "mileage_km": 125000,
+    "transmission": "automatic",
+    "fuel": "petrol",
+    "paint_parts": null,
+    "documents": null,
+    "storage_gb": null,
+    "battery_pct": null,
+    "opened": null,
+    "rooms": null,
+    "model_suffix": "",
+    "model_seen": false
+   },
+   "hard_max_uzs": 90000000,
+   "language": "ru",
+   "language_note": "Heuristic from the listing title; mirror the seller's reply language.",
+   "missing_characteristics": [
+    "paint",
+    "documents"
+   ],
+   "clarification_questions": [
+    "Краска есть?",
+    "Документы готовы?"
+   ],
+   "clarification_questions_by_lang": {
+    "uz": [
+     "Kraska bormi?",
+     "Hujjatlari tayyormi?"
+    ],
+    "ru": [
+     "Краска есть?",
+     "Документы готовы?"
+    ],
+    "en": [
+     "Any paint work?",
+     "Are the documents ready?"
+    ]
+   },
+   "clarification_message": "Здравствуйте! Видел ваше объявление. Краска есть? Документы готовы?",
+   "safety": {
+    "spacing_seconds": 600,
+    "spacing_minutes": 10,
+    "cap_today": 30,
+    "max_new_conversations_per_run": 3,
+    "quiet_hours": "23:00-08:00 +05",
+    "quiet_hours_start": "23:00",
+    "quiet_hours_end": "08:00",
+    "timezone": "Asia/Tashkent",
+    "one_conversation_per_seller": true,
+    "stop_on_telegram_limit_warning": true,
+    "honor_opt_out": true,
+    "never_offer_above_hard_max": true,
+    "approval_required": true
+   },
+   "first_message_original_uz": "Assalomu alaykum! «Nexia 3 Автомат» e'loningizni ko'rdim (avtomat · 125 ming km · benzin). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_humanized_uz": "Salom! «Nexia 3 Автомат» elonizni kordim (avtomat · 125 ming km · benzin). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "first_message_original_ru": "Здравствуйте! Видел ваше объявление «Nexia 3 Автомат» (автомат · 125 тыс. км · бензин). Ещё продаётся? Можно обсудить цену?",
+   "first_message_humanized_ru": "Здравствуйте! Видел объявление «Nexia 3 Автомат» (автомат · 125 тыс. км · бензин). Ещё продаётся? По цене договоримся?",
+   "first_message_humanized": "Здравствуйте! Видел объявление «Nexia 3 Автомат» (автомат · 125 тыс. км · бензин). Ещё продаётся? По цене договоримся?",
+   "language_detected": "ru",
+   "humanizer_version": "1.0.1",
+   "freshness": {
+    "checked_at": "2026-12-20T09:42:05.568572+05:00",
+    "live_status": "active",
+    "price_changed": false,
+    "title_changed": false,
+    "action": "kept_unchanged"
+   }
+  },
+  {
+   "rank": 19,
+   "listing_id": "66580823",
+   "request_label": "Chevrolet Lacetti 2010-2018 (supplementary)",
+   "title": "Ласетти афтомат 1,6 луйк",
+   "url": "https://www.olx.uz/d/obyavlenie/lasetti-aftomat-1-6-luyk-ID4wmIf.html",
+   "phone_masked": "+998 ** *** ** 30",
+   "first_message_uz": "Assalomu alaykum! «Ласетти афтомат 1,6 луйк» e'loningizni ko'rdim (avtomat · 197 ming km · benzin). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_ru": "Здравствуйте! Видел ваше объявление «Ласетти афтомат 1,6 луйк» (автомат · 197 тыс. км · бензин). Ещё продаётся? Можно обсудить цену?",
+   "opening_offer_uzs": 73000000,
+   "max_offer_uzs": 90000000,
+   "status": "queued_pending_approval",
+   "request_id": "supp-lacetti",
+   "price_uzs": 82996720,
+   "price_usd": 6800.0,
+   "location": "Джизак",
+   "verdict": "matches",
+   "characteristics": {
+    "year": 2013,
+    "mileage_km": 197500,
+    "transmission": "automatic",
+    "fuel": "petrol",
+    "paint_parts": null,
+    "documents": null,
+    "storage_gb": null,
+    "battery_pct": null,
+    "opened": null,
+    "rooms": null,
+    "model_suffix": "",
+    "model_seen": false
+   },
+   "hard_max_uzs": 90000000,
+   "language": "ru",
+   "language_note": "Heuristic from the listing title; mirror the seller's reply language.",
+   "missing_characteristics": [
+    "paint",
+    "documents"
+   ],
+   "clarification_questions": [
+    "Краска есть?",
+    "Документы готовы?"
+   ],
+   "clarification_questions_by_lang": {
+    "uz": [
+     "Kraska bormi?",
+     "Hujjatlari tayyormi?"
+    ],
+    "ru": [
+     "Краска есть?",
+     "Документы готовы?"
+    ],
+    "en": [
+     "Any paint work?",
+     "Are the documents ready?"
+    ]
+   },
+   "clarification_message": "Здравствуйте! Видел ваше объявление. Краска есть? Документы готовы?",
+   "safety": {
+    "spacing_seconds": 600,
+    "spacing_minutes": 10,
+    "cap_today": 30,
+    "max_new_conversations_per_run": 3,
+    "quiet_hours": "23:00-08:00 +05",
+    "quiet_hours_start": "23:00",
+    "quiet_hours_end": "08:00",
+    "timezone": "Asia/Tashkent",
+    "one_conversation_per_seller": true,
+    "stop_on_telegram_limit_warning": true,
+    "honor_opt_out": true,
+    "never_offer_above_hard_max": true,
+    "approval_required": true
+   },
+   "first_message_original_uz": "Assalomu alaykum! «Ласетти афтомат 1,6 луйк» e'loningizni ko'rdim (avtomat · 197 ming km · benzin). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_humanized_uz": "Salom! «Ласетти афтомат 1,6 луйк» elonizni kordim (avtomat · 197 ming km · benzin). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "first_message_original_ru": "Здравствуйте! Видел ваше объявление «Ласетти афтомат 1,6 луйк» (автомат · 197 тыс. км · бензин). Ещё продаётся? Можно обсудить цену?",
+   "first_message_humanized_ru": "Здравствуйте! Видел объявление «Ласетти афтомат 1,6 луйк» (автомат · 197 тыс. км · бензин). Ещё продаётся? По цене договоримся?",
+   "first_message_humanized": "Здравствуйте! Видел объявление «Ласетти афтомат 1,6 луйк» (автомат · 197 тыс. км · бензин). Ещё продаётся? По цене договоримся?",
+   "language_detected": "ru",
+   "humanizer_version": "1.0.1",
+   "freshness": {
+    "checked_at": "2026-12-20T09:42:05.568572+05:00",
+    "live_status": "active",
+    "price_changed": false,
+    "title_changed": false,
+    "action": "kept_unchanged"
+   }
+  },
+  {
+   "rank": 20,
+   "listing_id": "66140864",
+   "request_label": "Chevrolet Lacetti 2010-2018 (supplementary)",
+   "title": "Chevrolet Gentra",
+   "url": "https://www.olx.uz/d/obyavlenie/chevrolet-gentra-ID4tvg8.html",
+   "phone_masked": "+998 ** *** ** 32",
+   "first_message_uz": "Assalomu alaykum! «Chevrolet Gentra» e'loningizni ko'rdim (156 ming km · benzin). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_ru": "Здравствуйте! Видел ваше объявление «Chevrolet Gentra» (156 тыс. км · бензин). Ещё продаётся? Можно обсудить цену?",
+   "opening_offer_uzs": 71900000,
+   "max_offer_uzs": 90000000,
+   "status": "queued_pending_approval",
+   "request_id": "supp-lacetti",
+   "price_uzs": 81776180,
+   "price_usd": 6700.0,
+   "location": "Андижан",
+   "verdict": "matches",
+   "characteristics": {
+    "year": 2015,
+    "mileage_km": 156000,
+    "transmission": "",
+    "fuel": "petrol",
+    "paint_parts": null,
+    "documents": null,
+    "storage_gb": null,
+    "battery_pct": null,
+    "opened": null,
+    "rooms": null,
+    "model_suffix": "",
+    "model_seen": false
+   },
+   "hard_max_uzs": 90000000,
+   "language": "uz",
+   "language_note": "Heuristic from the listing title; mirror the seller's reply language.",
+   "missing_characteristics": [
+    "transmission",
+    "paint",
+    "documents"
+   ],
+   "clarification_questions": [
+    "Karobkasi avtomatmi yoki mexanikami?",
+    "Kraska bormi?",
+    "Hujjatlari tayyormi?"
+   ],
+   "clarification_questions_by_lang": {
+    "uz": [
+     "Karobkasi avtomatmi yoki mexanikami?",
+     "Kraska bormi?",
+     "Hujjatlari tayyormi?"
+    ],
+    "ru": [
+     "Коробка автомат или механика?",
+     "Краска есть?",
+     "Документы готовы?"
+    ],
+    "en": [
+     "Automatic or manual gearbox?",
+     "Any paint work?",
+     "Are the documents ready?"
+    ]
+   },
+   "clarification_message": "Assalomu alaykum! E'loningizni ko'rdim. Karobkasi avtomatmi yoki mexanikami? Kraska bormi? Hujjatlari tayyormi?",
+   "safety": {
+    "spacing_seconds": 600,
+    "spacing_minutes": 10,
+    "cap_today": 30,
+    "max_new_conversations_per_run": 3,
+    "quiet_hours": "23:00-08:00 +05",
+    "quiet_hours_start": "23:00",
+    "quiet_hours_end": "08:00",
+    "timezone": "Asia/Tashkent",
+    "one_conversation_per_seller": true,
+    "stop_on_telegram_limit_warning": true,
+    "honor_opt_out": true,
+    "never_offer_above_hard_max": true,
+    "approval_required": true
+   },
+   "first_message_original_uz": "Assalomu alaykum! «Chevrolet Gentra» e'loningizni ko'rdim (156 ming km · benzin). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_humanized_uz": "Salom! «Chevrolet Gentra» elonizni kordim (156 ming km · benzin). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "first_message_original_ru": "Здравствуйте! Видел ваше объявление «Chevrolet Gentra» (156 тыс. км · бензин). Ещё продаётся? Можно обсудить цену?",
+   "first_message_humanized_ru": "Здравствуйте! Видел объявление «Chevrolet Gentra» (156 тыс. км · бензин). Ещё продаётся? По цене договоримся?",
+   "first_message_humanized": "Salom! «Chevrolet Gentra» elonizni kordim (156 ming km · benzin). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "language_detected": "uz",
+   "humanizer_version": "1.0.1",
+   "freshness": {
+    "checked_at": "2026-12-20T09:42:05.568572+05:00",
+    "live_status": "active",
+    "price_changed": false,
+    "title_changed": false,
+    "action": "kept_unchanged"
+   }
+  },
+  {
+   "rank": 21,
+   "listing_id": "66999710",
+   "request_label": "Chevrolet Nexia 2016-2022 (supplementary)",
+   "title": "Nexia 3 2020 yil AVTOMAT metan gaz",
+   "url": "https://www.olx.uz/d/obyavlenie/nexia-3-2020-yil-avtomat-metan-gaz-ID4x7Gu.html",
+   "phone_masked": "+998 ** *** ** 77",
+   "first_message_uz": "Assalomu alaykum! «Nexia 3 2020 yil AVTOMAT metan gaz» e'loningizni ko'rdim (avtomat · 95 ming km · benzin). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_ru": "Здравствуйте! Видел ваше объявление «Nexia 3 2020 yil AVTOMAT metan gaz» (автомат · 95 тыс. км · бензин). Ещё продаётся? Можно обсудить цену?",
+   "opening_offer_uzs": 71900000,
+   "max_offer_uzs": 90000000,
+   "status": "queued_pending_approval",
+   "request_id": "supp-nexia",
+   "price_uzs": 81776180,
+   "price_usd": 6700.0,
+   "location": "Ташкент, Шайхантахурский район",
+   "verdict": "matches",
+   "characteristics": {
+    "year": 2020,
+    "mileage_km": 95000,
+    "transmission": "automatic",
+    "fuel": "petrol",
+    "paint_parts": null,
+    "documents": null,
+    "storage_gb": null,
+    "battery_pct": null,
+    "opened": null,
+    "rooms": null,
+    "model_suffix": "",
+    "model_seen": false
+   },
+   "hard_max_uzs": 90000000,
+   "language": "uz",
+   "language_note": "Heuristic from the listing title; mirror the seller's reply language.",
+   "missing_characteristics": [
+    "paint",
+    "documents"
+   ],
+   "clarification_questions": [
+    "Kraska bormi?",
+    "Hujjatlari tayyormi?"
+   ],
+   "clarification_questions_by_lang": {
+    "uz": [
+     "Kraska bormi?",
+     "Hujjatlari tayyormi?"
+    ],
+    "ru": [
+     "Краска есть?",
+     "Документы готовы?"
+    ],
+    "en": [
+     "Any paint work?",
+     "Are the documents ready?"
+    ]
+   },
+   "clarification_message": "Assalomu alaykum! E'loningizni ko'rdim. Kraska bormi? Hujjatlari tayyormi?",
+   "safety": {
+    "spacing_seconds": 600,
+    "spacing_minutes": 10,
+    "cap_today": 30,
+    "max_new_conversations_per_run": 3,
+    "quiet_hours": "23:00-08:00 +05",
+    "quiet_hours_start": "23:00",
+    "quiet_hours_end": "08:00",
+    "timezone": "Asia/Tashkent",
+    "one_conversation_per_seller": true,
+    "stop_on_telegram_limit_warning": true,
+    "honor_opt_out": true,
+    "never_offer_above_hard_max": true,
+    "approval_required": true
+   },
+   "first_message_original_uz": "Assalomu alaykum! «Nexia 3 2020 yil AVTOMAT metan gaz» e'loningizni ko'rdim (avtomat · 95 ming km · benzin). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_humanized_uz": "Salom! «Nexia 3 2020 yil AVTOMAT metan gaz» elonizni kordim (avtomat · 95 ming km · benzin). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "first_message_original_ru": "Здравствуйте! Видел ваше объявление «Nexia 3 2020 yil AVTOMAT metan gaz» (автомат · 95 тыс. км · бензин). Ещё продаётся? Можно обсудить цену?",
+   "first_message_humanized_ru": "Здравствуйте! Видел объявление «Nexia 3 2020 yil AVTOMAT metan gaz» (автомат · 95 тыс. км · бензин). Ещё продаётся? По цене договоримся?",
+   "first_message_humanized": "Salom! «Nexia 3 2020 yil AVTOMAT metan gaz» elonizni kordim (avtomat · 95 ming km · benzin). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "language_detected": "uz",
+   "humanizer_version": "1.0.1",
+   "freshness": {
+    "checked_at": "2026-12-20T09:42:05.568572+05:00",
+    "live_status": "active",
+    "price_changed": false,
+    "title_changed": false,
+    "action": "kept_unchanged"
+   }
+  },
+  {
+   "rank": 22,
+   "listing_id": "67010549",
+   "request_label": "Chevrolet Cobalt 2019-2022 automatic",
+   "title": "Продаётся кобалт 4 позиция автомат 2022год пробег 55 500 состояние",
+   "url": "https://www.olx.uz/d/obyavlenie/prodaetsya-kobalt-4-pozitsiya-avtomat-2022god-probeg-55-500-sostoyanie-ID4xawj.html",
+   "phone_masked": "+998 ** *** ** 23",
+   "first_message_uz": "Assalomu alaykum! «Продаётся кобалт 4 позиция автомат 2022год пробег 55 500 состояние» e'loningizni ko'rdim (avtomat · 55 ming km · kraska yo'q · benzin). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_ru": "Здравствуйте! Видел ваше объявление «Продаётся кобалт 4 позиция автомат 2022год пробег 55 500 состояние» (автомат · 55 тыс. км · без краски · бензин). Ещё продаётся? Можно обсудить цену?",
+   "opening_offer_uzs": 95500000,
+   "max_offer_uzs": 120000000,
+   "status": "queued_pending_approval",
+   "request_id": "cobalt",
+   "price_uzs": 108628060,
+   "price_usd": 8900.0,
+   "location": "Ташкент, Яшнабадский район",
+   "verdict": "matches",
+   "characteristics": {
+    "year": 2022,
+    "mileage_km": 55500,
+    "transmission": "automatic",
+    "fuel": "petrol",
+    "paint_parts": 0,
+    "documents": null,
+    "storage_gb": null,
+    "battery_pct": null,
+    "opened": null,
+    "rooms": null,
+    "model_suffix": "",
+    "model_seen": false
+   },
+   "hard_max_uzs": 120000000,
+   "language": "ru",
+   "language_note": "Heuristic from the listing title; mirror the seller's reply language.",
+   "missing_characteristics": [
+    "documents"
+   ],
+   "clarification_questions": [
+    "Документы готовы?"
+   ],
+   "clarification_questions_by_lang": {
+    "uz": [
+     "Hujjatlari tayyormi?"
+    ],
+    "ru": [
+     "Документы готовы?"
+    ],
+    "en": [
+     "Are the documents ready?"
+    ]
+   },
+   "clarification_message": "Здравствуйте! Видел ваше объявление. Документы готовы?",
+   "safety": {
+    "spacing_seconds": 600,
+    "spacing_minutes": 10,
+    "cap_today": 30,
+    "max_new_conversations_per_run": 3,
+    "quiet_hours": "23:00-08:00 +05",
+    "quiet_hours_start": "23:00",
+    "quiet_hours_end": "08:00",
+    "timezone": "Asia/Tashkent",
+    "one_conversation_per_seller": true,
+    "stop_on_telegram_limit_warning": true,
+    "honor_opt_out": true,
+    "never_offer_above_hard_max": true,
+    "approval_required": true
+   },
+   "first_message_original_uz": "Assalomu alaykum! «Продаётся кобалт 4 позиция автомат 2022год пробег 55 500 состояние» e'loningizni ko'rdim (avtomat · 55 ming km · kraska yo'q · benzin). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_humanized_uz": "Salom! «Продаётся кобалт 4 позиция автомат 2022год пробег 55 500 состояние» elonizni kordim (avtomat · 55 ming km · kraska yoq · benzin). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "first_message_original_ru": "Здравствуйте! Видел ваше объявление «Продаётся кобалт 4 позиция автомат 2022год пробег 55 500 состояние» (автомат · 55 тыс. км · без краски · бензин). Ещё продаётся? Можно обсудить цену?",
+   "first_message_humanized_ru": "Здравствуйте! Видел объявление «Продаётся кобалт 4 позиция автомат 2022год пробег 55 500 состояние» (автомат · 55 тыс. км · без краски · бензин). Ещё продаётся? По цене договоримся?",
+   "first_message_humanized": "Здравствуйте! Видел объявление «Продаётся кобалт 4 позиция автомат 2022год пробег 55 500 состояние» (автомат · 55 тыс. км · без краски · бензин). Ещё продаётся? По цене договоримся?",
+   "language_detected": "ru",
+   "humanizer_version": "1.0.1",
+   "freshness": {
+    "checked_at": "2026-12-20T09:42:05.568572+05:00",
+    "live_status": "active",
+    "price_changed": false,
+    "title_changed": false,
+    "action": "kept_unchanged"
+   }
+  },
+  {
+   "rank": 23,
+   "listing_id": "66782319",
+   "request_label": "iPhone 15 Pro Max ($500)",
+   "title": "Iphone 15 pro max",
+   "url": "https://www.olx.uz/d/obyavlenie/iphone-15-pro-max-ID4vd8b.html",
+   "phone_masked": "+998 ** *** ** 52",
+   "first_message_uz": "Assalomu alaykum! «Iphone 15 pro max» e'loningizni ko'rdim (256 GB · batareya 100%). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_ru": "Здравствуйте! Видел ваше объявление «Iphone 15 pro max» (256 GB · батарея 100%). Ещё продаётся? Можно обсудить цену?",
+   "opening_offer_uzs": 5100000,
+   "max_offer_uzs": 6400000,
+   "status": "queued_pending_approval",
+   "request_id": "iphone-15-pro-max",
+   "price_uzs": 5797565,
+   "price_usd": 475.0,
+   "location": "Андижан",
+   "verdict": "matches",
+   "characteristics": {
+    "year": null,
+    "mileage_km": null,
+    "transmission": "",
+    "fuel": "",
+    "paint_parts": null,
+    "documents": null,
+    "storage_gb": 256,
+    "battery_pct": 100,
+    "opened": null,
+    "rooms": null,
+    "model_suffix": "pro max",
+    "model_seen": true
+   },
+   "hard_max_uzs": 6400000,
+   "language": "uz",
+   "language_note": "Heuristic from the listing title; mirror the seller's reply language.",
+   "missing_characteristics": [
+    "opened"
+   ],
+   "clarification_questions": [
+    "Telefon ochilganmi, remont bo'lganmi?"
+   ],
+   "clarification_questions_by_lang": {
+    "uz": [
+     "Telefon ochilganmi, remont bo'lganmi?"
+    ],
+    "ru": [
+     "Телефон вскрывался, ремонт был?"
+    ],
+    "en": [
+     "Has the phone been opened or repaired?"
+    ]
+   },
+   "clarification_message": "Assalomu alaykum! E'loningizni ko'rdim. Telefon ochilganmi, remont bo'lganmi?",
+   "safety": {
+    "spacing_seconds": 600,
+    "spacing_minutes": 10,
+    "cap_today": 30,
+    "max_new_conversations_per_run": 3,
+    "quiet_hours": "23:00-08:00 +05",
+    "quiet_hours_start": "23:00",
+    "quiet_hours_end": "08:00",
+    "timezone": "Asia/Tashkent",
+    "one_conversation_per_seller": true,
+    "stop_on_telegram_limit_warning": true,
+    "honor_opt_out": true,
+    "never_offer_above_hard_max": true,
+    "approval_required": true
+   },
+   "first_message_original_uz": "Assalomu alaykum! «Iphone 15 pro max» e'loningizni ko'rdim (256 GB · batareya 100%). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_humanized_uz": "Salom! «Iphone 15 pro max» elonizni kordim (256 GB · batareya 100%). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "first_message_original_ru": "Здравствуйте! Видел ваше объявление «Iphone 15 pro max» (256 GB · батарея 100%). Ещё продаётся? Можно обсудить цену?",
+   "first_message_humanized_ru": "Здравствуйте! Видел объявление «Iphone 15 pro max» (256 GB · батарея 100%). Ещё продаётся? По цене договоримся?",
+   "first_message_humanized": "Salom! «Iphone 15 pro max» elonizni kordim (256 GB · batareya 100%). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "language_detected": "uz",
+   "humanizer_version": "1.0.1",
+   "freshness": {
+    "checked_at": "2026-12-20T09:42:05.568572+05:00",
+    "live_status": "active",
+    "price_changed": false,
+    "title_changed": false,
+    "action": "kept_unchanged"
+   }
+  },
+  {
+   "rank": 24,
+   "listing_id": "62041046",
+   "request_label": "Chevrolet Nexia 2016-2022 (supplementary)",
+   "title": "Nexia 3 chevrolet",
+   "url": "https://www.olx.uz/d/obyavlenie/nexia-3-chevrolet-ID4cjI2.html",
+   "phone_masked": "+998 ** *** ** 36",
+   "first_message_uz": "Assalomu alaykum! «Nexia 3 chevrolet» e'loningizni ko'rdim (137 ming km · benzin). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_ru": "Здравствуйте! Видел ваше объявление «Nexia 3 chevrolet» (137 тыс. км · бензин). Ещё продаётся? Можно обсудить цену?",
+   "opening_offer_uzs": 70800000,
+   "max_offer_uzs": 90000000,
+   "status": "queued_pending_approval",
+   "request_id": "supp-nexia",
+   "price_uzs": 80555640,
+   "price_usd": 6600.0,
+   "location": "Вабкент",
+   "verdict": "matches",
+   "characteristics": {
+    "year": 2020,
+    "mileage_km": 137000,
+    "transmission": "",
+    "fuel": "petrol",
+    "paint_parts": null,
+    "documents": null,
+    "storage_gb": null,
+    "battery_pct": null,
+    "opened": null,
+    "rooms": null,
+    "model_suffix": "",
+    "model_seen": false
+   },
+   "hard_max_uzs": 90000000,
+   "language": "uz",
+   "language_note": "Heuristic from the listing title; mirror the seller's reply language.",
+   "missing_characteristics": [
+    "transmission",
+    "paint",
+    "documents"
+   ],
+   "clarification_questions": [
+    "Karobkasi avtomatmi yoki mexanikami?",
+    "Kraska bormi?",
+    "Hujjatlari tayyormi?"
+   ],
+   "clarification_questions_by_lang": {
+    "uz": [
+     "Karobkasi avtomatmi yoki mexanikami?",
+     "Kraska bormi?",
+     "Hujjatlari tayyormi?"
+    ],
+    "ru": [
+     "Коробка автомат или механика?",
+     "Краска есть?",
+     "Документы готовы?"
+    ],
+    "en": [
+     "Automatic or manual gearbox?",
+     "Any paint work?",
+     "Are the documents ready?"
+    ]
+   },
+   "clarification_message": "Assalomu alaykum! E'loningizni ko'rdim. Karobkasi avtomatmi yoki mexanikami? Kraska bormi? Hujjatlari tayyormi?",
+   "safety": {
+    "spacing_seconds": 600,
+    "spacing_minutes": 10,
+    "cap_today": 30,
+    "max_new_conversations_per_run": 3,
+    "quiet_hours": "23:00-08:00 +05",
+    "quiet_hours_start": "23:00",
+    "quiet_hours_end": "08:00",
+    "timezone": "Asia/Tashkent",
+    "one_conversation_per_seller": true,
+    "stop_on_telegram_limit_warning": true,
+    "honor_opt_out": true,
+    "never_offer_above_hard_max": true,
+    "approval_required": true
+   },
+   "first_message_original_uz": "Assalomu alaykum! «Nexia 3 chevrolet» e'loningizni ko'rdim (137 ming km · benzin). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_humanized_uz": "Salom! «Nexia 3 chevrolet» elonizni kordim (137 ming km · benzin). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "first_message_original_ru": "Здравствуйте! Видел ваше объявление «Nexia 3 chevrolet» (137 тыс. км · бензин). Ещё продаётся? Можно обсудить цену?",
+   "first_message_humanized_ru": "Здравствуйте! Видел объявление «Nexia 3 chevrolet» (137 тыс. км · бензин). Ещё продаётся? По цене договоримся?",
+   "first_message_humanized": "Salom! «Nexia 3 chevrolet» elonizni kordim (137 ming km · benzin). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "language_detected": "uz",
+   "humanizer_version": "1.0.1",
+   "freshness": {
+    "checked_at": "2026-12-20T09:42:05.568572+05:00",
+    "live_status": "active",
+    "price_changed": false,
+    "title_changed": false,
+    "action": "kept_unchanged"
+   }
+  },
+  {
+   "rank": 25,
+   "listing_id": "67139356",
+   "request_label": "Chevrolet Cobalt 2019-2022 automatic",
+   "title": "Кобалт 2021, Автомат 4-позиция",
+   "url": "https://www.olx.uz/d/obyavlenie/kobalt-2021-avtomat-4-pozitsiya-ID4xI0Q.html",
+   "phone_masked": "+998 ** *** ** 16",
+   "first_message_uz": "Assalomu alaykum! «Кобалт 2021, Автомат 4-позиция» e'loningizni ko'rdim (avtomat · 66 ming km · benzin). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_ru": "Здравствуйте! Видел ваше объявление «Кобалт 2021, Автомат 4-позиция» (автомат · 66 тыс. км · бензин). Ещё продаётся? Можно обсудить цену?",
+   "opening_offer_uzs": 93400000,
+   "max_offer_uzs": 120000000,
+   "status": "queued_pending_approval",
+   "request_id": "cobalt",
+   "price_uzs": 106186980,
+   "price_usd": 8700.0,
+   "location": "Ташкент, Шайхантахурский район",
+   "verdict": "matches",
+   "characteristics": {
+    "year": 2021,
+    "mileage_km": 66000,
+    "transmission": "automatic",
+    "fuel": "petrol",
+    "paint_parts": null,
+    "documents": null,
+    "storage_gb": null,
+    "battery_pct": null,
+    "opened": null,
+    "rooms": null,
+    "model_suffix": "",
+    "model_seen": false
+   },
+   "hard_max_uzs": 120000000,
+   "language": "ru",
+   "language_note": "Heuristic from the listing title; mirror the seller's reply language.",
+   "missing_characteristics": [
+    "paint",
+    "documents"
+   ],
+   "clarification_questions": [
+    "Краска есть?",
+    "Документы готовы?"
+   ],
+   "clarification_questions_by_lang": {
+    "uz": [
+     "Kraska bormi?",
+     "Hujjatlari tayyormi?"
+    ],
+    "ru": [
+     "Краска есть?",
+     "Документы готовы?"
+    ],
+    "en": [
+     "Any paint work?",
+     "Are the documents ready?"
+    ]
+   },
+   "clarification_message": "Здравствуйте! Видел ваше объявление. Краска есть? Документы готовы?",
+   "safety": {
+    "spacing_seconds": 600,
+    "spacing_minutes": 10,
+    "cap_today": 30,
+    "max_new_conversations_per_run": 3,
+    "quiet_hours": "23:00-08:00 +05",
+    "quiet_hours_start": "23:00",
+    "quiet_hours_end": "08:00",
+    "timezone": "Asia/Tashkent",
+    "one_conversation_per_seller": true,
+    "stop_on_telegram_limit_warning": true,
+    "honor_opt_out": true,
+    "never_offer_above_hard_max": true,
+    "approval_required": true
+   },
+   "first_message_original_uz": "Assalomu alaykum! «Кобалт 2021, Автомат 4-позиция» e'loningizni ko'rdim (avtomat · 66 ming km · benzin). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_humanized_uz": "Salom! «Кобалт 2021, Автомат 4-позиция» elonizni kordim (avtomat · 66 ming km · benzin). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "first_message_original_ru": "Здравствуйте! Видел ваше объявление «Кобалт 2021, Автомат 4-позиция» (автомат · 66 тыс. км · бензин). Ещё продаётся? Можно обсудить цену?",
+   "first_message_humanized_ru": "Здравствуйте! Видел объявление «Кобалт 2021, Автомат 4-позиция» (автомат · 66 тыс. км · бензин). Ещё продаётся? По цене договоримся?",
+   "first_message_humanized": "Здравствуйте! Видел объявление «Кобалт 2021, Автомат 4-позиция» (автомат · 66 тыс. км · бензин). Ещё продаётся? По цене договоримся?",
+   "language_detected": "ru",
+   "humanizer_version": "1.0.1",
+   "freshness": {
+    "checked_at": "2026-12-20T09:42:05.568572+05:00",
+    "live_status": "active",
+    "price_changed": false,
+    "title_changed": false,
+    "action": "kept_unchanged"
+   }
+  },
+  {
+   "rank": 26,
+   "listing_id": "65861247",
+   "request_label": "Chevrolet Cobalt 2019-2022 automatic",
+   "title": "Продаётся Cobalt Ravon R4",
+   "url": "https://www.olx.uz/d/obyavlenie/prodaetsya-cobalt-ravon-r4-ID4slvb.html",
+   "phone_masked": "+998 ** *** ** 59",
+   "first_message_uz": "Assalomu alaykum! «Продаётся Cobalt Ravon R4» e'loningizni ko'rdim (avtomat · 44 ming km · kraska yo'q · benzin). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_ru": "Здравствуйте! Видел ваше объявление «Продаётся Cobalt Ravon R4» (автомат · 44 тыс. км · без краски · бензин). Ещё продаётся? Можно обсудить цену?",
+   "opening_offer_uzs": 93200000,
+   "max_offer_uzs": 120000000,
+   "status": "queued_pending_approval",
+   "request_id": "cobalt",
+   "price_uzs": 106000000,
+   "price_usd": 8281.25,
+   "location": "Ташкент, Яшнабадский район",
+   "verdict": "matches",
+   "characteristics": {
+    "year": 2021,
+    "mileage_km": 44500,
+    "transmission": "automatic",
+    "fuel": "petrol",
+    "paint_parts": 0,
+    "documents": null,
+    "storage_gb": null,
+    "battery_pct": null,
+    "opened": null,
+    "rooms": null,
+    "model_suffix": "",
+    "model_seen": false
+   },
+   "hard_max_uzs": 120000000,
+   "language": "ru",
+   "language_note": "Heuristic from the listing title; mirror the seller's reply language.",
+   "missing_characteristics": [
+    "documents"
+   ],
+   "clarification_questions": [
+    "Документы готовы?"
+   ],
+   "clarification_questions_by_lang": {
+    "uz": [
+     "Hujjatlari tayyormi?"
+    ],
+    "ru": [
+     "Документы готовы?"
+    ],
+    "en": [
+     "Are the documents ready?"
+    ]
+   },
+   "clarification_message": "Здравствуйте! Видел ваше объявление. Документы готовы?",
+   "safety": {
+    "spacing_seconds": 600,
+    "spacing_minutes": 10,
+    "cap_today": 30,
+    "max_new_conversations_per_run": 3,
+    "quiet_hours": "23:00-08:00 +05",
+    "quiet_hours_start": "23:00",
+    "quiet_hours_end": "08:00",
+    "timezone": "Asia/Tashkent",
+    "one_conversation_per_seller": true,
+    "stop_on_telegram_limit_warning": true,
+    "honor_opt_out": true,
+    "never_offer_above_hard_max": true,
+    "approval_required": true
+   },
+   "first_message_original_uz": "Assalomu alaykum! «Продаётся Cobalt Ravon R4» e'loningizni ko'rdim (avtomat · 44 ming km · kraska yo'q · benzin). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_humanized_uz": "Salom! «Продаётся Cobalt Ravon R4» elonizni kordim (avtomat · 44 ming km · kraska yoq · benzin). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "first_message_original_ru": "Здравствуйте! Видел ваше объявление «Продаётся Cobalt Ravon R4» (автомат · 44 тыс. км · без краски · бензин). Ещё продаётся? Можно обсудить цену?",
+   "first_message_humanized_ru": "Здравствуйте! Видел объявление «Продаётся Cobalt Ravon R4» (автомат · 44 тыс. км · без краски · бензин). Ещё продаётся? По цене договоримся?",
+   "first_message_humanized": "Здравствуйте! Видел объявление «Продаётся Cobalt Ravon R4» (автомат · 44 тыс. км · без краски · бензин). Ещё продаётся? По цене договоримся?",
+   "language_detected": "ru",
+   "humanizer_version": "1.0.1",
+   "freshness": {
+    "checked_at": "2026-12-20T09:42:05.568572+05:00",
+    "live_status": "active",
+    "price_changed": false,
+    "title_changed": false,
+    "action": "kept_unchanged"
+   }
+  },
+  {
+   "rank": 27,
+   "listing_id": "66979731",
+   "request_label": "Chevrolet Cobalt 2019-2022 automatic",
+   "title": "Chevrolet Cobalt 2021",
+   "url": "https://www.olx.uz/d/obyavlenie/chevrolet-cobalt-2021-ID4x2uf.html",
+   "phone_masked": "+998 ** *** ** 80",
+   "first_message_uz": "Assalomu alaykum! «Chevrolet Cobalt 2021» e'loningizni ko'rdim (avtomat · 70 ming km · benzin). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_ru": "Здравствуйте! Видел ваше объявление «Chevrolet Cobalt 2021» (автомат · 70 тыс. км · бензин). Ещё продаётся? Можно обсудить цену?",
+   "opening_offer_uzs": 92400000,
+   "max_offer_uzs": 120000000,
+   "status": "queued_pending_approval",
+   "request_id": "cobalt",
+   "price_uzs": 105000000,
+   "price_usd": 8203.12,
+   "location": "Ташкент, Мирзо-Улугбекский район",
+   "verdict": "matches",
+   "characteristics": {
+    "year": 2021,
+    "mileage_km": 70000,
+    "transmission": "automatic",
+    "fuel": "petrol",
+    "paint_parts": null,
+    "documents": null,
+    "storage_gb": null,
+    "battery_pct": null,
+    "opened": null,
+    "rooms": null,
+    "model_suffix": "",
+    "model_seen": false
+   },
+   "hard_max_uzs": 120000000,
+   "language": "uz",
+   "language_note": "Heuristic from the listing title; mirror the seller's reply language.",
+   "missing_characteristics": [
+    "paint",
+    "documents"
+   ],
+   "clarification_questions": [
+    "Kraska bormi?",
+    "Hujjatlari tayyormi?"
+   ],
+   "clarification_questions_by_lang": {
+    "uz": [
+     "Kraska bormi?",
+     "Hujjatlari tayyormi?"
+    ],
+    "ru": [
+     "Краска есть?",
+     "Документы готовы?"
+    ],
+    "en": [
+     "Any paint work?",
+     "Are the documents ready?"
+    ]
+   },
+   "clarification_message": "Assalomu alaykum! E'loningizni ko'rdim. Kraska bormi? Hujjatlari tayyormi?",
+   "safety": {
+    "spacing_seconds": 600,
+    "spacing_minutes": 10,
+    "cap_today": 30,
+    "max_new_conversations_per_run": 3,
+    "quiet_hours": "23:00-08:00 +05",
+    "quiet_hours_start": "23:00",
+    "quiet_hours_end": "08:00",
+    "timezone": "Asia/Tashkent",
+    "one_conversation_per_seller": true,
+    "stop_on_telegram_limit_warning": true,
+    "honor_opt_out": true,
+    "never_offer_above_hard_max": true,
+    "approval_required": true
+   },
+   "first_message_original_uz": "Assalomu alaykum! «Chevrolet Cobalt 2021» e'loningizni ko'rdim (avtomat · 70 ming km · benzin). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_humanized_uz": "Salom! «Chevrolet Cobalt 2021» elonizni kordim (avtomat · 70 ming km · benzin). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "first_message_original_ru": "Здравствуйте! Видел ваше объявление «Chevrolet Cobalt 2021» (автомат · 70 тыс. км · бензин). Ещё продаётся? Можно обсудить цену?",
+   "first_message_humanized_ru": "Здравствуйте! Видел объявление «Chevrolet Cobalt 2021» (автомат · 70 тыс. км · бензин). Ещё продаётся? По цене договоримся?",
+   "first_message_humanized": "Salom! «Chevrolet Cobalt 2021» elonizni kordim (avtomat · 70 ming km · benzin). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "language_detected": "uz",
+   "humanizer_version": "1.0.1",
+   "freshness": {
+    "checked_at": "2026-12-20T09:42:05.568572+05:00",
+    "live_status": "active",
+    "price_changed": false,
+    "title_changed": false,
+    "action": "kept_unchanged"
+   }
+  },
+  {
+   "rank": 28,
+   "listing_id": "66992689",
+   "request_label": "Chevrolet Cobalt 2019-2022 automatic",
+   "title": "KOBALT 2022 COBALT 36000 km GEN bor",
+   "url": "https://www.olx.uz/d/obyavlenie/kobalt-2022-cobalt-36000-km-gen-bor-ID4x5Rf.html",
+   "phone_masked": "+998 ** *** ** 00",
+   "first_message_uz": "Assalomu alaykum! «KOBALT 2022 COBALT 36000 km GEN bor» e'loningizni ko'rdim (avtomat · 36 ming km · benzin). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_ru": "Здравствуйте! Видел ваше объявление «KOBALT 2022 COBALT 36000 km GEN bor» (автомат · 36 тыс. км · бензин). Ещё продаётся? Можно обсудить цену?",
+   "opening_offer_uzs": 91800000,
+   "max_offer_uzs": 120000000,
+   "status": "queued_pending_approval",
+   "request_id": "cobalt",
+   "price_uzs": 104356170,
+   "price_usd": 8550.0,
+   "location": "Ташкент, Учтепинский район",
+   "verdict": "matches",
+   "characteristics": {
+    "year": 2022,
+    "mileage_km": 36000,
+    "transmission": "automatic",
+    "fuel": "petrol",
+    "paint_parts": null,
+    "documents": null,
+    "storage_gb": null,
+    "battery_pct": null,
+    "opened": null,
+    "rooms": null,
+    "model_suffix": "",
+    "model_seen": false
+   },
+   "hard_max_uzs": 120000000,
+   "language": "uz",
+   "language_note": "Heuristic from the listing title; mirror the seller's reply language.",
+   "missing_characteristics": [
+    "paint",
+    "documents"
+   ],
+   "clarification_questions": [
+    "Kraska bormi?",
+    "Hujjatlari tayyormi?"
+   ],
+   "clarification_questions_by_lang": {
+    "uz": [
+     "Kraska bormi?",
+     "Hujjatlari tayyormi?"
+    ],
+    "ru": [
+     "Краска есть?",
+     "Документы готовы?"
+    ],
+    "en": [
+     "Any paint work?",
+     "Are the documents ready?"
+    ]
+   },
+   "clarification_message": "Assalomu alaykum! E'loningizni ko'rdim. Kraska bormi? Hujjatlari tayyormi?",
+   "safety": {
+    "spacing_seconds": 600,
+    "spacing_minutes": 10,
+    "cap_today": 30,
+    "max_new_conversations_per_run": 3,
+    "quiet_hours": "23:00-08:00 +05",
+    "quiet_hours_start": "23:00",
+    "quiet_hours_end": "08:00",
+    "timezone": "Asia/Tashkent",
+    "one_conversation_per_seller": true,
+    "stop_on_telegram_limit_warning": true,
+    "honor_opt_out": true,
+    "never_offer_above_hard_max": true,
+    "approval_required": true
+   },
+   "first_message_original_uz": "Assalomu alaykum! «KOBALT 2022 COBALT 36000 km GEN bor» e'loningizni ko'rdim (avtomat · 36 ming km · benzin). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_humanized_uz": "Salom! «KOBALT 2022 COBALT 36000 km GEN bor» elonizni kordim (avtomat · 36 ming km · benzin). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "first_message_original_ru": "Здравствуйте! Видел ваше объявление «KOBALT 2022 COBALT 36000 km GEN bor» (автомат · 36 тыс. км · бензин). Ещё продаётся? Можно обсудить цену?",
+   "first_message_humanized_ru": "Здравствуйте! Видел объявление «KOBALT 2022 COBALT 36000 km GEN bor» (автомат · 36 тыс. км · бензин). Ещё продаётся? По цене договоримся?",
+   "first_message_humanized": "Salom! «KOBALT 2022 COBALT 36000 km GEN bor» elonizni kordim (avtomat · 36 ming km · benzin). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "language_detected": "uz",
+   "humanizer_version": "1.0.1",
+   "freshness": {
+    "checked_at": "2026-12-20T09:42:05.568572+05:00",
+    "live_status": "active",
+    "price_changed": false,
+    "title_changed": false,
+    "action": "kept_unchanged"
+   }
+  },
+  {
+   "rank": 29,
+   "listing_id": "67014653",
+   "request_label": "Chevrolet Nexia 2016-2022 (supplementary)",
+   "title": "Нексия 3. Nexia 3 белого цвета. ок ранг 2017 йил 132 минг пробег  ,",
+   "url": "https://www.olx.uz/d/obyavlenie/neksiya-3-nexia-3-belogo-tsveta-ok-rang-2017-yil-132-ming-probeg-ID4xbzw.html",
+   "phone_masked": "+998 ** *** ** 65",
+   "first_message_uz": "Assalomu alaykum! «Нексия 3. Nexia 3 белого цвета. ок ранг 2017 йил 132 минг пробег  ,» e'loningizni ko'rdim (avtomat · 132 ming km · benzin · Yunusobod). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_ru": "Здравствуйте! Видел ваше объявление «Нексия 3. Nexia 3 белого цвета. ок ранг 2017 йил 132 минг пробег  ,» (автомат · 132 тыс. км · бензин · Yunusobod). Ещё продаётся? Можно обсудить цену?",
+   "opening_offer_uzs": 68700000,
+   "max_offer_uzs": 90000000,
+   "status": "queued_pending_approval",
+   "first_message_original_uz": "Assalomu alaykum! «Нексия 3. Nexia 3 белого цвета. ок ранг 2017 йил 132 минг пробег  ,» e'loningizni ko'rdim (avtomat · 132 ming km · benzin · Yunusobod). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_humanized_uz": "Salom! «Нексия 3. Nexia 3 белого цвета. ок ранг 2017 йил 132 минг пробег  ,» elonizni kordim (avtomat · 132 ming km · benzin · Yunusobod). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "first_message_original_ru": "Здравствуйте! Видел ваше объявление «Нексия 3. Nexia 3 белого цвета. ок ранг 2017 йил 132 минг пробег  ,» (автомат · 132 тыс. км · бензин · Yunusobod). Ещё продаётся? Можно обсудить цену?",
+   "first_message_humanized_ru": "Здравствуйте! Видел объявление «Нексия 3. Nexia 3 белого цвета. ок ранг 2017 йил 132 минг пробег  ,» (автомат · 132 тыс. км · бензин · Yunusobod). Ещё продаётся? По цене договоримся?",
+   "first_message_humanized": "Здравствуйте! Видел объявление «Нексия 3. Nexia 3 белого цвета. ок ранг 2017 йил 132 минг пробег  ,» (автомат · 132 тыс. км · бензин · Yunusobod). Ещё продаётся? По цене договоримся?",
+   "language_detected": "ru",
+   "humanizer_version": "1.0.1",
+   "freshness": {
+    "checked_at": "2026-12-20T09:42:05.568572+05:00",
+    "live_status": "active",
+    "price_changed": false,
+    "title_changed": false,
+    "action": "promoted_replacement",
+    "priority_score": 54.34,
+    "priority_rank_was": 31
+   },
+   "request_id": "supp-nexia",
+   "price_uzs": 78114560,
+   "price_usd": 6400.0,
+   "location": "Ташкент, Юнусабадский район",
+   "verdict": "matches",
+   "characteristics": {
+    "year": 2017,
+    "mileage_km": 132000,
+    "transmission": "automatic",
+    "fuel": "petrol",
+    "paint_parts": null,
+    "documents": null,
+    "storage_gb": null,
+    "battery_pct": null,
+    "opened": null,
+    "rooms": null,
+    "model_suffix": "",
+    "model_seen": false
+   },
+   "hard_max_uzs": 90000000,
+   "language": "ru",
+   "language_note": "Heuristic from the listing title; mirror the seller's reply language.",
+   "missing_characteristics": [
+    "paint",
+    "documents"
+   ],
+   "clarification_questions": [
+    "Краска есть?",
+    "Документы готовы?"
+   ],
+   "clarification_questions_by_lang": {
+    "uz": [
+     "Kraska bormi?",
+     "Hujjatlari tayyormi?"
+    ],
+    "ru": [
+     "Краска есть?",
+     "Документы готовы?"
+    ],
+    "en": [
+     "Any paint work?",
+     "Are the documents ready?"
+    ]
+   },
+   "clarification_message": "Здравствуйте! Видел ваше объявление. Краска есть? Документы готовы?",
+   "safety": {
+    "spacing_seconds": 600,
+    "spacing_minutes": 10,
+    "cap_today": 30,
+    "max_new_conversations_per_run": 3,
+    "quiet_hours": "23:00-08:00 +05",
+    "quiet_hours_start": "23:00",
+    "quiet_hours_end": "08:00",
+    "timezone": "Asia/Tashkent",
+    "one_conversation_per_seller": true,
+    "stop_on_telegram_limit_warning": true,
+    "honor_opt_out": true,
+    "never_offer_above_hard_max": true,
+    "approval_required": true
+   }
+  },
+  {
+   "rank": 30,
+   "listing_id": "67183817",
+   "request_label": "iPhone 15 Pro Max ($500)",
+   "title": "Iphone 15 promax 256gb",
+   "url": "https://www.olx.uz/d/obyavlenie/iphone-15-promax-256gb-ID4xTzX.html",
+   "phone_masked": "+998 ** *** ** 87",
+   "first_message_uz": "Assalomu alaykum! «Iphone 15 promax 256gb» e'loningizni ko'rdim (256 GB). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_ru": "Здравствуйте! Видел ваше объявление «Iphone 15 promax 256gb» (256 GB). Ещё продаётся? Можно обсудить цену?",
+   "opening_offer_uzs": 4800000,
+   "max_offer_uzs": 6400000,
+   "status": "queued_pending_approval",
+   "first_message_original_uz": "Assalomu alaykum! «Iphone 15 promax 256gb» e'loningizni ko'rdim (256 GB). Hali sotilyaptimi? Narxi bo'yicha gaplashsak bo'ladimi?",
+   "first_message_humanized_uz": "Salom! «Iphone 15 promax 256gb» elonizni kordim (256 GB). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "first_message_original_ru": "Здравствуйте! Видел ваше объявление «Iphone 15 promax 256gb» (256 GB). Ещё продаётся? Можно обсудить цену?",
+   "first_message_humanized_ru": "Здравствуйте! Видел объявление «Iphone 15 promax 256gb» (256 GB). Ещё продаётся? По цене договоримся?",
+   "first_message_humanized": "Salom! «Iphone 15 promax 256gb» elonizni kordim (256 GB). Hali sotilyaptimi? Narxi boyica gaplawsak boladimi?",
+   "language_detected": "uz",
+   "humanizer_version": "1.0.1",
+   "freshness": {
+    "checked_at": "2026-12-20T09:42:05.568572+05:00",
+    "live_status": "active",
+    "price_changed": false,
+    "title_changed": false,
+    "action": "promoted_replacement",
+    "priority_score": 54.34,
+    "priority_rank_was": 33
+   },
+   "request_id": "iphone-15-pro-max",
+   "price_uzs": 5553457,
+   "price_usd": 455.0,
+   "location": "Ташкент, Юнусабадский район",
+   "verdict": "matches",
+   "characteristics": {
+    "year": null,
+    "mileage_km": null,
+    "transmission": "",
+    "fuel": "",
+    "paint_parts": null,
+    "documents": null,
+    "storage_gb": 256,
+    "battery_pct": null,
+    "opened": null,
+    "rooms": null,
+    "model_suffix": "pro max",
+    "model_seen": true
+   },
+   "hard_max_uzs": 6400000,
+   "language": "uz",
+   "language_note": "Heuristic from the listing title; mirror the seller's reply language.",
+   "missing_characteristics": [
+    "battery_pct",
+    "opened"
+   ],
+   "clarification_questions": [
+    "Batareyasi necha foiz?",
+    "Telefon ochilganmi, remont bo'lganmi?"
+   ],
+   "clarification_questions_by_lang": {
+    "uz": [
+     "Batareyasi necha foiz?",
+     "Telefon ochilganmi, remont bo'lganmi?"
+    ],
+    "ru": [
+     "Какой процент батареи?",
+     "Телефон вскрывался, ремонт был?"
+    ],
+    "en": [
+     "What is the battery percentage?",
+     "Has the phone been opened or repaired?"
+    ]
+   },
+   "clarification_message": "Assalomu alaykum! E'loningizni ko'rdim. Batareyasi necha foiz? Telefon ochilganmi, remont bo'lganmi?",
+   "safety": {
+    "spacing_seconds": 600,
+    "spacing_minutes": 10,
+    "cap_today": 30,
+    "max_new_conversations_per_run": 3,
+    "quiet_hours": "23:00-08:00 +05",
+    "quiet_hours_start": "23:00",
+    "quiet_hours_end": "08:00",
+    "timezone": "Asia/Tashkent",
+    "one_conversation_per_seller": true,
+    "stop_on_telegram_limit_warning": true,
+    "honor_opt_out": true,
+    "never_offer_above_hard_max": true,
+    "approval_required": true
+   }
+  }
+ ],
+ "spacing_seconds": 600,
+ "timezone": "Asia/Tashkent",
+ "safety": {
+  "spacing_seconds": 600,
+  "spacing_minutes": 10,
+  "cap_today": 30,
+  "max_new_conversations_per_run": 3,
+  "quiet_hours": "23:00-08:00 +05",
+  "quiet_hours_start": "23:00",
+  "quiet_hours_end": "08:00",
+  "timezone": "Asia/Tashkent",
+  "one_conversation_per_seller": true,
+  "stop_on_telegram_limit_warning": true,
+  "honor_opt_out": true,
+  "never_offer_above_hard_max": true,
+  "approval_required": true
+ },
+ "starts_at": "2026-12-20T09:00:00+05:00",
+ "finalized_at": "2026-12-20T09:42:05.568572+05:00",
+ "humanized_fields_present": true,
+ "humanizer_note": "Humanized message fields are present and were preserved; finalize did not overwrite them.",
+ "phones_note": "Full seller numbers live only in data/outreach_phones.local.json (gitignored). This queue carries masked phones only.",
+ "humanizer_version": "1.0.1",
+ "humanized_at": "2026-12-20T09:42:05.568572+05:00",
+ "freshness_refresh": {
+  "checked_at": "2026-12-20T09:42:05.568572+05:00",
+  "counts": {
+   "checked": 30,
+   "live": 29,
+   "dead": 1,
+   "price_changed": 0,
+   "title_changed": 0,
+   "dropped": 2,
+   "replaced": 2,
+   "regenerated": 1,
+   "unverified": 0
+  },
+  "log": "data/queue_freshness_dec20.md",
+  "method": "OLX per-offer detail endpoint; raw price compared in the seller's own currency; structured params correct characteristic parses"
+ },
+ "freshness_pass2": {
+  "at": "+05 2026-12-20 11:02",
+  "scope": "top 10",
+  "alive": 10,
+  "price_changes": 0,
+  "dropped": 0,
+  "first3": "unchanged",
+  "note": "Round 7 pass 2: all top-10 listings active on OLX, prices identical in seller currency, all deals still possible inside hard max. No message regeneration needed."
+ }
+}

@@ -1,0 +1,117 @@
+{
+ "runs": [
+  {
+   "summary": "iPhone 15 Pro Max, ≤6.4 mln",
+   "funnel": {
+    "seen": 28,
+    "text_match": 23,
+    "confirmed": 23,
+    "agreed": 3
+   },
+   "best_savings_uzs": 690000,
+   "best_savings_usd": 53.91,
+   "finished_at": 1797746311.0200968,
+   "age_s": 67
+  },
+  {
+   "summary": "iPhone 17 Pro Max, ≤6.4 mln",
+   "funnel": {
+    "seen": 24,
+    "text_match": 20,
+    "confirmed": 20,
+    "agreed": 0
+   },
+   "best_savings_uzs": 0,
+   "best_savings_usd": 0.0,
+   "finished_at": 1797746198.196162,
+   "age_s": 180
+  },
+  {
+   "summary": "Chevrolet Cobalt, ≤120.32 mln",
+   "funnel": {
+    "seen": 26,
+    "text_match": 20,
+    "confirmed": 19,
+    "agreed": 17
+   },
+   "best_savings_uzs": 12449508,
+   "best_savings_usd": 972.62,
+   "finished_at": 1797746194.100425,
+   "age_s": 184
+  },
+  {
+   "summary": "iPhone 15 Pro Max, ≤6.4 mln",
+   "funnel": {
+    "seen": 28,
+    "text_match": 23,
+    "confirmed": 23,
+    "agreed": 3
+   },
+   "best_savings_uzs": 690000,
+   "best_savings_usd": 53.91,
+   "finished_at": 1797746189.2949655,
+   "age_s": 189
+  },
+  {
+   "summary": "Flat for rent, Tashkent, ≤5.12 mln",
+   "funnel": {
+    "seen": 22,
+    "text_match": 11,
+    "confirmed": 10,
+    "agreed": 7
+   },
+   "best_savings_uzs": 366162,
+   "best_savings_usd": 28.61,
+   "finished_at": 1797745402.2793853,
+   "age_s": 976
+  },
+  {
+   "summary": "iPhone 17 Pro Max, ≤6.4 mln",
+   "funnel": {
+    "seen": 24,
+    "text_match": 20,
+    "confirmed": 20,
+    "agreed": 0
+   },
+   "best_savings_uzs": 0,
+   "best_savings_usd": 0.0,
+   "finished_at": 1797744490.488679,
+   "age_s": 1888
+  },
+  {
+   "summary": "iPhone 17 Pro Max, ≤6.4 mln",
+   "funnel": {
+    "seen": 24,
+    "text_match": 20,
+    "confirmed": 20,
+    "agreed": 0
+   },
+   "best_savings_uzs": 0,
+   "best_savings_usd": 0.0,
+   "finished_at": 1797744414.82056,
+   "age_s": 1964
+  },
+  {
+   "summary": "Chevrolet Cobalt, ≤120.32 mln",
+   "funnel": {
+    "seen": 26,
+    "text_match": 22,
+    "confirmed": 22,
+    "agreed": 18
+   },
+   "best_savings_uzs": 12449508,
+   "best_savings_usd": 972.62,
+   "finished_at": 1797744410.2561507,
+   "age_s": 1968
+  }
+ ],
+ "pipeline": {
+  "generated_at": "2026-12-20T05:23:42.984930+05:00",
+  "generated_label": "20 Dec 2026, 05:23 +05",
+  "analyzed": 100,
+  "deals": 79,
+  "total_savings_usd": 41431.06,
+  "total_savings_uzs": 530317564,
+  "queue_ready": 30
+ }
+}

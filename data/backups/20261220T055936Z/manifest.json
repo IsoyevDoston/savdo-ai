@@ -1,0 +1,148 @@
+{
+ "snapshot": "20261220T055936Z",
+ "created_at_utc": "2026-12-20T05:59:43+00:00",
+ "source_base": "https://savdo-ai-production.up.railway.app",
+ "volume_source": null,
+ "counts": {
+  "waitlist_stored": 0,
+  "waitlist_by_category": {},
+  "waitlist_durable": true,
+  "counters": {
+   "searches": 746,
+   "haggles_simulated": 1
+  },
+  "proof_live_cards_rendered": 0,
+  "pipeline": {
+   "generated_at": "2026-12-20T05:23:42.984930+05:00",
+   "generated_label": "20 Dec 2026, 05:23 +05",
+   "analyzed": 100,
+   "deals": 79,
+   "total_savings_usd": 41431.06,
+   "total_savings_uzs": 530317564,
+   "queue_ready": 30
+  }
+ },
+ "files": [
+  {
+   "path": "live/activity.json",
+   "bytes": 2389,
+   "sha256": "ce0a2c0435088b60a02056b0bfd5b559cfb487f1ad98898a4b9ad8a4c1ac428e",
+   "records": 2
+  },
+  {
+   "path": "live/counters_public.json",
+   "bytes": 249,
+   "sha256": "89d6650e2ea819bf62f8ee38d59552a6818db33425f1d021941cf67318fdbb98",
+   "records": 5
+  },
+  {
+   "path": "live/demo_snapshots.json",
+   "bytes": 637,
+   "sha256": "0e2bb2aaa5064bd3af854f70680c56f28ab01d8780aef56a9f8637749c6bd1fa",
+   "records": 3
+  },
+  {
+   "path": "live/health.json",
+   "bytes": 56,
+   "sha256": "6623fd8b276022e4e8d0c714f0577539d42e0558ff10338973ef45f982b05867",
+   "records": 3
+  },
+  {
+   "path": "live/proof_live_summary.json",
+   "bytes": 289,
+   "sha256": "91e19ab380d31ec5c946912b13c803d90a6ced42b304b25c37eda597985c4dea",
+   "records": 5
+  },
+  {
+   "path": "live/sources.json",
+   "bytes": 299,
+   "sha256": "4300bcf5067f6fd981b13ac40daf6ef7c89b603193db8243297406c7feea8e3e",
+   "records": 2
+  },
+  {
+   "path": "live/waitlist_status.json",
+   "bytes": 175,
+   "sha256": "835e8e6d3c390674f64feb53d05daea614414c4d6d0b72ccefd9789f07a30608",
+   "records": 6
+  },
+  {
+   "path": "live/watcher_status.json",
+   "bytes": 1024,
+   "sha256": "ff64e98872b93b505513b4d74097bf93d2373858b260e14c426ad9a419cb68e7",
+   "records": 20
+  },
+  {
+   "path": "repo/data/channel_calendar.md",
+   "bytes": 8586,
+   "sha256": "75491e870a8bf0e5871ef0968e357980eef1a33f98375992e7210d75e7c80d3c",
+   "records": null
+  },
+  {
+   "path": "repo/data/channel_posts.md",
+   "bytes": 14531,
+   "sha256": "4854815404d351eb11d6ade30171bcbf6228416f4935bea805559880d6b2f288",
+   "records": null
+  },
+  {
+   "path": "repo/data/demo_snapshots.json",
+   "bytes": 114891,
+   "sha256": "878101ad88702ee01f3f1c579424e28b05684e14b4b6a180e7eece389415288a",
+   "records": 3
+  },
+  {
+   "path": "repo/data/outreach_queue.json",
+   "bytes": 118249,
+   "sha256": "2d5db1fee99f47ea55932797c7dc8921e1aa3e9000b0f1762d247bd84aa4b8c6",
+   "records": 30
+  },
+  {
+   "path": "repo/data/pipeline100.json",
+   "bytes": 247244,
+   "sha256": "10e0cf7a62c5a1d31cbc9ca6880999908f6fec8e86c5b8ef181fbbbeac159b20",
+   "records": 100
+  },
+  {
+   "path": "repo/data/rehearsal_channel_posts.md",
+   "bytes": 2504,
+   "sha256": "9a279e540e05d9088ef8b0e168e693adf1dc2b181621fe6b319105498441602a",
+   "records": null
+  },
+  {
+   "path": "repo/data/rehearsal_transcripts.jsonl",
+   "bytes": 48039,
+   "sha256": "a3b621f70c9456b6bffe1337f68d79b516df4020a3ba6f1bd6d2016bb82101b8",
+   "records": 15
+  },
+  {
+   "path": "repo/data/reply_playbooks.md",
+   "bytes": 96063,
+   "sha256": "317d98bed1e5cca8e26a9e90a15862e0f5e6b41705919a28c2275e60f0b723f3",
+   "records": null
+  },
+  {
+   "path": "repo/proof.json",
+   "bytes": 1212,
+   "sha256": "bbf695632efe7c17378f6fee9475adc125c0b7b74d92e2107f517a7d6a83acce",
+   "records": 3
+  },
+  {
+   "path": "repo/proof_listings.json",
+   "bytes": 13387,
+   "sha256": "57a6af0ffa2189be56e80dd6ca9dd72e9343408aa2464dd89038fb5b7f3d0ba7",
+   "records": 10
+  }
+ ],
+ "leak_scan": {
+  "clean": true,
+  "findings": [],
+  "checked": "full phone numbers + secret patterns (bot tokens, API keys, bearer/session/password assignments)"
+ },
+ "limitations": [
+  "Homepage//proof HTML reads were truncated by this VM's egress proxy (IncompleteRead); counters and the live-transcript section were captured from the partial body and cross-checked with curl. JSON endpoints were complete.",
+  "Volume tier not captured: no --data-dir given. Production waitlist contacts, feedback rows, and the full proof_log.jsonl live only on the Railway volume (/data) and no export endpoint exists. See docs/DATA-SAFETY.md for volume snapshot steps.",
+  "data/outreach_phones.local.json (full seller phones) is never backed up into git by design; it stays local-only (0600).",
+  "tasks.json (bot TaskStore) is not on the volume unless TASKS_FILE points there; it is excluded from backups (seller handles).",
+  "Watcher status, recent agent runs, and referral state are in-memory only; watcher/activity snapshots above are point-in-time."
+ ],
+ "restore": "python3 scripts/restore_data.py <this dir> --target <dir> (see docs/DATA-SAFETY.md)"
+}
