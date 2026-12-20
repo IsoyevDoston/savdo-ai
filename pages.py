@@ -489,13 +489,20 @@ def _live_transcripts_section(s: dict) -> str:
         # Explicit SAVDO_PROOF_LOG means the caller controls the source
         # (tests, alternate logs); only fall back to the committed
         # snapshot for the default production path.
-        snap = _os.path.join(data_dir, "live_outreach.json")
-        try:
-            with open(snap, encoding="utf-8") as fh:
-                payload = _json.load(fh)
-            records = payload.get("records") or [] if isinstance(payload, dict) else payload
-        except Exception:
-            records = []
+        # SAVDO_DATA_DIR is a volume in production (/data), while the
+        # committed snapshot ships in the repo's data/ folder; try both.
+        candidates = [_os.path.join(data_dir, "live_outreach.json"),
+                      _os.path.join(_os.path.dirname(_os.path.abspath(__file__)),
+                                    "data", "live_outreach.json")]
+        for snap in candidates:
+            try:
+                with open(snap, encoding="utf-8") as fh:
+                    payload = _json.load(fh)
+                records = payload.get("records") or [] if isinstance(payload, dict) else payload
+                if records:
+                    break
+            except Exception:
+                records = []
     # Only real conversation records render here: a transcript must
     # exist. Bookkeeping rows (channel posts, resolve attempts) share
     # the log file and are not live transcripts.
