@@ -68,6 +68,7 @@ def test_security_headers_on_pages_and_api():
         assert "frame-ancestors 'none'" in csp
         assert "object-src 'none'" in csp
         assert "camera=()" in hdrs["permissions-policy"]
+        assert hdrs["strict-transport-security"].startswith("max-age=")
 
 
 def test_security_headers_on_redirects_and_errors():

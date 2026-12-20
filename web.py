@@ -1691,6 +1691,10 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Security-Policy", _CSP)
         self.send_header("Permissions-Policy",
                          "camera=(), microphone=(), geolocation=()")
+        # Served over HTTPS on Railway; ignored by browsers over plain
+        # HTTP, so local dev is unaffected.
+        self.send_header("Strict-Transport-Security",
+                         "max-age=31536000; includeSubDomains")
 
     def _client_ip(self) -> str:
         # Railway's edge sets X-Forwarded-For; first hop is the client.
