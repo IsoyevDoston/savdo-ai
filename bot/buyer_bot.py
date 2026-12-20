@@ -455,7 +455,7 @@ def register_handlers(client, store: TaskStore, on_task_created) -> None:
         _LAST_SEARCH[event.sender_id] = (ranked, budget_usd, item)
         # Result cards come from search.present_results; the buyer-bot
         # messages around them are localized here.
-        await event.respond(present_results(ranked, item, budget_usd))
+        await event.respond(present_results(ranked, item, budget_usd, lang=lang))
 
     async def start_haggle(event, listing, budget_usd, seller_raw: str, lang: str):
         max_price = int(round(budget_usd * uzs_per_usd())) if budget_usd else 0
@@ -497,15 +497,20 @@ def register_handlers(client, store: TaskStore, on_task_created) -> None:
         last = _LAST_SEARCH.get(event.sender_id)
         if not last or not (1 <= idx <= len(last[0])):
             await event.respond(t(lang, "haggle_first"))
-            return
-        ranked, budget_usd, _query = last
-        listing = ranked[idx - 1].listing
-        if listing.seller_contact:
-            await start_haggle(event, listing, budget_usd, listing.seller_contact, lang)
         else:
-            _PENDING_HAGGLE[event.sender_id] = (listing, budget_usd)
-            await event.respond(t(lang, "no_seller_contact", idx=idx,
-                                  title=listing.title, url=listing.url))
+            ranked, budget_usd, _query = last
+            listing = ranked[idx - 1].listing
+            if listing.seller_contact:
+                await start_haggle(event, listing, budget_usd, listing.seller_contact, lang)
+            else:
+                _PENDING_HAGGLE[event.sender_id] = (listing, budget_usd)
+                await event.respond(t(lang, "no_seller_contact", idx=idx,
+                                      title=listing.title, url=listing.url))
+        # plain_text would also match this text; stop dispatch so the
+        # buyer gets one reply, not haggle-started plus help.
+        _stop = getattr(events, "StopPropagation", None)
+        if _stop is not None:
+            raise _stop
 
     @client.on(events.NewMessage(pattern=r"^/new"))
     async def new_task(event):
@@ -604,7 +609,7 @@ def register_handlers(client, store: TaskStore, on_task_created) -> None:
                 store.save()
                 # The deal card text comes from bot.seller.buyer_ping_text;
                 # the payment line above it is localized here.
-                await event.respond(t(lang, "pay_success") + "\n" + buyer_ping_text(task, None))
+                await event.respond(t(lang, "pay_success") + "\n" + buyer_ping_text(task, None, lang=lang))
             else:
                 await event.respond(t(lang, "no_unpaid_deal"))
             return

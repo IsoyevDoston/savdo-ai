@@ -1,11 +1,11 @@
 {
- "tests_total": 453,
+ "tests_total": 454,
  "tests_per_file": {
   "test_adversarial.py": 23,
   "test_agent_run.py": 5,
   "test_agentic_e2e.py": 12,
   "test_bot_logic.py": 7,
-  "test_buyer_bot_i18n.py": 19,
+  "test_buyer_bot_i18n.py": 20,
   "test_deck_alignment.py": 28,
   "test_engine.py": 11,
   "test_gemini_writer.py": 16,

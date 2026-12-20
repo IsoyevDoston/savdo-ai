@@ -311,46 +311,84 @@ class SellerConversation:
             self.engine.state in TERMINAL_STATES
 
 
-def buyer_ping_text(task: HaggleTask, action: SellerAction) -> str:
+_PING_STRINGS = {
+    "en": {
+        "hidden": "hidden until payment",
+        "revealed": "Contact revealed. Arrange the inspection and documents with the seller.",
+        "pay": "Reply PAY to pay the commission (demo Click/Payme) and reveal the contact. "
+               "No savings means commission 0.",
+        "deal": "Deal: {item} agreed at {agreed} (seller asked {asked}, your max {max}).\n"
+                "Savings {savings} · commission (10%) {commission}.\nSeller: {contact}. {pay_line}",
+        "na": "n/a",
+        "filter_fail": "{item}: the seller's characteristics break your request. "
+                       "The bot exited politely before haggling. No commission.",
+        "unknown": "unknown",
+        "walked": "No deal on {item}. Best seller price {best}, your max {max}. "
+                  "The bot thanked the seller and left. Raise the max or try another seller.",
+        "handoff": 'The seller of {item} asks: "{question}" '
+                   "The bot stopped instead of guessing. Reply to the seller yourself, "
+                   "or tell the bot how to answer.",
+    },
+    "uz": {
+        "hidden": "to'lovgacha yashirin",
+        "revealed": "Kontakt ochildi. Sotuvchi bilan tekshiruv va hujjatlarni kelishing.",
+        "pay": "Komissiyani to'lash (demo Click/Payme) va kontaktni ochish uchun PAY deb yozing. "
+               "Tejash bo'lmasa komissiya 0.",
+        "deal": "Kelishuv: {item} {agreed} ga kelishildi (sotuvchi {asked} so'ragan, maksimumingiz {max}).\n"
+                "Tejash {savings} · komissiya (10%) {commission}.\nSotuvchi: {contact}. {pay_line}",
+        "na": "yo'q",
+        "filter_fail": "{item}: sotuvchining xususiyatlari so'rovingizga mos kelmaydi. "
+                       "Agent savdolashishdan oldin xushmuomala bilan chiqdi. Komissiya yo'q.",
+        "unknown": "noma'lum",
+        "walked": "{item} bo'yicha kelishuv yo'q. Sotuvchining eng yaxshi narxi {best}, maksimumingiz {max}. "
+                  "Agent sotuvchiga rahmat aytib chiqdi. Maksimumni oshiring yoki boshqa sotuvchini sinang.",
+        "handoff": "{item} sotuvchisi so'rayapti: \"{question}\" "
+                   "Agent taxmin qilmasdan to'xtadi. Sotuvchiga o'zingiz javob yozing "
+                   "yoki agentga qanday javob berishni ayting.",
+    },
+    "ru": {
+        "hidden": "скрыт до оплаты",
+        "revealed": "Контакт открыт. Договоритесь с продавцом об осмотре и документах.",
+        "pay": "Напишите PAY, чтобы оплатить комиссию (демо Click/Payme) и открыть контакт. "
+               "Нет экономии — комиссия 0.",
+        "deal": "Сделка: {item} согласован за {agreed} (продавец просил {asked}, ваш максимум {max}).\n"
+                "Экономия {savings} · комиссия (10%) {commission}.\nПродавец: {contact}. {pay_line}",
+        "na": "нет данных",
+        "filter_fail": "{item}: характеристики продавца не соответствуют вашему запросу. "
+                       "Бот вежливо вышел до торга. Комиссии нет.",
+        "unknown": "неизвестна",
+        "walked": "Сделки по {item} нет. Лучшая цена продавца {best}, ваш максимум {max}. "
+                  "Бот поблагодарил продавца и ушёл. Поднимите максимум или попробуйте другого продавца.",
+        "handoff": 'Продавец {item} спрашивает: "{question}" '
+                   "Бот остановился, чтобы не гадать. Ответьте продавцу сами "
+                   "или подскажите боту, как ответить.",
+    },
+}
+
+
+def buyer_ping_text(task: HaggleTask, action: SellerAction, lang: str = "en") -> str:
     """Human-readable buyer notification for a terminal action."""
+    st = _PING_STRINGS.get(lang, _PING_STRINGS["en"])
     if task.status is TaskStatus.ACCEPTED:
-        # Deck card: savings + 10% commission; contact opens after payment.
         savings, commission = commission_uzs(task.listing_price, task.agreed_price)
         contact = (
             f"@{normalize_seller_target(task.seller)}" if task.paid
-            else "hidden until payment"
+            else st["hidden"]
         )
-        pay_line = (
-            "Contact revealed. Arrange the inspection and documents with the seller."
-            if task.paid else
-            f"Reply PAY to pay the commission (demo Click/Payme) and reveal the contact. "
-            "No savings means commission 0."
-        )
-        return (
-            f"Deal: {task.item} agreed at {fmt(task.agreed_price)} "
-            f"(seller asked {fmt(task.listing_price) if task.listing_price else 'n/a'}, "
-            f"your max {fmt(task.max_price)}).\n"
-            f"Savings {fmt(savings)} · commission (10%) {fmt(commission)}.\n"
-            f"Seller: {contact}. {pay_line}"
-        )
+        pay_line = st["revealed"] if task.paid else st["pay"]
+        return st["deal"].format(
+            item=task.item, agreed=fmt(task.agreed_price),
+            asked=fmt(task.listing_price) if task.listing_price else st["na"],
+            max=fmt(task.max_price), savings=fmt(savings),
+            commission=fmt(commission), contact=contact, pay_line=pay_line)
     if task.status is TaskStatus.FILTER_FAIL:
-        return (
-            f"{task.item}: the seller's characteristics break your request. "
-            "The bot exited politely before haggling. No commission."
-        )
+        return st["filter_fail"].format(item=task.item)
     if task.status is TaskStatus.WALKED_AWAY:
-        best = fmt(task.best_seller_price) if task.best_seller_price else "unknown"
-        return (
-            f"No deal on {task.item}. Best seller price {best}, your max {fmt(task.max_price)}. "
-            "The bot thanked the seller and left. Raise the max or try another seller."
-        )
+        best = fmt(task.best_seller_price) if task.best_seller_price else st["unknown"]
+        return st["walked"].format(item=task.item, best=best, max=fmt(task.max_price))
     if task.status is TaskStatus.HANDOFF:
-        return (
-            f"The seller of {task.item} asks: \"{task.handoff_question}\" "
-            "The bot stopped instead of guessing. Reply to the seller yourself, "
-            "or tell the bot how to answer."
-        )
-    return action.ping_buyer or ""
+        return st["handoff"].format(item=task.item, question=task.handoff_question)
+    return (action.ping_buyer if action else "") or ""
 
 
 async def run_seller_chat(client, task: HaggleTask, store: TaskStore, notify_buyer,

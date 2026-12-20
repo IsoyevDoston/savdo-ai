@@ -132,14 +132,38 @@ def parse_find_command(text: str) -> tuple[str, float | None] | None:
 
 # ------------------------------------------------------------------ formatting
 
-def format_ranked(ranked: list[RankedListing], query: str, budget_usd: float | None) -> str:
-    budget_line = f" (budget {fmt_usd(budget_usd)})" if budget_usd else ""
+_RANKED_STRINGS = {
+    "en": {
+        "budget": "budget",
+        "none": "No listings found for '{query}'{budget_line} right now. "
+                "Try a shorter name (for example: iPhone 15 Pro) or a higher budget.",
+        "top": "Top options for {query}{budget_line}:",
+        "cta": "\nReply 'Haggle on #1' (any number) and I negotiate that seller down to your budget.",
+    },
+    "uz": {
+        "budget": "byudjet",
+        "none": "'{query}'{budget_line} uchun hozir e'lon topilmadi. "
+                "Qisqaroq nom yozing (masalan: iPhone 15 Pro) yoki byudjetni oshiring.",
+        "top": "{query}{budget_line} uchun eng yaxshi variantlar:",
+        "cta": "\n'Savdo #1' deb yozing (istalgan raqam), men shu sotuvchi bilan byudjetingizgacha savdolashaman.",
+    },
+    "ru": {
+        "budget": "бюджет",
+        "none": "По запросу '{query}'{budget_line} сейчас объявлений нет. "
+                "Попробуйте короче (например: iPhone 15 Pro) или выше бюджет.",
+        "top": "Лучшие варианты по запросу {query}{budget_line}:",
+        "cta": "\nНапишите 'Торг #1' (любой номер), и я сторгуюсь с этим продавцом до вашего бюджета.",
+    },
+}
+
+
+def format_ranked(ranked: list[RankedListing], query: str, budget_usd: float | None,
+                  lang: str = "en") -> str:
+    st = _RANKED_STRINGS.get(lang, _RANKED_STRINGS["en"])
+    budget_line = f" ({st['budget']} {fmt_usd(budget_usd)})" if budget_usd else ""
     if not ranked:
-        return (
-            f"No listings found for '{query}'{budget_line} right now. "
-            "Try a shorter name (for example: iPhone 15 Pro) or a higher budget."
-        )
-    lines = [f"Top options for {query}{budget_line}:"]
+        return st["none"].format(query=query, budget_line=budget_line)
+    lines = [st["top"].format(query=query, budget_line=budget_line)]
     for i, r in enumerate(ranked, 1):
         l = r.listing
         price = fmt_usd(l.price_usd)
@@ -154,7 +178,7 @@ def format_ranked(ranked: list[RankedListing], query: str, budget_usd: float | N
             f"   {notes}. {r.reason}.\n"
             f"   {l.url}"
         )
-    lines.append("\nReply 'Haggle on #1' (any number) and I negotiate that seller down to your budget.")
+    lines.append(st["cta"])
     return "\n".join(lines)
 
 
@@ -230,5 +254,6 @@ def gemini_summary(ranked: list[RankedListing], query: str, budget_usd: float | 
     return text
 
 
-def present_results(ranked: list[RankedListing], query: str, budget_usd: float | None) -> str:
-    return gemini_summary(ranked, query, budget_usd) or format_ranked(ranked, query, budget_usd)
+def present_results(ranked: list[RankedListing], query: str, budget_usd: float | None,
+                    lang: str = "en") -> str:
+    return gemini_summary(ranked, query, budget_usd) or format_ranked(ranked, query, budget_usd, lang=lang)

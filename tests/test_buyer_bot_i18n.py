@@ -352,7 +352,7 @@ def test_find_searching_localized():
     client, _store, _created = make_bot()
     real_search, real_present = buyer_bot.search_market, buyer_bot.present_results
     buyer_bot.search_market = lambda item, budget: ([], {})
-    buyer_bot.present_results = lambda ranked, item, budget: "RESULTS"
+    buyer_bot.present_results = lambda ranked, item, budget, **kw: "RESULTS"
     try:
         send(client, 16, "Здравствуйте, какая цена?")
         event = send(client, 16, "/find iPhone 15 Pro Max 500")
@@ -452,3 +452,17 @@ if __name__ == "__main__":
             print(f"FAIL {name}: {exc}")
     print(f"\n{len(tests) - failed}/{len(tests)} passed")
     sys.exit(1 if failed else 0)
+
+
+def test_present_results_and_ping_localized():
+    from search.agent import format_ranked
+    assert "topilmadi" in format_ranked([], "iPhone 15", 500, lang="uz")
+    assert "объявлений нет" in format_ranked([], "iPhone 15", 500, lang="ru")
+    from bot.seller import buyer_ping_text
+    from bot.store import HaggleTask, TaskStatus
+    task = HaggleTask(buyer_id=0, seller="olx:x", item="Cobalt",
+                      max_price=120_000_000, lang="uz")
+    task.status = TaskStatus.WALKED_AWAY
+    assert "kelishuv yo'q" in buyer_ping_text(task, None, lang="uz")
+    assert "Сделки" in buyer_ping_text(task, None, lang="ru")
+    assert "No deal" in buyer_ping_text(task, None, lang="en")
