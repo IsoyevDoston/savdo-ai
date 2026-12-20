@@ -184,6 +184,13 @@ def run_flow(request: BuyerRequest, listing: Listing,
             transcript.append(("bot", text))
         if state is State.ACCEPT:
             agreed = engine.best_seller_price
+            # Invariant guard: an agreed price above the buyer budget
+            # can never leave this function as a deal, whatever the
+            # engine or a future caller does.
+            if agreed is None or agreed > request.budget_uzs:
+                transcript.append(("system", "Guard: agreed price above budget rejected; walking away."))
+                return result("walked_away", best=engine.best_seller_price,
+                              clarified=clarified)
             transcript.append(("ping", ping or ""))
             return result("agreed", agreed=agreed, best=engine.best_seller_price,
                           clarified=clarified)

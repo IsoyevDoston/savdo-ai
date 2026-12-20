@@ -646,6 +646,33 @@ def _agent_results_fragment(run: dict, lang: str = "en") -> str:
     }
     funnel = result.get("funnel") or {}
     cards_html = "".join(render_card_html(c) for c in (result.get("cards") or []))
+    band = result.get("price_band") or {}
+    band_html = ""
+    if band.get("count"):
+        lo, hi = float(band["min_usd"]), float(band["max_usd"])
+        span = max(1.0, hi - lo)
+
+        def _x(v):
+            return round(4 + (float(v) - lo) / span * 92, 1)
+
+        budget_x = _x(band["budget_usd"]) if band.get("budget_usd") else None
+        budget_mark = (
+            f"<line x1='{budget_x}' y1='2' x2='{budget_x}' y2='22' stroke='#b91c1c' stroke-width='2'/>"
+            if budget_x is not None else ""
+        )
+        band_html = (
+            "<h3>Market price band (this run)</h3>"
+            "<svg viewBox='0 0 100 24' width='100%' height='36' role='img' "
+            "aria-label='Market price band'>"
+            f"<rect x='{_x(band['p25_usd'])}' y='8' width='{max(2.0, _x(band['p75_usd']) - _x(band['p25_usd']))}' height='8' fill='#f3c1a8' rx='2'/>"
+            f"<line x1='{_x(band['median_usd'])}' y1='5' x2='{_x(band['median_usd'])}' y2='19' stroke='#7c2d12' stroke-width='2'/>"
+            f"<line x1='{_x(lo)}' y1='12' x2='{_x(hi)}' y2='12' stroke='#a8a29e' stroke-width='1'/>"
+            + budget_mark + "</svg>"
+            f"<p class='line'>Credible listings: {int(band['count'])} · floor {fmt_usd(lo)} · "
+            f"median {fmt_usd(band['median_usd'])} · top {fmt_usd(hi)}"
+            + (f" · your budget {fmt_usd(band['budget_usd'])} (red line)" if band.get("budget_usd") else "")
+            + ". Bait prices excluded.</p>"
+        )
     s = get_strings(lang)
     return (
         "<h2 class='big'>Agent results</h2>"
@@ -653,6 +680,7 @@ def _agent_results_fragment(run: dict, lang: str = "en") -> str:
         f"{html.escape(s.get('result_nodeal', ''))} "
         f"{html.escape(s.get('result_flagged', ''))}</p>"
         + ui.funnel_viz(funnel)
+        + band_html
         + _budget_gap_panel(payload, lang)
         + ("<h3>Your cards</h3>" + cards_html if cards_html else "")
         + "<h3>Marketplace options</h3>"

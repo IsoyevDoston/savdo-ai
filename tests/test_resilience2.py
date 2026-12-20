@@ -130,6 +130,44 @@ def test_homepage_weight_and_no_blocking_external():
     assert "http://cdn" not in html and "https://cdn" not in html
 
 
+def test_price_band_excludes_bait_and_accessories():
+    class Req:
+        def budget_usd(self):
+            return 500.0
+
+    results = [
+        {"title": "iPhone 15 Pro Max 256", "price_usd": 480},
+        {"title": "iPhone 15 Pro Max", "price_usd": 520},
+        {"title": "iPhone 15 Pro Max", "price_usd": 610},
+        {"title": "iPhone 15 Pro Max", "price_usd": 700},
+        {"title": "iPhone case cover", "price_usd": 30},
+        {"title": "iPhone 15 Pro Max", "price_usd": 120,
+         "reason": "Far below market, verify the full price"},
+    ]
+    band = agent_run._price_band(results, Req())
+    assert band is not None
+    assert band["min_usd"] == 480 and band["count"] == 4
+    assert band["budget_usd"] == 500.0
+    assert agent_run._price_band([], Req()) is None
+
+
+def test_year_before_mln_is_not_part_of_budget():
+    from search.normalize import parse_price_text
+    from search.requests import BuyerRequest
+
+    usd, uzs = parse_price_text("Malibu 2020 200 mln")
+    assert uzs == 200_000_000, f"year leaked into budget: {uzs}"
+    usd, uzs = parse_price_text("Cobalt 2024 avtomat 120 mln")
+    assert uzs == 120_000_000
+    usd, uzs = parse_price_text("6.4 mln")
+    assert uzs == 6_400_000
+    req = BuyerRequest.from_params({"q": "Malibu 2020 200 mln", "lang": "uz"})
+    assert req.budget_uzs in (None, 200_000_000), req.budget_uzs
+    run = agent_run.start_run({"q": "Malibu 2020 200 mln", "lang": "uz"},
+                              sources=_sources(), sync=True)
+    assert (run["result"]["request"] or {}).get("budget_uzs") == 200_000_000
+
+
 def test_run_store_bounded():
     for _ in range(agent_run._MAX_RUNS + 5):
         agent_run.start_run(_params(), sources=_sources(), sync=True)

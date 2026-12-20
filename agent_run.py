@@ -295,6 +295,50 @@ _BAD_FLOOR_REASONS = {
 }
 
 
+def _price_band(results: list, request) -> dict | None:
+    """Credible market price band for the sparkline: min/p25/median/p75/max.
+
+    `results` are ranked result dicts. Only listings the shared
+    credibility rule accepts count, so bait prices cannot drag the
+    band. Returns None with fewer than 3 prices.
+    """
+    from search.market_floor import BAD_REASONS, DAMAGE_NOTES, SERVICE_WORDS
+
+    priced = []
+    for r in results or []:
+        if not isinstance(r, dict) or not r.get("price_usd"):
+            continue
+        title = (r.get("title") or "").lower()
+        if any(w in title for w in SERVICE_WORDS):
+            continue
+        if r.get("damage_flags") or DAMAGE_NOTES & set(r.get("condition_notes") or []):
+            continue
+        if r.get("reason") in BAD_REASONS:
+            continue
+        priced.append(float(r["price_usd"]))
+    priced.sort()
+    if len(priced) >= 5:
+        median = priced[len(priced) // 2]
+        if median >= 200:
+            priced = [p for p in priced if p >= 0.5 * median] or priced
+    prices = priced
+    if len(prices) < 3:
+        return None
+
+    def pct(q: float) -> float:
+        idx = min(len(prices) - 1, max(0, int(round(q * (len(prices) - 1)))))
+        return round(prices[idx], 2)
+
+    budget = request.budget_usd() if request is not None else None
+    return {
+        "min_usd": round(prices[0], 2), "p25_usd": pct(0.25),
+        "median_usd": pct(0.5), "p75_usd": pct(0.75),
+        "max_usd": round(prices[-1], 2), "count": len(prices),
+        "budget_usd": round(float(budget), 2) if budget else None,
+        "note": "Credible listings from this run only; bait prices excluded.",
+    }
+
+
 def _budget_gap(results: list, request) -> dict | None:
     """Market floor + gap when no credible listing fits the budget.
 
@@ -542,6 +586,7 @@ def _execute(run: dict, sources=None, seller_factory=None):
             "results": ranked_to_dicts(ranked),
         }
         budget_gap = _budget_gap(search["results"], request)
+        price_band = _price_band(search["results"], request)
         # Only a clean agreed card may be called "best". A flagged,
         # unconfirmed or no-deal card first in the list is not a best
         # option, and the step must say so honestly.
@@ -565,6 +610,7 @@ def _execute(run: dict, sources=None, seller_factory=None):
             "cards": card_dicts,
             "search": search,
             "budget_gap": budget_gap,
+            "price_band": price_band,
         }
         run["finished_at"] = time.time()
         run["status"] = "done"

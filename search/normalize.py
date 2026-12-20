@@ -79,6 +79,20 @@ def _num_value(token: str, decimal_ok: bool = False) -> float | None:
     return float(digits) if digits else None
 
 
+def _drop_leading_year(token: str) -> str:
+    """'2020 200' before 'mln' is year + amount, not 2,020,200 mln.
+
+    The greedy number token spans the space between a model year and
+    the budget ("Malibu 2020 200 mln"), which once produced a budget
+    of 2 trillion so'm and an over-budget "agreed" card. Drop a
+    leading 4-digit year when another number follows it.
+    """
+    parts = token.strip().split()
+    if len(parts) > 1 and re.fullmatch(r"(19|20)\d{2}", parts[0]):
+        return " ".join(parts[1:])
+    return token
+
+
 def parse_price_text(text: str) -> tuple[float | None, int | None]:
     """Extract (price_usd, price_uzs) from free text. Either may be None.
 
@@ -92,13 +106,13 @@ def parse_price_text(text: str) -> tuple[float | None, int | None]:
 
     m = _MLN_RE.search(low)
     if m:
-        v = _num_value(m.group(1), decimal_ok=True)
+        v = _num_value(_drop_leading_year(m.group(1)), decimal_ok=True)
         if v:
             uzs = int(round(v * 1_000_000))
             return round(uzs / rate, 2), uzs
     m = _MING_RE.search(low)
     if m:
-        v = _num_value(m.group(1), decimal_ok=True)
+        v = _num_value(_drop_leading_year(m.group(1)), decimal_ok=True)
         if v:
             uzs = int(round(v * 1_000))
             return round(uzs / rate, 2), uzs
