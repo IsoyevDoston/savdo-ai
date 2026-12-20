@@ -248,7 +248,7 @@ def below_market_listings(listings: list[Listing], query: str = "") -> set:
         and not (is_service_listing(l) or is_accessory_listing(l))
         and not (car_query and is_parts_listing(l))
     )
-    if len(pool) < 5:
+    if len(pool) < 3:
         return set()
     median = pool[len(pool) // 2]
     if median < 200:
@@ -276,7 +276,7 @@ def rank_listings(
         and not (is_service_listing(l) or is_accessory_listing(l))
         and not (car_query and is_parts_listing(l))
     )
-    median = pool[len(pool) // 2] if len(pool) >= 5 else None
+    median = pool[len(pool) // 2] if len(pool) >= 3 else None
 
     def below_market(listing: Listing) -> bool:
         return bool(

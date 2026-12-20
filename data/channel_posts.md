@@ -245,7 +245,7 @@ EN: Final pre-demo checks done. The watcher now matches new posts to buyer reque
 Hakam simulyatsiyasi tugadi: jonli sayt hujumlar bilan tekshirildi.
 Endi savdo byudjetdan past taklifni darhol qabul qilmaydi: qarshi taklif beradi.
 Kelishilgan bitimda e'lon havolasi ham aloqa bilan birga to'lovdan keyin ochiladi.
-563 ta avtomat test yashil. Demo bugun 18:00 da.
+565 ta avtomat test yashil. Demo bugun 18:00 da.
 
-EN: Judge simulation done: the live site was attack-tested. The engine now counters sub-budget offers instead of accepting instantly, and agreed-deal listing links open with the contact after payment. 563 automated tests green. Demo today at 18:00.
+EN: Judge simulation done: the live site was attack-tested. The engine now counters sub-budget offers instead of accepting instantly, and agreed-deal listing links open with the contact after payment. 565 automated tests green. Demo today at 18:00.
 ```

@@ -782,6 +782,19 @@ def _execute(run: dict, sources=None, seller_factory=None):
                 verdict_rows.append({"title": redact_contacts(listing.title), "verdict": "fails",
                                      "why": "accessory/service, not a phone"})
                 continue
+            # Round 6: absolute rent floor. A whole flat under
+            # 1.2 mln so'm/month is a daily price or bait, never a
+            # monthly deal, even when the pool is too small for the
+            # median guard.
+            if (request.category == "rent" and listing.price_uzs
+                    and listing.price_uzs < 1_200_000):
+                flows.append(FlowResult(
+                    listing=listing, verdict_status="fails", outcome="filter_fail",
+                    seller_price_uzs=listing.price_uzs, chars=chars,
+                    transcript=[("system", _t(_lang, "sys_filter_bait", "Filter: price far below market (likely installment or part payment). Verify the full price with the seller. No haggle."))]))
+                verdict_rows.append({"title": redact_contacts(listing.title), "verdict": "fails",
+                                     "why": "rent price far below monthly market, verify monthly price"})
+                continue
             if id(listing) in bait_ids:
                 flows.append(FlowResult(
                     listing=listing, verdict_status="fails", outcome="filter_fail",
