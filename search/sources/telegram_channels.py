@@ -88,6 +88,23 @@ _MODEL_TERMS = {
 }
 
 
+# Phone brand words are distinctive too: an "iPhone 15" query must
+# never match a post that merely contains "15" (judge simulation
+# Dec 20: a new-build apartment post reached iPhone results because
+# the brand term was allowed to miss). Brand groups include the
+# Cyrillic spellings sellers use.
+_BRAND_GROUPS = (
+    {"iphone", "айфон", "ayfon"},
+    {"samsung", "самсунг"},
+    {"galaxy", "галакси", "galaksi"},
+    {"redmi", "редми"},
+    {"poco", "поко"},
+    {"pixel", "пиксель"},
+    {"honor", "хонор"},
+    {"realme", "реалми"},
+)
+
+
 def post_matches(text: str, query: str) -> bool:
     """Distinctive terms present: numbers and model suffixes are strict
     (15 != 14, Pro Max != Pro); other words allow one miss."""
@@ -95,6 +112,9 @@ def post_matches(text: str, query: str) -> bool:
     terms = _query_terms(query)
     if not terms:
         return False
+    for group in _BRAND_GROUPS:
+        if group & set(terms) and not any(w in low for w in group):
+            return False
     for t in terms:
         if (t.isdigit() or t in _STRICT_TERMS or t in _MODEL_TERMS) and t not in low:
             return False

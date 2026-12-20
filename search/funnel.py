@@ -25,7 +25,7 @@ from .characteristics import characteristics_of, classify
 if TYPE_CHECKING:  # engine.flow imports search.characteristics; keep lazy
     from engine.flow import FlowResult
 from .condition import extract_condition
-from .normalize import Listing, fmt_uzs
+from .normalize import Listing, fmt_uzs, redact_contacts
 from .requests import BuyerRequest
 
 COMMISSION_RATE = 0.10
@@ -73,9 +73,22 @@ class ResultCard:
         return "hidden until payment"
 
     def to_dict(self, reveal_contact: bool = False) -> dict:
+        revealed = reveal_contact or self.paid
+        # The listing link is part of the gated contact route on an
+        # agreed deal (judge simulation Dec 20): an ungated "Open
+        # listing" link let the buyer reach the seller and skip the
+        # commission the card exists to collect. Search-grid links
+        # for non-deal listings stay open; agreed-card links open
+        # with the contact, after the commission step.
+        url_gated = bool(self.contact_gated and not revealed
+                         and self.outcome == "agreed")
+        transcript = self.transcript
+        if not revealed:
+            transcript = [[who, redact_contacts(text)]
+                          for who, text in (self.transcript or [])]
         return {
             "id": self.id,
-            "title": self.title,
+            "title": redact_contacts(self.title),
             "characteristics": self.characteristics_line,
             "seller_price_uzs": self.seller_price_uzs,
             "seller_price": fmt_uzs(self.seller_price_uzs),
@@ -94,7 +107,8 @@ class ResultCard:
             ),
             "status": self.status,
             "outcome": self.outcome,
-            "url": self.url,
+            "url": None if url_gated else self.url,
+            "url_gated": url_gated,
             "source": self.source,
             "location": self.location,
             "simulated_haggle": self.simulated_haggle,
@@ -103,7 +117,7 @@ class ResultCard:
                 "Engine simulation on a real listing (scripted seller)"
                 if self.simulated_haggle else "Live seller haggle"),
             "missing_fields": self.missing_fields,
-            "transcript": self.transcript,
+            "transcript": transcript,
             "risk": self.risk,
             "why_best": self.why_best_lines,
         }

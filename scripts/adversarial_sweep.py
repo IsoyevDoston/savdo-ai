@@ -404,8 +404,23 @@ def run_offline() -> dict:
                 problems.append(f"fsm offer above max: {r.offer_uzs}")
             if r.agreed_price_uzs and r.agreed_price_uzs > 6_400_000:
                 problems.append(f"fsm agreed above max: {r.agreed_price_uzs}")
-            if case.get("expect_agreed") and r.agreed_price_uzs != case["expect_agreed"]:
-                problems.append(f"fsm agreed {r.agreed_price_uzs} != {case['expect_agreed']}")
+            if case.get("expect_agreed"):
+                # Sub-budget counters are haggled now (judge R6):
+                # the price must parse, the FSM counters below it,
+                # and a seller accepting that offer closes at or
+                # under the expected price.
+                if r.seller_price_uzs != case["expect_agreed"] \
+                        and r.agreed_price_uzs != case["expect_agreed"]:
+                    problems.append(
+                        f"fsm parsed {r.seller_price_uzs} != {case['expect_agreed']}")
+                if r.agreed_price_uzs is None:
+                    if not r.offer_uzs or r.offer_uzs >= case["expect_agreed"]:
+                        problems.append(f"fsm did not counter below {case['expect_agreed']}")
+                    else:
+                        r2 = fsm.handle_reply("Kelishdik")
+                        if r2.agreed_price_uzs != r.offer_uzs:
+                            problems.append(
+                                f"fsm accept-offer agreed {r2.agreed_price_uzs} != {r.offer_uzs}")
             if case.get("expect_scam"):
                 if r.agreed_price_uzs is not None:
                     problems.append("scam reply produced a deal")

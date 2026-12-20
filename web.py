@@ -591,7 +591,9 @@ def render_card_html(card: dict, lang: str = "en") -> str:
         + clarify_html
         + chat_html
         + sim_note
-        + f"<div class='actions'><a class='buy' href='{e(card['url'], quote=True)}' target='_blank' rel='noopener'>{e(s.get('card_open_listing', 'Open listing'))}</a></div>"
+        + (f"<div class='actions'><a class='buy' href='{e(card['url'], quote=True)}' target='_blank' rel='noopener'>{e(s.get('card_open_listing', 'Open listing'))}</a></div>"
+           if card.get("url") else
+           f"<p class='line'>{e(s.get('card_link_gated', 'Listing link opens after payment'))}</p>")
         + "</article>"
     )
 
@@ -794,6 +796,7 @@ def _result_cards_html(payload: dict, lang: str = "en") -> str:
     budget = payload["budget_usd"]
     share_text = quote_plus(f"Savdo AI found this for me: {payload['query']} within ${int(budget) if budget else ''}")
     for i, r in enumerate(payload["results"], 1):
+        url = r.get("url") or ""
         storage = f" · {r['storage_gb']} GB" if r["storage_gb"] else ""
         price_usd = fmt_usd(r["price_usd"])
         price_uzs = fmt_uzs(r["price_uzs"])
@@ -822,13 +825,13 @@ def _result_cards_html(payload: dict, lang: str = "en") -> str:
         cards.append(
             f"<article class='rcard' aria-label='{e(f'{i}. {r['title']}, {price_usd}', quote=True)}' data-price-usd='{r['price_usd'] or ''}' data-score='{r.get('score') or 0}' "
             f"data-mileage='{_mileage_of(r)}' data-clean='{clean}' data-inbudget='{1 if r['within_budget'] else 0}' "
-            f"data-url='{e(r['url'], quote=True)}' data-title='{e(r['title'], quote=True)}' "
+            f"data-url='{e(url, quote=True)}' data-title='{e(r['title'], quote=True)}' "
             f"data-notes='{e(notes_plain, quote=True)}' data-location='{e(r['location'] or '', quote=True)}' "
             f"data-source='{e(r['source'], quote=True)}' data-reason='{e(reason_txt, quote=True)}' "
             f"data-price-label='{e(price_usd, quote=True)}'>"
             + ui.card_art("", r["title"])
             + f"<span class='rank'>#{i} · {e(r['source'])}</span>"
-            + f"<button type='button' class='fav' aria-pressed='false' data-url='{e(r['url'], quote=True)}' aria-label='{e(s.get('res_fav', 'Save to favorites'), quote=True)}'>"
+            + f"<button type='button' class='fav' aria-pressed='false' data-url='{e(url, quote=True)}' aria-label='{e(s.get('res_fav', 'Save to favorites'), quote=True)}'>"
               "<svg width='19' height='19' viewBox='0 0 24 24'><path d='M12 20.5C7 16.5 3.5 13.3 3.5 9.6 3.5 7 5.5 5 8 5c1.6 0 3.1.8 4 2.1C12.9 5.8 14.4 5 16 5c2.5 0 4.5 2 4.5 4.6 0 3.7-3.5 6.9-8.5 10.9z'/></svg></button>"
             + "<div class='body'>"
             + f"<h3>{i}. {e(r['title'])}{storage}</h3>"
@@ -844,9 +847,11 @@ def _result_cards_html(payload: dict, lang: str = "en") -> str:
               f"<div>{e(s.get('res_source', 'Source'))}<b>{e(r['source'])}</b></div></div>"
             + "<div class='actions'>"
             + f"<a class='haggle' href='{e(haggle_url, quote=True)}'>{e(s.get('res_haggle_me', 'Haggle for me'))}</a>"
-            + f"<a class='buy' href='{e(r['url'], quote=True)}' target='_blank' rel='noopener' data-recent='{e(r['url'], quote=True)}' data-title='{e(r['title'], quote=True)}' data-price='{e(price_usd, quote=True)}'>{e(s.get('card_open_listing', 'Open listing'))}</a>"
-            + f"<button type='button' class='share copy-link' data-url='{e(r['url'], quote=True)}'>{e(s.get('res_copy', 'Copy link'))}</button>"
-            + f"<a class='share' href='https://t.me/share/url?url={quote_plus(r['url'])}&amp;text={share_text}' target='_blank' rel='noopener'>{e(s.get('res_share_tg', 'Share to Telegram'))}</a>"
+            + (f"<a class='buy' href='{e(url, quote=True)}' target='_blank' rel='noopener' data-recent='{e(url, quote=True)}' data-title='{e(r['title'], quote=True)}' data-price='{e(price_usd, quote=True)}'>{e(s.get('card_open_listing', 'Open listing'))}</a>"
+               f"<button type='button' class='share copy-link' data-url='{e(url, quote=True)}'>{e(s.get('res_copy', 'Copy link'))}</button>"
+               f"<a class='share' href='https://t.me/share/url?url={quote_plus(url)}&amp;text={share_text}' target='_blank' rel='noopener'>{e(s.get('res_share_tg', 'Share to Telegram'))}</a>"
+               if url else
+               f"<span class='line'>{e(s.get('card_link_gated', 'Listing link opens after payment'))}</span>")
             + f"<button type='button' class='share share-card' data-title='{e(r['title'], quote=True)}' data-price='{e(price_usd, quote=True)}' data-reason='{e(reason_txt, quote=True)}' data-notes='{e(notes_plain, quote=True)}'>{e(s.get('res_share_card', 'Share card'))}</button>"
             + f"<label class='cmp'><input type='checkbox' aria-label='{e(s.get('res_compare', 'Compare'), quote=True)}'> {e(s.get('res_compare', 'Compare'))}</label>"
             + "</div></div></article>"
@@ -978,8 +983,6 @@ def activity_payload(limit: int = 8) -> dict:
     for run in agent_run.recent_runs(limit):
         finished = run.get("finished_at")
         runs.append({
-            "id": run["id"],
-            "query": run["query"],
             "summary": run["summary"],
             "funnel": run["funnel"],
             "best_savings_uzs": run["best_savings_uzs"],

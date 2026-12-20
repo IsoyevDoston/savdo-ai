@@ -162,6 +162,14 @@ def run_flow(request: BuyerRequest, listing: Listing,
         transcript.append(("system", "Characteristics confirmed by seller. Haggle starts."))
 
     if seller is None or not seller_price or not request.budget_uzs:
+        if not request.budget_uzs:
+            # No budget is its own honest state (judge simulation
+            # Dec 20): the card must not read as "seller did not
+            # confirm" when no haggle was ever started.
+            transcript.append(("system",
+                               "No budget set: haggle not started. "
+                               "Set a max budget and Savdo will haggle "
+                               "without ever offering above it."))
         return result("unconfirmed", clarified=clarified)
 
     # Business model (deck slide 10): savings are measured against the

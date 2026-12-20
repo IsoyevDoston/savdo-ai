@@ -52,6 +52,12 @@ class Listing:
     damage_flags: set = field(default_factory=set)  # display|camera|case|faceid
 
     def fill_prices(self) -> "Listing":
+        # Zero or negative prices are "no price" from every source,
+        # never a free listing (judge simulation Dec 20).
+        if self.price_usd is not None and self.price_usd <= 0:
+            self.price_usd = None
+        if self.price_uzs is not None and self.price_uzs <= 0:
+            self.price_uzs = None
         rate = uzs_per_usd()
         if self.price_usd is None and self.price_uzs:
             self.price_usd = round(self.price_uzs / rate, 2)
@@ -195,6 +201,26 @@ def parse_budget(text: str) -> float | None:
                 return round(v / uzs_per_usd(), 2) if _sane_uzs(int(v)) else None
             return float(v) if _sane_uzs(int(round(v * uzs_per_usd()))) else None
     return None
+
+
+# Contact shapes that must never ride along in public text: seller
+# phone numbers and @usernames appear inside Telegram post titles and
+# seller chat lines (judge simulation Dec 20). Public serialization
+# masks them; the gated seller_contact field is the only reveal path.
+_PHONE_SHAPE_RE = re.compile(
+    r"\+\d[\d\s\-()]{7,}\d"
+    r"|(?:\+?998[\s\-]?)?\b\d{2}[\s\-]\d{3}[\s\-]\d{2}[\s\-]\d{2}\b"
+    r"|\b998\d{9}\b"
+)
+_USERNAME_RE = re.compile(r"@[A-Za-z][A-Za-z0-9_]{3,31}\b")
+
+
+def redact_contacts(text: str) -> str:
+    """Mask phone numbers and @usernames in seller-controlled text."""
+    if not text:
+        return text or ""
+    out = _PHONE_SHAPE_RE.sub("[phone hidden]", str(text))
+    return _USERNAME_RE.sub("[contact hidden]", out)
 
 
 def fmt_usd(value: float | None) -> str:

@@ -21,6 +21,7 @@ import time
 import uuid
 
 from search.characteristics import characteristics_of, classify
+from search.normalize import redact_contacts
 from search.funnel import _is_parts_title, make_card, register_cards
 from search.requests import BuyerRequest
 
@@ -110,10 +111,13 @@ def recent_runs(limit: int = 8) -> list[dict]:
         result = run.get("result") or {}
         cards = result.get("cards") or []
         best_savings = max((c.get("savings_uzs") or 0) for c in cards) if cards else 0
+        # Privacy (judge simulation Dec 20): the public activity
+        # strip must not hand out raw user queries or run ids (a run
+        # id fetches the full run). Only the parsed, redacted,
+        # truncated summary label is public.
+        label = redact_contacts(run.get("summary") or "")[:60]
         out.append({
-            "id": run["id"],
-            "query": (run["params"].get("q") or run["params"].get("query") or "").strip(),
-            "summary": run.get("summary") or "",
+            "summary": label,
             "funnel": result.get("funnel") or {},
             "best_savings_uzs": best_savings,
             "started_at": run["started_at"],
@@ -219,13 +223,16 @@ def parse_must_haves(text: str, category: str) -> dict:
     """
     import re
 
-    low = (text or "").lower()
+    low = (text or "").lower()[:1000]
     out: dict = {}
     if not low.strip():
         return out
-    m = re.search(r"(\d{2,4})\s*(gb|гб)", low)
-    if m:
-        out["storage_gb"] = m.group(1)
+    storages = re.findall(r"(\d{2,4})\s*(gb|гб)", low)
+    if storages:
+        # Conflicting sizes ("512GB, 64GB"): the largest wins and
+        # must_haves_warnings() tells the buyer, instead of the
+        # first value silently deciding (judge simulation Dec 20).
+        out["storage_gb"] = str(max(int(v) for v, _u in storages))
     m = re.search(r"(?:battery|batareya|батарея|аккум\w*)\s*(?:≥|>=|at least|dan yuqori|от)?\s*(\d{2,3})\s*%|(\d{2,3})\s*%\s*(?:battery|batareya|батарея)|(?:battery|batareya|батарея|аккум\w*)\s*(?:≥|>=|at least|dan yuqori|от)?\s*(\d{2,3})\b", low)
     if m:
         _bv = m.group(1) or m.group(2) or m.group(3)
@@ -254,6 +261,32 @@ def parse_must_haves(text: str, category: str) -> dict:
         if m:
             out["rooms"] = m.group(1)
     return out
+
+
+def must_haves_warnings(text: str) -> list[str]:
+    """Contradiction codes for must-haves text (never silent).
+
+    Codes map to i18n keys warn_<code>: storage_conflict (two sizes,
+    largest used), battery_100 (only brand-new phones qualify),
+    repair_conflict (never-opened wins over opened/repaired).
+    """
+    low = (text or "").lower()[:1000]
+    warnings: list[str] = []
+    storages = {int(v) for v, _u in re.findall(r"(\d{2,4})\s*(gb|гб)", low)}
+    if len(storages) > 1:
+        warnings.append("storage_conflict")
+    parsed = parse_must_haves(text, "phone")
+    if parsed.get("battery_min_pct") == "100":
+        warnings.append("battery_100")
+    never = any(w in low for w in ("never opened", "not opened", "ochilmagan",
+                                    "не вскрывался", "не вскрывали",
+                                    "no repair", "tamirlanmagan"))
+    opened = any(w in low for w in ("opened repaired", "ochilgan",
+                                     "remont bo'lgan", "вскрывался",
+                                     "repaired ok", "repair ok"))
+    if never and opened:
+        warnings.append("repair_conflict")
+    return warnings
 
 
 def build_request(params: dict) -> BuyerRequest:
@@ -326,7 +359,19 @@ def build_request(params: dict) -> BuyerRequest:
             req.budget_uzs = value if 0 < value <= MAX_PLAUSIBLE_UZS else None
         except ValueError:
             pass
-    elif _present("budget_uzs") or _present("budget"):
+    elif _present("budget_uzs"):
+        # budget_uzs is literal so'm (API semantics). The mln
+        # scaling in parse_budget_uzs belongs to the structured
+        # form's "budget" field only: budget_uzs=500 must never
+        # become a 500 mln budget (judge simulation Dec 20).
+        from search.normalize import MAX_PLAUSIBLE_UZS
+
+        try:
+            value = int(float(str(params.get("budget_uzs")).replace(" ", "").replace(",", "")))
+            req.budget_uzs = value if 0 < value <= MAX_PLAUSIBLE_UZS else None
+        except (TypeError, ValueError):
+            req.budget_uzs = None
+    elif _present("budget"):
         req.budget_uzs = structured.budget_uzs
     return req
 
@@ -586,10 +631,20 @@ def _execute(run: dict, sources=None, seller_factory=None):
         if must_haves:
             known["must_haves"] = must_haves
         _lang = request.lang if request.lang in ("en", "uz", "ru") else "uz"
+        warnings = must_haves_warnings(str(params.get("must_haves") or ""))
+        detail = request.summary()
+        if warnings:
+            detail += " · " + "; ".join(
+                _t(_lang, f"warn_{w}", w.replace("_", " ")) for w in warnings)
+        if not request.budget_uzs:
+            detail += " · " + _t(_lang, "step_no_budget_haggle",
+                                  "No budget set: haggle not started")
         _emit(run, "understanding", _t(_lang, "step_understanding", "Understanding your request"),
-              request.summary(), {"request": known, "category": request.category,
-                                  "budget_usd": request.budget_usd(),
-                                  "must_haves": must_haves})
+              detail, {"request": known, "category": request.category,
+                       "budget_usd": request.budget_usd(),
+                       "must_haves": must_haves,
+                       "must_haves_warnings": warnings,
+                       "no_budget": not request.budget_uzs})
 
         # Roadmap category: apartment purchase is in build. No source
         # is searched and no result is faked; the run ends with an
@@ -684,7 +739,7 @@ def _execute(run: dict, sources=None, seller_factory=None):
                         listing=listing, verdict_status="fails", outcome="filter_fail",
                         seller_price_uzs=listing.price_uzs, chars=chars,
                         transcript=[("system", _t(_lang, "sys_filter_parts", "Filter: parts/accessory or motorcycle, not a car. No haggle."))]))
-                    verdict_rows.append({"title": listing.title, "verdict": "fails",
+                    verdict_rows.append({"title": redact_contacts(listing.title), "verdict": "fails",
                                          "why": "parts/motorcycle, not a car"})
                     continue
             try:
@@ -696,7 +751,7 @@ def _execute(run: dict, sources=None, seller_factory=None):
                     listing=listing, verdict_status="fails", outcome="filter_fail",
                     seller_price_uzs=listing.price_uzs, chars=chars,
                     transcript=[("system", _t(_lang, "sys_filter_accessory", "Filter: accessory/service/part or bait price, not a phone for sale. No haggle."))]))
-                verdict_rows.append({"title": listing.title, "verdict": "fails",
+                verdict_rows.append({"title": redact_contacts(listing.title), "verdict": "fails",
                                      "why": "accessory/service, not a phone"})
                 continue
             if id(listing) in bait_ids:
@@ -704,7 +759,7 @@ def _execute(run: dict, sources=None, seller_factory=None):
                     listing=listing, verdict_status="fails", outcome="filter_fail",
                     seller_price_uzs=listing.price_uzs, chars=chars,
                     transcript=[("system", _t(_lang, "sys_filter_bait", "Filter: price far below market (likely installment or part payment). Verify the full price with the seller. No haggle."))]))
-                verdict_rows.append({"title": listing.title, "verdict": "fails",
+                verdict_rows.append({"title": redact_contacts(listing.title), "verdict": "fails",
                                      "why": "far below market, verify full price"})
                 continue
             verdict = classify(chars, request)
@@ -713,11 +768,11 @@ def _execute(run: dict, sources=None, seller_factory=None):
                     listing=listing, verdict_status="fails", outcome="filter_fail",
                     seller_price_uzs=listing.price_uzs, chars=chars,
                     transcript=[("system", _t(_lang, "sys_filter_fails", "Filter: fails ({fields}). No haggle.", fields=", ".join(verdict.failed_fields)))]))
-                verdict_rows.append({"title": listing.title, "verdict": "fails",
+                verdict_rows.append({"title": redact_contacts(listing.title), "verdict": "fails",
                                      "why": ", ".join(verdict.failed_fields)})
                 continue
             text_match += 1
-            verdict_rows.append({"title": listing.title, "verdict": verdict.status,
+            verdict_rows.append({"title": redact_contacts(listing.title), "verdict": verdict.status,
                                  "missing": list(verdict.missing_fields)})
             pending.append((listing, verdict.status, list(verdict.missing_fields)))
         _emit(run, "filtering", _t(_lang, "step_filtering", "Filtering by characteristics"),
@@ -758,11 +813,11 @@ def _execute(run: dict, sources=None, seller_factory=None):
                 agreed += 1
             questions = [t for who, t in flow.transcript if who == "bot"][:1]
             haggle_rows.append({
-                "title": listing.title, "outcome": flow.outcome,
+                "title": redact_contacts(listing.title), "outcome": flow.outcome,
                 "seller_price_uzs": flow.seller_price_uzs,
                 "agreed_price_uzs": flow.agreed_price_uzs,
                 "first_question": questions[0] if questions else "",
-                "transcript": [[w, t] for w, t in flow.transcript],
+                "transcript": [[w, redact_contacts(t)] for w, t in flow.transcript],
             })
         if deadline_hit:
             _emit(run, "haggling", _t(_lang, "step_time_limit", "Time limit reached, finishing with partial results"),
@@ -778,10 +833,20 @@ def _execute(run: dict, sources=None, seller_factory=None):
         budget_uzs = request.budget_uzs or 0
         over = [h for h in haggle_rows
                 if h["agreed_price_uzs"] and budget_uzs and h["agreed_price_uzs"] > budget_uzs]
-        _emit(run, "haggling", _t(_lang, "step_haggling", "Haggling, never above your budget"),
-              _t(_lang, "step_haggle_detail", "{n} deals inside budget · simulated sellers on real listings", n=agreed),
-              {"agreed": agreed, "haggles": haggle_rows[:6],
-               "over_budget_offers": len(over), "budget_uzs": budget_uzs})
+        if budget_uzs:
+            _emit(run, "haggling", _t(_lang, "step_haggling", "Haggling, never above your budget"),
+                  _t(_lang, "step_haggle_detail", "{n} deals inside budget · simulated sellers on real listings", n=agreed),
+                  {"agreed": agreed, "haggles": haggle_rows[:6],
+                   "over_budget_offers": len(over), "budget_uzs": budget_uzs})
+        else:
+            # No budget (empty, zero, negative or absurd input):
+            # say so plainly instead of implying sellers refused.
+            _emit(run, "haggling", _t(_lang, "step_no_budget_haggle", "No budget set: haggle not started"),
+                  _t(_lang, "step_no_budget_detail",
+                     "No budget set, so no haggle was started. Add your max budget and Savdo will haggle without ever offering above it."),
+                  {"agreed": 0, "haggles": haggle_rows[:6],
+                   "over_budget_offers": 0, "budget_uzs": 0,
+                   "no_budget": True})
 
         # 6. Card ------------------------------------------------------------
         def _quality(flow):
@@ -854,6 +919,17 @@ def _execute(run: dict, sources=None, seller_factory=None):
             "sources": source_counts,
             "results": ranked_to_dicts(ranked),
         }
+        # Agreed-card listing links are gated with the contact (see
+        # ResultCard.to_dict): the same listing must not stay one
+        # click away in the search grid of the same response.
+        _agreed_urls = {c.url for c in cards
+                        if c.outcome == "agreed" and c.contact_gated
+                        and not c.paid and c.url}
+        if _agreed_urls:
+            for _r in search["results"]:
+                if _r.get("url") in _agreed_urls:
+                    _r["url"] = None
+                    _r["url_gated"] = True
         budget_gap = _budget_gap(search["results"], request)
         price_band = _price_band(search["results"], request)
         # Only a clean agreed card may be called "best". A flagged,
@@ -862,15 +938,23 @@ def _execute(run: dict, sources=None, seller_factory=None):
         best = next((c for c in card_dicts if c["status"] == "best"), None)
         if best:
             card_detail = f"{best['title']} · " + _t(_lang, "step_saves", "saves {x} so'm", x=f"{best['savings_uzs']:,}")
+            card_title = _t(_lang, "step_best_ready", "Your best option is ready")
+        elif not request.budget_uzs:
+            card_detail = _t(_lang, "step_no_budget_detail",
+                             "No budget set, so no haggle was started. Add your max budget and Savdo will haggle without ever offering above it.")
+            card_title = _t(_lang, "step_no_budget_title", "Set a budget to start haggling")
         elif budget_gap:
             card_detail = _t(_lang, "step_floor_gap",
                              "Market floor ${floor} · gap ${gap} · Savdo keeps watching.",
                              floor=f"{budget_gap['floor_usd']:,.0f}", gap=f"{budget_gap['gap_usd']:,.0f}")
+            card_title = _t(_lang, "step_no_deal", "No deal inside budget yet")
         else:
             card_detail = _t(_lang, "step_watching", "Savdo keeps watching and writes first when a match appears.")
-        _emit(run, "card", _t(_lang, "step_best_ready", "Your best option is ready") if best else _t(_lang, "step_no_deal", "No deal inside budget yet"),
+            card_title = _t(_lang, "step_no_deal", "No deal inside budget yet")
+        _emit(run, "card", card_title,
               card_detail,
-              {"cards": card_dicts, "best": best, "budget_gap": budget_gap})
+              {"cards": card_dicts, "best": best, "budget_gap": budget_gap,
+               "no_budget": not request.budget_uzs})
 
         run["result"] = {
             "request": req_dict,
@@ -881,6 +965,7 @@ def _execute(run: dict, sources=None, seller_factory=None):
             "search": search,
             "budget_gap": budget_gap,
             "price_band": price_band,
+            "no_budget": not request.budget_uzs,
         }
         run["finished_at"] = time.time()
         run["status"] = "done"

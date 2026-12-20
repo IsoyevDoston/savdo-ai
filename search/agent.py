@@ -190,11 +190,15 @@ def format_ranked(ranked: list[RankedListing], query: str, budget_usd: float | N
 
 
 def ranked_to_dicts(ranked: list[RankedListing]) -> list[dict]:
+    from .normalize import redact_contacts
+
     out = []
     for r in ranked:
         l = r.listing
         out.append({
-            "title": l.title,
+            # Titles are seller-controlled text (Telegram post first
+            # lines carry phones/@usernames): mask contacts here too.
+            "title": redact_contacts(l.title),
             "price_usd": l.price_usd,
             "price_uzs": l.price_uzs,
             "url": l.url,

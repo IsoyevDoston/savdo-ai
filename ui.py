@@ -1485,7 +1485,7 @@ def budget_gap_html(s: dict, query: str, budget_usd: float, floor_usd: float,
         )
         alt_rows += (
             "<div class='gap-alt'>"
-            f"<a href='{html.escape(r['url'], quote=True)}' target='_blank' rel='noopener'>{html.escape(r['title'][:44])}</a>"
+            f"<a href='{html.escape(r.get('url') or '#', quote=True)}' target='_blank' rel='noopener'>{html.escape(r['title'][:44])}</a>"
             f"<b>${r['price_usd']:,.0f}</b>{caution}</div>"
         )
     if not alt_rows:

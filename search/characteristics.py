@@ -369,6 +369,12 @@ def extract_model_signature(text: str) -> tuple[str, str]:
         m = rx.search(low)
         if not m:
             continue
+        if brand == "samsung" and m.group(0).replace(" ", "") == "m2" \
+                and re.search(r"\d\s*m2\b", low):
+            # "85 m2" is a flat's area, not a Samsung M2 (judge
+            # simulation Dec 20): the bare-letter signature must
+            # not fire on the square-metre unit.
+            continue
         if brand == "samsung" and m.re.pattern.startswith("(?:samsung"):
             if m.lastindex and m.lastindex >= 2:
                 gen = f"{m.group(1)}{m.group(2)}".replace(" ", "")
@@ -420,6 +426,22 @@ def classify(chars: Characteristics, request: BuyerRequest) -> FilterVerdict:
 
     def check(name: str, verdict: str):
         detail[name] = verdict
+
+    # Cross-category guard (judge simulation Dec 20): a listing whose
+    # text is plainly another category fails outright instead of
+    # riding "missing data" into an unconfirmed card. An apartment
+    # post (rooms/area/floor, no phone model) is not an iPhone with
+    # missing battery data.
+    if request.category == "phone" and not chars.model_seen \
+            and not chars.model_brand \
+            and (chars.rooms or chars.area_sqm or chars.floor):
+        check("category", "fail")
+    elif request.category == "car" and chars.model_seen \
+            and not chars.car_model:
+        check("category", "fail")
+    elif request.category == "rent" and (chars.car_model or chars.model_seen) \
+            and chars.rooms is None and chars.area_sqm is None:
+        check("category", "fail")
 
     if request.category == "car":
         # Model strictness: a Nexia is never a Cobalt, however well the

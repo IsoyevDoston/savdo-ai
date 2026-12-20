@@ -49,6 +49,12 @@ def _price_from_params(params) -> tuple[float | None, int | None]:
             value = float(value)
         except (TypeError, ValueError):
             return parse_price_text(v.get("label") or "")
+        if value <= 0:
+            # OLX carries 0 for "price on request" offers. A zero
+            # price is no price (judge simulation Dec 20: a $0
+            # iPhone ranked "within budget"); fall back to the
+            # label, then to text parsing in the caller.
+            return parse_price_text(v.get("label") or "")
         if currency in ("UYE", "USD", "EUR") or (converted and converted > value * 100):
             uzs = int(round(converted)) if converted else int(round(value * uzs_per_usd()))
             return float(value), uzs

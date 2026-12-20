@@ -127,7 +127,9 @@ def test_activity_payload_shape():
     assert "runs" in payload and "pipeline" in payload
     assert payload["runs"], "completed run missing from activity"
     top = payload["runs"][0]
-    assert top["id"] == run["id"]
+    # Judge simulation Dec 20: the public activity payload must not
+    # expose run ids (they fetch full runs) or raw user queries.
+    assert "id" not in top and "query" not in top
     assert top["finished_at"] is not None
     assert top["age_s"] is not None and top["age_s"] >= 0
     assert set(top["funnel"]) >= {"seen", "text_match", "agreed"}

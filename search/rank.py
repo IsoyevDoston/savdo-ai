@@ -135,6 +135,8 @@ def score_listing(
     query: str = "",
 ) -> tuple[float, bool]:
     price = listing.price_usd
+    if price is not None and price <= 0:
+        price = None  # zero is "no price", never a free listing
     within = bool(budget_usd and price is not None and price <= budget_usd)
     score = 100.0
 
