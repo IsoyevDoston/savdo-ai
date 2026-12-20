@@ -1,5 +1,5 @@
 {
- "tests_total": 565,
+ "tests_total": 569,
  "tests_per_file": {
   "test_adversarial.py": 23,
   "test_agent_run.py": 5,
@@ -7,6 +7,7 @@
   "test_backfill_suppression.py": 2,
   "test_backup_restore.py": 8,
   "test_bot_logic.py": 7,
+  "test_budget_parse_r6b.py": 4,
   "test_buyer_bot_i18n.py": 20,
   "test_deck_alignment.py": 28,
   "test_engine.py": 12,

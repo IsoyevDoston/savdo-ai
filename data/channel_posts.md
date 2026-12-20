@@ -221,10 +221,10 @@ EN: Demo done. Honest numbers in two parts. LIVE (real sellers today): contacted
 Yangilanish: Savdo kuchaydi.
 Ko'chmas mulk xaridi tayyorlanmoqda: tuzilgan so'rov va kutish ro'yxati ochiq, savdo-ai-production.up.railway.app/realestate
 Monitoring jonli: kuzatuvchi ochiq kanallarni faqat o'qish rejimida tekshiradi, sotuvchilarga yozmaydi.
-565 ta avtomat test o'tdi. Jonli muzokara yozuvlari proof sahifasida alohida joyda chiqadi.
+569 ta avtomat test o'tdi. Jonli muzokara yozuvlari proof sahifasida alohida joyda chiqadi.
 Demo bugun 18:00 da.
 
-EN: Round 4 update. Real-estate purchase is in build with a live structured request and waitlist. Read-only channel monitoring is live; it never messages sellers. 565 automated tests pass. Live transcripts get their own slot on the proof page. Demo today at 18:00.
+EN: Round 4 update. Real-estate purchase is in build with a live structured request and waitlist. Read-only channel monitoring is live; it never messages sellers. 569 automated tests pass. Live transcripts get their own slot on the proof page. Demo today at 18:00.
 ```
 
 ## (l) Round 5 update, post at 12:00
@@ -234,9 +234,9 @@ Demo oldidan oxirgi tekshiruv tugadi.
 Kuzatuvchi endi yangi e'lonlarni so'rov bo'yicha topib, ogohlantirish kartalarini chiqaradi: savdo-ai-production.up.railway.app/watch
 Sotuvchi "stop" desa, u ro'yxatga tushadi va unga boshqa hech qachon yozilmaydi.
 Demo uch marta takrorlandi: raqamlar har safar bir xil (iPhone 5 670 000, Cobalt 112 045 572, iPhone 17 pol $899).
-565 ta avtomat test yashil. Demo bugun 18:00 da.
+569 ta avtomat test yashil. Demo bugun 18:00 da.
 
-EN: Final pre-demo checks done. The watcher now matches new posts to buyer requests and shows alert cards (read-only, never messages sellers). A seller who says stop is recorded and never contacted again. The demo was rehearsed three times with identical numbers. 565 automated tests green. Demo today at 18:00.
+EN: Final pre-demo checks done. The watcher now matches new posts to buyer requests and shows alert cards (read-only, never messages sellers). A seller who says stop is recorded and never contacted again. The demo was rehearsed three times with identical numbers. 569 automated tests green. Demo today at 18:00.
 ```
 
 ## (m) Round 6 judge-simulation update
@@ -245,7 +245,7 @@ EN: Final pre-demo checks done. The watcher now matches new posts to buyer reque
 Hakam simulyatsiyasi tugadi: jonli sayt hujumlar bilan tekshirildi.
 Endi savdo byudjetdan past taklifni darhol qabul qilmaydi: qarshi taklif beradi.
 Kelishilgan bitimda e'lon havolasi ham aloqa bilan birga to'lovdan keyin ochiladi.
-565 ta avtomat test yashil. Demo bugun 18:00 da.
+569 ta avtomat test yashil. Demo bugun 18:00 da.
 
-EN: Judge simulation done: the live site was attack-tested. The engine now counters sub-budget offers instead of accepting instantly, and agreed-deal listing links open with the contact after payment. 565 automated tests green. Demo today at 18:00.
+EN: Judge simulation done: the live site was attack-tested. The engine now counters sub-budget offers instead of accepting instantly, and agreed-deal listing links open with the contact after payment. 569 automated tests green. Demo today at 18:00.
 ```

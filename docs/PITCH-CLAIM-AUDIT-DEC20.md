@@ -158,7 +158,7 @@ your_files/savdo-judge-simulation-dec20.md). Verdict changes:
   apartment post reached iPhone results and a $0 listing ranked
   within budget; brand terms are now strict, cross-category
   listings fail outright, and zero price is no price.
-- Claim 20 (pipeline proof, test count): test count is 565 in
+- Claim 20 (pipeline proof, test count): test count is 569 in
   proof.json after round 6 (was 463 in the round 4 note above;
   the demo video still shows 463 at recording). Coordinator
   re-runs the numbers lock across README, demo script, channel

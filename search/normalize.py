@@ -101,9 +101,15 @@ def _drop_leading_year(token: str) -> str:
     leading 4-digit year when another number follows it.
     """
     parts = token.strip().split()
-    if len(parts) > 1 and re.fullmatch(r"(19|20)\d{2}", parts[0]):
-        return " ".join(parts[1:])
-    return token
+    # Also drop a model-generation digit before the year
+    # ("Malibu 2 2021 250 mln": token "2 2021 250").
+    while len(parts) > 1 and (
+        re.fullmatch(r"(19|20)\d{2}", parts[0])
+        or (re.fullmatch(r"\d{1,2}", parts[0])
+            and re.fullmatch(r"(19|20)\d{2}", parts[1]))
+    ):
+        parts = parts[1:]
+    return " ".join(parts)
 
 
 def _minus_before(text: str, start: int) -> bool:

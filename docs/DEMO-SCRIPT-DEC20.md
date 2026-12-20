@@ -132,4 +132,4 @@ If a run fails mid-demo, exact lines + verified numbers: docs/BACKUP-NUMBERS-CAR
 - **Market price band**: credible pool floor/median/top with the buyer's budget line; bait prices excluded.
 - **Money flow**: after demo payment the buyer gets a demo invoice (SAV- id), receipt, shareable savings proof card, and the refund policy (no savings = no fee; seller no-show = fee refunded). Demo-labeled, no real money.
 - **MCP now 7 tools**: search_listings, haggle_simulate, buyer_request_search, listing_condition, price_floor, risk_check, commission_quote. Live-tested against production.
-- **Numbers**: 565 tests green (463 at video recording; suite grew Dec 20). Agent end-to-end p50 about 4s live. Mentor Q&A sheet: docs/MENTOR-QA-DEC20.md.
+- **Numbers**: 569 tests green (463 at video recording; suite grew Dec 20). Agent end-to-end p50 about 4s live. Mentor Q&A sheet: docs/MENTOR-QA-DEC20.md.
