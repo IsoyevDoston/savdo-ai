@@ -241,11 +241,11 @@ channel posts them labeled LIVE, separate from simulations.
 queue_ready 30. The simulation's seller floor sits at 90% of
 asking price on every deal, so simulated savings are exactly 10%
 of asking: an assumption, stated here so nobody mistakes it for
-measured seller behavior. proof.json records 536 tests, counted as
+measured seller behavior. proof.json records 563 tests, counted as
 `^def test_` lines per file by scripts/gen_proof.py and recomputed
 by scripts/verify_numbers.py (round 5 numbers lock, Dec 20). The
 demo video was recorded at 463 tests; the suite grew the same day,
-so quote 536 for the suite and 463 only as the video's recording
+so quote 563 for the suite and 463 only as the video's recording
 fact. Live numbers
 (contacted, replies, deals) come from the channel log at the 16:30
 check in docs/DEMO-SCRIPT-DEC20.md.
@@ -302,7 +302,7 @@ presenter lines:
   "100 real listings analyzed, 79 simulated deals, $41,431 of simulated
   savings. Simulated means a scripted seller with a floor at 90% of
   asking, so savings land at exactly 10%: an assumption we state, not
-  measured seller behavior. 536 automated tests pass; one script
+  measured seller behavior. 563 automated tests pass; one script
   recomputes every number."
 - **Real-estate purchase (slide 11), IN BUILD WITH WAITLIST (round 4).**
   The structured apartment-purchase request is live at /realestate and
@@ -325,3 +325,118 @@ presenter lines:
   deal: real iPhone 13 listings were unconfirmed (missing data), not
   deals. Live near-twin verified Dec 20: Cobalt 124.5 to 112.0 mln,
   saved 12.4 mln, commission 1.245 mln, simulated on a real listing.
+
+## Judge simulation round 6 (Dec 20, adversarial pass over the live site)
+
+Five more hard questions from a skeptical-judge simulation that
+attacked the live agent console (empty, emoji, script, injection,
+negative and decimal-comma budgets, contradictory must-haves,
+category mismatches). Every hole found was fixed the same day;
+regressions live in tests/test_judge_r6.py.
+
+## Q11. Your card shows an "Open listing" link before payment. Why would anyone pay the commission?
+
+**20-second answer:** They would not have, and we closed that.
+On an agreed deal the listing link is now gated together with the
+seller contact: the card and the search grid show "Listing link
+opens after payment" until the commission step completes. Search
+results for listings without a deal stay open, because discovery
+is free; the negotiated deal, its link, and the contact are the
+paid product.
+
+**Evidence:** ResultCard.to_dict sets url to None with
+url_gated=true for unpaid agreed cards, agent_run redacts the
+same listing's link in the search grid, and demo_pay reveals both
+after the (demo) payment. test_judge_r6 covers gate and reveal.
+
+**If pushed:** A determined buyer can still find the same public
+listing on OLX themselves; no software can prevent that. What
+they cannot get for free is the negotiated price and the seller
+confirmation Savdo produced, and the seller agreed that price
+with Savdo's buyer. The gate removes the one-click bypass on our
+own surface, which is the part we control.
+
+## Q12. Does your engine actually haggle, or just accept anything under budget?
+
+**20-second answer:** It haggles. A seller counter under the
+budget gets a counter-offer below the seller's price: 75% of max
+first, then shrinking steps, then the max as the final offer.
+Instant accept happens only when the seller meets our standing
+offer, names a final price ("oxirgisi"), or comes under the max
+after our final offer. Offers never exceed the max, and after the
+final offer the engine walks away politely.
+
+**Evidence:** engine/haggle.py and engine/seller_fsm.py share
+this ladder; tests/test_engine.py and tests/test_seller_fsm.py
+pin counter-then-accept and firm-accept paths. The deck cases
+are unchanged because the scripted sellers name final prices.
+
+**If pushed:** Accepting a stated final price inside budget is
+deliberate: countering "oxirgisi" risks losing a deal the buyer
+already accepts. The simulation's 10% savings assumption is
+separate and still labeled (Q5, Q10).
+
+## Q13. How often does your filter let junk through: wrong category, bait prices, $0 listings?
+
+**20-second answer:** It did let junk through in testing today,
+and we fixed the specific holes: an apartment post reached
+iPhone results because the phone brand term could miss, "85 m2"
+parsed as a Samsung model, and a $0 OLX offer ranked "within
+budget". Now brand terms are strict, cross-category listings
+fail the filter outright, the square-metre unit is not a phone
+model, and zero price means no price at every layer. Bait and
+damage flags still route to flagged cards, never Best.
+
+**Evidence:** search/sources/telegram_channels.py post_matches,
+search/characteristics.py classify category guard,
+search/sources/olx.py zero-price handling, tests/test_judge_r6.py.
+Live re-check after the fix: category-mismatch runs return zero
+matches instead of 26 false matches.
+
+**If pushed:** Text filters cannot be perfect on free-form
+listings. The defense in depth is: strict model matching,
+characteristic filter, clarification before haggle, risk flags
+on every card, and human inspection before money moves (Q4).
+
+## Q14. What personal data leaks through your public surfaces?
+
+**20-second answer:** Seller phones and usernames are masked in
+every public serialization: listing titles and chat transcripts
+are redacted until payment, search results carry
+seller_contact=null, and the contact field is the only reveal
+path. The public activity strip no longer exposes raw user
+queries or run ids; it shows a redacted, truncated summary
+label with funnel counts only.
+
+**Evidence:** search/normalize.py redact_contacts, applied in
+ResultCard.to_dict, ranked_to_dicts, and agent_run step rows;
+agent_run.recent_runs returns no id or raw query.
+tests/test_judge_r6.py and tests/test_reliability.py pin this.
+
+**If pushed:** Listing links to public OLX and Telegram posts
+are public by nature and stay visible for non-deal listings;
+that is the marketplace's own public data, not private contact
+data. Phone numbers from OLX offers are never fetched into
+public responses; full numbers live only in one local
+gitignored outreach file (Q8).
+
+## Q15. What happens with a broken budget: empty, negative, "500,50", contradictory must-haves?
+
+**20-second answer:** The run says so plainly instead of faking
+a result. Empty, zero, negative, or absurd budgets become an
+explicit "Set a budget to start haggling" state: listings are
+still searched and filtered, no haggle starts, and no card
+implies a seller refused. Decimal commas parse correctly
+("500,50" is $500.50, never $50,050), budget_uzs is literal
+so'm, and contradictory must-haves warn on screen with the
+resolution used (largest storage, never-opened wins, battery
+100% means brand-new only).
+
+**Evidence:** agent_run._parse_usd_amount, no_budget flags in
+steps and results, must_haves_warnings surfaced in the
+understanding step, tests/test_judge_r6.py.
+
+**If pushed:** A budget under the market floor still gets the
+budget-gap panel with the credible floor and the exact gap, and
+a deal inside budget suppresses that panel so the screen never
+contradicts itself.

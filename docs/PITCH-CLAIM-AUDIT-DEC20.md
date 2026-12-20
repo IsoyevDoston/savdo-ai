@@ -137,3 +137,32 @@ Verdict changes after product work. Pptx still untouched.
 Updated summary: BACKED 12, PARTIAL 9 (claims 14-21 minus none),
 CORRECTED 1 (claim 22 figure replaced by sourced line). No claim is
 presented as fact without evidence or an honest label.
+
+## Round 6 judge-simulation updates (Dec 20)
+
+Adversarial pass over the live site (see
+your_files/savdo-judge-simulation-dec20.md). Verdict changes:
+
+- Claim 9 (contact opens only after payment): BACKED, strengthened.
+  The judge found the agreed card's "Open listing" link ungated,
+  a one-click commission bypass. Agreed-card links are now gated
+  with the contact in the card and the search grid; seller phones
+  and usernames are redacted from titles and transcripts until
+  payment. Presenter line unchanged.
+- Claim 3 (haggle never above budget): BACKED, strengthened.
+  The engine accepted the first sub-budget counter; it now
+  counters below the seller price and accepts only a met offer,
+  a stated final price, or a sub-max counter after the final
+  offer. Deck numbers unchanged.
+- Claim 2 (characteristic filter): BACKED, strengthened. An
+  apartment post reached iPhone results and a $0 listing ranked
+  within budget; brand terms are now strict, cross-category
+  listings fail outright, and zero price is no price.
+- Claim 20 (pipeline proof, test count): test count is 563 in
+  proof.json after round 6 (was 463 in the round 4 note above;
+  the demo video still shows 463 at recording). Coordinator
+  re-runs the numbers lock across README, demo script, channel
+  posts, and cheat sheet at merge.
+- Site wording: the cases heading "Real savings" contradicted
+  the simulated-savings labels under it; it now reads "Honest
+  savings math" in all three languages. No claim verdict changes.
