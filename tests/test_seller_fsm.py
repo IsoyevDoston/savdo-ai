@@ -119,20 +119,35 @@ def test_accept_current_offer_word_only():
     assert_within_max(r)
 
 
-def test_counter_below_max_accepted():
+def test_counter_below_max_gets_counter_offer():
+    # Judge simulation Dec 20: a sub-budget counter is haggled, not
+    # accepted on the spot. The counter-offer stays below the
+    # seller's price and under the buyer max.
     fsm = make_fsm("en")
     r = fsm.handle_reply("I can do 3 300 000")
     assert r.classification.kind is ReplyKind.COUNTER
-    assert r.state is SellerState.ACCEPTED
-    assert r.agreed_price_uzs == 3_300_000
+    assert r.state is SellerState.COUNTERED
+    assert r.offer_uzs is not None and r.offer_uzs < 3_300_000
+    assert_within_max(r)
+    r2 = fsm.handle_reply("Ok, 2 600 000")
+    assert r2.state is SellerState.ACCEPTED
+    assert r2.agreed_price_uzs == 2_600_000
+    assert_within_max(r2)
+
+
+def test_counter_exactly_at_max_gets_counter_offer():
+    fsm = make_fsm("uz")
+    r = fsm.handle_reply("Narxi 3,5 mln")
+    assert r.state is SellerState.COUNTERED
+    assert r.offer_uzs is not None and r.offer_uzs < MAX
     assert_within_max(r)
 
 
-def test_counter_exactly_at_max_accepted():
+def test_firm_counter_below_max_accepted():
     fsm = make_fsm("uz")
-    r = fsm.handle_reply("Narxi 3,5 mln")
+    r = fsm.handle_reply("3,3 mln, oxirgisi")
     assert r.state is SellerState.ACCEPTED
-    assert r.agreed_price_uzs == MAX
+    assert r.agreed_price_uzs == 3_300_000
     assert_within_max(r)
 
 

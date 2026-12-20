@@ -274,11 +274,13 @@ _REFUSE_STRONG = (
 )
 
 _FIRM_PHRASES = (
-    "torg yo'q", "torg yoq", "savdo yo'q", "oxirgi narx", "kamiga bermayman",
+    "torg yo'q", "torg yoq", "savdo yo'q", "oxirgi narx", "oxirgisi",
+    "kamiga bermayman",
     "kam bermayman", "narx tushmaydi", "торга нет", "торг нет",
-    "последняя цена", "цена окончательная", "окончательная цена",
+    "последняя цена", "последнее слово", "цена окончательная",
+    "окончательная цена",
     "не уступлю", "no haggling", "firm price", "final price",
-    "price is firm", "no negotiation",
+    "last price", "price is firm", "no negotiation",
 )
 
 _ACCEPT_PHRASES = (
@@ -772,6 +774,29 @@ class SellerFSM:
                     and self.ctx.listing_price <= self.ctx.buyer_max:
                 agreed = self.ctx.listing_price
             if agreed is not None and agreed <= self.ctx.buyer_max:
+                # "Ok, 4 mln" while our standing offer is lower is a
+                # counter at 4 mln, not an acceptance of our offer:
+                # haggle on instead of accepting the higher price.
+                current = self.ctx.current_offer
+                if current is not None and agreed > current \
+                        and not classification.is_firm \
+                        and not self.ctx.final_offer_sent:
+                    offer, is_final = self._next_offer()
+                    if offer < agreed:
+                        self.ctx.current_offer = offer
+                        self.ctx.offers_made += 1
+                        self.ctx.final_offer_sent = \
+                            self.ctx.final_offer_sent or is_final
+                        self.state = SellerState.COUNTERED
+                        raw, out, offer = self._say(
+                            "final" if is_final else "counter", offer=offer)
+                        return self._result(
+                            previous, classification=classification,
+                            raw=raw, outgoing=out, offer=offer,
+                            seller_price=agreed,
+                            topic=classification.question_topic,
+                            reason="accept wording above standing offer; "
+                                   "treated as counter")
                 return self._accept(previous, classification, agreed)
             if agreed is not None and agreed > self.ctx.buyer_max:
                 # "Ok, 4 mln" is a counter at 4 mln, not an acceptance.
@@ -782,7 +807,31 @@ class SellerFSM:
         if kind is ReplyKind.COUNTER:
             assert price is not None
             if price <= self.ctx.buyer_max:
-                return self._accept(previous, classification, price)
+                # A sub-budget counter is not automatically a deal
+                # (judge-simulation finding, Dec 20): accept at once
+                # only when the seller meets our standing offer,
+                # states a final price, or comes under the max after
+                # our final offer. Otherwise counter once more with
+                # the next ladder offer below their price.
+                current = self.ctx.current_offer
+                if (current is not None and price <= current) \
+                        or classification.is_firm \
+                        or self.ctx.final_offer_sent:
+                    return self._accept(previous, classification, price)
+                offer, is_final = self._next_offer()
+                if offer >= price:
+                    return self._accept(previous, classification, price)
+                self.ctx.current_offer = offer
+                self.ctx.offers_made += 1
+                self.ctx.final_offer_sent = self.ctx.final_offer_sent or is_final
+                self.state = SellerState.COUNTERED
+                raw, out, offer = self._say(
+                    "final" if is_final else "counter", offer=offer)
+                return self._result(
+                    previous, classification=classification, raw=raw,
+                    outgoing=out, offer=offer, seller_price=price,
+                    topic=classification.question_topic,
+                    reason="counter under buyer max; haggling continues")
             return self._counter_above_max(previous, classification, price)
 
         # UNCLEAR (characteristic answers were handled above; plain

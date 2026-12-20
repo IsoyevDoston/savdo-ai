@@ -58,10 +58,17 @@ def test_seller_conversation_closes_deal():
     action = conv.on_seller_message("Narxi 4 600 000")
     assert action.reply_to_seller and "2 625 000" in action.reply_to_seller
 
+    # A sub-budget counter is haggled, not accepted on the spot
+    # (judge simulation Dec 20): the engine counters halfway, the
+    # seller takes that offer, and the deal closes below 3.4 mln.
     action = conv.on_seller_message("Mayli, 3 400 000 ga beraman")
+    assert action.state is State.CONCEDE
+    assert action.reply_to_seller and "3 062 500" in action.reply_to_seller
+
+    action = conv.on_seller_message("Kelishdik, 3 062 500")
     assert action.state is State.ACCEPT
     assert task.status is TaskStatus.ACCEPTED
-    assert task.agreed_price == 3_400_000
+    assert task.agreed_price == 3_062_500
     assert conv.done
     assert "Deal:" in buyer_ping_text(task, action)
 

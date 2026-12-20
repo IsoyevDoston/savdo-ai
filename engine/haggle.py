@@ -216,6 +216,24 @@ def detect_prepayment_scam(text: str) -> bool:
     return any(rx.search(low) for rx in _SCAM_WEAK_RES)
 
 
+_FINAL_PRICE_RE = re.compile(
+    r"oxirgisi|oxirgi\s*narx|yakuniy|final\s*price|last\s*price|"
+    r"последн\w*\s*(?:слово|цена)|окончательн\w*\s*цена|"
+    r"меньше\s*не\s*(?:отдам|будет)|arzon\s*bermayman|tushmayman",
+    re.I,
+)
+
+
+def _seller_says_final(text: str) -> bool:
+    """True when the seller names their price as final ("oxirgisi").
+
+    A final sub-budget price is accepted at once: countering a
+    stated final price only risks losing a deal already inside the
+    buyer's budget.
+    """
+    return bool(_FINAL_PRICE_RE.search(text or ""))
+
+
 def plausible_seller_price(price: int | None, buyer_max: int) -> bool:
     """A seller price the agent may treat as a real counter.
 
@@ -353,12 +371,26 @@ class HaggleEngine:
             self.best_seller_price = min(self.best_seller_price, seller_price)
 
         if seller_price <= self.max_price:
-            self.state = State.ACCEPT
-            text = self.say("accept", seller_price)
-            ping = self._ping(
-                LINES[self.lang]["ping"].format(item=self.item, x=fmt(seller_price))
-            )
-            return text, self.state, ping
+            # A counter under the max is not automatically a deal
+            # (judge-simulation finding, Dec 20): accepting the first
+            # sub-budget counter leaves the buyer's money on the
+            # table. Accept at once only when the seller meets our
+            # standing offer, names a final price, or comes under
+            # the max after our final offer. Otherwise counter with
+            # the next ladder offer, which is always below the
+            # seller's price (or we accept theirs instead).
+            if (self.my_offer and seller_price <= self.my_offer) \
+                    or _seller_says_final(seller_text) \
+                    or self.my_offer >= self.max_price \
+                    or self.rounds >= 3:
+                return self._accept(seller_price)
+            nxt = self._next_offer_value()
+            if nxt >= seller_price:
+                return self._accept(seller_price)
+            self.rounds += 1
+            self.state = State.COUNTER if self.rounds == 1 else State.CONCEDE
+            key = "counter" if self.rounds == 1 else "concede"
+            return self.say(key, self._offer(nxt)), self.state, None
 
         self.rounds += 1
 
@@ -386,6 +418,27 @@ class HaggleEngine:
             return self._walk_away()
         self.state = State.CONCEDE
         return self.say("concede", self.my_offer), self.state, None
+
+    def _accept(self, seller_price: int):
+        self.state = State.ACCEPT
+        text = self.say("accept", seller_price)
+        ping = self._ping(
+            LINES[self.lang]["ping"].format(item=self.item, x=fmt(seller_price))
+        )
+        return text, self.state, ping
+
+    def _next_offer_value(self) -> int:
+        """Next ladder offer against a sub-budget counter.
+
+        First offer 75% of max, then halfway steps toward the max,
+        then the max itself. Always <= max_price.
+        """
+        if not self.my_offer:
+            return int(self.max_price * 0.75)
+        gap = self.max_price - self.my_offer
+        if gap <= 0:
+            return self.max_price
+        return self.my_offer + max(1, gap // 2)
 
     def _walk_away(self):
         self.state = State.WALK_AWAY

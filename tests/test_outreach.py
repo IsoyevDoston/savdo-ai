@@ -417,7 +417,7 @@ class FakeOlxTransport(Transport):
 def test_escalation_after_olx_window():
     clock = SimulatedClock(datetime(2026, 12, 20, 10, 0, tzinfo=TASHKENT))
     olx = FakeOlxTransport(replies=[])  # seller silent on OLX
-    script = ["45 ming km, kraska yo'q", "112 mln"]
+    script = ["45 ming km, kraska yo'q", "112 mln, oxirgisi"]
     with tempfile.TemporaryDirectory() as tmp:
         runner = _runner(
             tmp, clock=clock, olx_transport=olx,
@@ -432,7 +432,7 @@ def test_escalation_after_olx_window():
 
 
 def test_olx_reply_inside_window_stays_on_olx():
-    olx = FakeOlxTransport(replies=["45 ming km, kraska yo'q", "112 mln"])
+    olx = FakeOlxTransport(replies=["45 ming km, kraska yo'q", "112 mln, oxirgisi"])
     with tempfile.TemporaryDirectory() as tmp:
         runner = _runner(tmp, olx_transport=olx, contact_extractor=_contact_with_phone)
         result = run(runner.run_one(_cobalt_listing(), _cobalt_request()))
@@ -446,7 +446,7 @@ def test_olx_unavailable_goes_telegram_first_without_wait():
     with tempfile.TemporaryDirectory() as tmp:
         runner = _runner(
             tmp, clock=clock, olx_transport=OlxTransport(),
-            config={"seller_script": ["45 ming km, kraska yo'q", "112 mln"]},
+            config={"seller_script": ["45 ming km, kraska yo'q", "112 mln, oxirgisi"]},
             contact_extractor=_contact_with_phone,
         )
         result = run(runner.run_one(_cobalt_listing(), _cobalt_request()))
@@ -538,7 +538,7 @@ def test_watch_test_channel_triggers_dry_run(monkeypatch):
     )
     with tempfile.TemporaryDirectory() as tmp:
         runner = _runner(
-            tmp, config={"seller_script": ["88%, ochilmagan, 128 GB", "3 480 000"]},
+            tmp, config={"seller_script": ["88%, ochilmagan, 128 GB", "3 480 000, oxirgisi"]},
             contact_extractor=lambda listing: SellerContact(
                 telegram_username="seller_test", sources=["test"]
             ),

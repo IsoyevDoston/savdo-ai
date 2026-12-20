@@ -68,13 +68,29 @@ def test_never_offers_above_max():
             assert offer <= max_price, f"{item}: offered {offer} above max {max_price}"
 
 
-def test_seller_at_or_below_max_accepts_immediately():
+def test_seller_below_max_gets_counter_not_instant_accept():
+    # Judge simulation Dec 20: accepting the first sub-budget counter
+    # leaves the buyer's money on the table. The engine counters
+    # below the seller's price instead, then accepts when the seller
+    # meets the standing offer.
     engine = HaggleEngine(item="iPhone 13", max_price=3_500_000, lang="uz")
     engine.start()
     text, state, ping = engine.reply("Narxi 3 200 000")
+    assert state is State.COUNTER
+    assert engine.my_offer == int(3_500_000 * 0.75)
+    assert engine.my_offer < 3_200_000
+    text, state, ping = engine.reply("Narxi 2 600 000")
+    assert state is State.ACCEPT
+    assert text is not None and "2 600 000" in text
+    assert ping is not None and "iPhone 13" in ping
+
+
+def test_seller_final_price_below_max_accepts_immediately():
+    engine = HaggleEngine(item="iPhone 13", max_price=3_500_000, lang="uz")
+    engine.start()
+    text, state, ping = engine.reply("3,2 mln, oxirgisi")
     assert state is State.ACCEPT
     assert text is not None and "3 200 000" in text
-    assert ping is not None and "iPhone 13" in ping
 
 
 # -- handoff guardrails -----------------------------------------------
