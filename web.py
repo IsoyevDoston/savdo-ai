@@ -1404,6 +1404,7 @@ class Handler(BaseHTTPRequestHandler):
     # IncompleteRead, Dec 20). Explicit length + flush + graceful close.
     protocol_version = "HTTP/1.1"
     wbufsize = 0
+    timeout = 30  # idle keep-alive connections close after 30s
 
     def log_message(self, fmt, *args):  # keep logs quiet
         pass
@@ -1441,11 +1442,9 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_header("Cache-Control", "no-cache")
             else:
                 self.send_header("Cache-Control", "no-store")
-            self.send_header("Connection", "close")
             self.end_headers()
             self.wfile.write(data)
             self.wfile.flush()
-            self._graceful_close()
         except (BrokenPipeError, ConnectionResetError):
             pass  # client went away; never let it kill the handler thread
 
@@ -1508,11 +1507,9 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
             self.send_header("Content-Length", str(len(data)))
             self.send_header("Cache-Control", "public, max-age=3600")
-            self.send_header("Connection", "close")
             self.end_headers()
             self.wfile.write(data)
             self.wfile.flush()
-            self._graceful_close()
             return
         if parsed.path == "/health":
             self._send_json({"ok": True, "service": "savdo-ai", "mcp": "/mcp"})
@@ -1686,11 +1683,19 @@ class Handler(BaseHTTPRequestHandler):
 
     def _read_form(self) -> dict:
         length = int(self.headers.get("Content-Length") or 0)
-        raw = self.rfile.read(length) if length > 0 else b""
+        raw = getattr(self, "_raw_body", b"")
         parsed = parse_qs(raw.decode("utf-8", "replace"))
         return {k: v[0] for k, v in parsed.items()}
 
     def _do_POST(self):
+        # Drain the request body once up front: keep-alive requires the
+        # body consumed before the next request on this connection, and
+        # closing with unread bytes truncates responses through proxies.
+        try:
+            _len = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            _len = 0
+        self._raw_body = self.rfile.read(_len) if _len > 0 else b""
         parsed = urlparse(self.path)
         if parsed.path == "/api/warm":
             with _WARM_LOCK:
@@ -1703,7 +1708,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         if parsed.path == "/api/agent/run":
             length = int(self.headers.get("Content-Length") or 0)
-            raw = self.rfile.read(length) if length else b""
+            raw = getattr(self, "_raw_body", b"")
             try:
                 body_params = json.loads(raw.decode("utf-8") or "{}")
             except (ValueError, UnicodeDecodeError):
@@ -1719,7 +1724,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         if parsed.path == "/api/commission-quote":
             length = int(self.headers.get("Content-Length") or 0)
-            raw = self.rfile.read(length) if length else b""
+            raw = getattr(self, "_raw_body", b"")
             try:
                 body_params = json.loads(raw.decode("utf-8") or "{}")
             except (ValueError, UnicodeDecodeError):
@@ -1792,7 +1797,7 @@ class Handler(BaseHTTPRequestHandler):
             want_json = parsed.path == "/api/waitlist" or (
                 parse_qs(parsed.query).get("format") or [""])[0] == "json"
             length = int(self.headers.get("Content-Length") or 0)
-            raw = self.rfile.read(length) if length > 0 else b""
+            raw = getattr(self, "_raw_body", b"")
             try:
                 form = json.loads(raw.decode("utf-8") or "{}")
                 if not isinstance(form, dict):
@@ -1851,7 +1856,7 @@ class Handler(BaseHTTPRequestHandler):
 
             try:
                 length = int(self.headers.get("Content-Length") or 0)
-                raw = self.rfile.read(length) if length > 0 else b""
+                raw = getattr(self, "_raw_body", b"")
                 req = json.loads(raw.decode("utf-8") or "{}")
             except (ValueError, UnicodeDecodeError):
                 self._send_json({"jsonrpc": "2.0", "id": None,
