@@ -495,6 +495,27 @@ def test_telegram_not_found_outcome():
         assert result.outcome == "telegram_not_found"
 
 
+def test_silence_plans_one_followup_then_close_without_sending():
+    with tempfile.TemporaryDirectory() as tmp:
+        runner = _runner(
+            tmp, config={"seller_script": [], "silence_followup_hours": 24},
+            contact_extractor=_contact_with_phone,
+        )
+        result = run(runner.run_one(_cobalt_listing(), _cobalt_request()))
+        assert result.outcome == "no_reply"
+        plan = result.followup_plan
+        assert plan["kind"] == "silence_followup"
+        assert plan["max_followups"] == 1 and plan["followups_sent"] == 0
+        assert plan["followup_at"].startswith("2026-12-21T10:00")
+        assert plan["close_at"].startswith("2026-12-22T10:00")
+        assert plan["offer_within_max"] is True
+        assert plan["followup_text"]  # FSM wording ready, not sent in this run
+        bot_lines = [t for who, t in result.transcript if who == "bot"]
+        assert len(bot_lines) == 1  # opening only; follow-up is scheduled data
+        records = ProofLog(runner.config.proof_log_path).read_all()
+        assert records[0]["followup_plan"]["followup_at"] == plan["followup_at"]
+
+
 def test_dry_run_transport_sends_nothing():
     transport = DryRunTransport(script=["112 mln"])
     result = run(transport.send("Salom"))

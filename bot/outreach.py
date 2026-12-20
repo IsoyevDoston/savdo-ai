@@ -106,6 +106,8 @@ class OutreachConfig:
     quiet_start_hour: int = 23          # Tashkent local, inclusive
     quiet_end_hour: int = 8             # Tashkent local, exclusive
     reply_timeout_s: float = 3600.0     # per seller reply, live mode
+    silence_followup_hours: float = 24.0  # one polite follow-up after this silence
+    max_silence_followups: int = 1      # then close silently, never nudge twice
     max_turns: int = 12
     kill_file: str = "STOP_OUTREACH"
     proof_log_path: str = "data/proof_log.jsonl"
@@ -120,10 +122,18 @@ class OutreachConfig:
             except ValueError:
                 return default
 
+        def _float(name, default):
+            try:
+                return float(os.environ.get(name, "") or default)
+            except ValueError:
+                return default
+
         dry = os.environ.get("SAVDO_OUTREACH_DRY_RUN", "1").strip().lower()
         return cls(
             dry_run=dry not in ("0", "false", "no"),
             escalation_minutes=_int("SAVDO_ESCALATION_MINUTES", 30),
+            silence_followup_hours=_float("SAVDO_SILENCE_FOLLOWUP_HOURS", 24.0),
+            max_silence_followups=_int("SAVDO_MAX_SILENCE_FOLLOWUPS", 1),
             max_conversations_per_run=_int("SAVDO_MAX_CONVERSATIONS", 3),
             min_gap_minutes=_int("SAVDO_MIN_GAP_MINUTES", 10),
             quiet_start_hour=_int("SAVDO_QUIET_START", 23),
@@ -352,6 +362,7 @@ class OutreachResult:
     commission_uzs: int = 0
     steps: list = field(default_factory=list)
     detail: str = ""
+    followup_plan: dict = field(default_factory=dict)
 
     def to_record(self, listing: Listing, request: BuyerRequest) -> dict:
         return {
@@ -374,6 +385,7 @@ class OutreachResult:
             "commission_uzs": self.commission_uzs,
             "steps": self.steps,
             "detail": self.detail,
+            "followup_plan": self.followup_plan,
         }
 
 
@@ -483,6 +495,54 @@ class OutreachRunner:
                 pass
             self._tg_client = None
 
+    # -- silence follow-up plan (prepare-only scheduling data) ----------
+
+    def _silence_followup_plan(self, conversation: SellerConversation,
+                               result: OutreachResult) -> dict:
+        """One polite follow-up after the silence window, then close.
+
+        Prepare-only: this run never sends the follow-up itself. The
+        plan (when, exact humanized text, offer clamped to buyer max)
+        is recorded on the result/proof log so the scheduled outreach
+        cycle can send exactly one nudge and then close silently.
+        Wording comes from the seller FSM tick, the same source the
+        live conversation uses.
+        """
+        from engine.seller_fsm import SellerFSM
+
+        task = conversation.task
+        now = self.clock.now()
+        window_h = float(self.config.silence_followup_hours)
+        offer = conversation.engine.my_offer or None
+        fsm = SellerFSM(
+            buyer_max=task.max_price, item=task.item,
+            listing_price=task.listing_price, current_offer=offer,
+            language=conversation.engine.lang,
+            silence_followup_hours=window_h,
+            clock=lambda: now - timedelta(hours=window_h + 1),
+        )
+        tick = fsm.tick(now=now)
+        followup_at = now + timedelta(hours=window_h)
+        close_at = followup_at + timedelta(hours=window_h)
+        plan = {
+            "kind": "silence_followup",
+            "max_followups": int(self.config.max_silence_followups),
+            "followups_sent": 0,
+            "silence_window_hours": window_h,
+            "followup_at": followup_at.isoformat(),
+            "close_at": close_at.isoformat(),
+            "followup_text": tick.outgoing_text or "",
+            "offer_uzs": tick.offer_uzs,
+            "offer_within_max": bool(
+                tick.offer_uzs is None or tick.offer_uzs <= task.max_price),
+            "after_followup": "second silence closes silently; no third message",
+            "send_via": "scheduled outreach cycle (not this run)",
+        }
+        result.steps.append(
+            f"silence: one follow-up planned at {plan['followup_at']}, "
+            f"close at {plan['close_at']} if still silent")
+        return plan
+
     # -- conversation ---------------------------------------------------
 
     async def _drive_conversation(self, conversation: SellerConversation,
@@ -525,6 +585,8 @@ class OutreachRunner:
         elif reply is None:
             result.outcome = "no_reply"
             result.detail = "seller did not reply within the timeout"
+            if not conversation.done:
+                result.followup_plan = self._silence_followup_plan(conversation, result)
         else:
             result.outcome = "turn_limit"
         result.agreed_price_uzs = task.agreed_price
