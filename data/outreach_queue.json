@@ -2666,5 +2666,14 @@
     },
     "log": "data/queue_freshness_dec20.md",
     "method": "OLX per-offer detail endpoint; raw price compared in the seller's own currency; structured params correct characteristic parses"
+  },
+  "freshness_pass2": {
+    "at": "+05 2026-12-20 11:02",
+    "scope": "top 10",
+    "alive": 10,
+    "price_changes": 0,
+    "dropped": 0,
+    "first3": "unchanged",
+    "note": "Round 7 pass 2: all top-10 listings active on OLX, prices identical in seller currency, all deals still possible inside hard max. No message regeneration needed."
   }
 }
